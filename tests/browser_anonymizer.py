@@ -160,7 +160,10 @@ def make_page(context, base_url: str | None):
         for path in SCRIPTS:
             page.add_script_tag(content=(ROOT / path).read_text(encoding="utf-8"))
 
-    page.wait_for_function("() => !!window.Papa && !!window.XLSX && !!window.CryptoJS")
+    page.wait_for_function("() => !!window.Papa && !!window.CryptoJS")
+    if base_url is not None:
+        # Over HTTP the Excel reader and the sample-data generator are not part of the page; they are fetched when needed.
+        require(page.evaluate("() => !window.XLSX && !window.faker"), "The Excel reader and the sample-data generator are not loaded with the page")
     page.locator("#choose-file-button").wait_for(state="visible")
     require(page.locator("#app-status-message").count() == 1, "Missing app status region")
     return page, errors
@@ -245,6 +248,10 @@ def run(in_memory: bool) -> None:
                 page, errors = make_page(context, base_url)
                 try:
                     data = anonymize(page, filename, mime, content)
+                    if base_url is not None:
+                        # Over HTTP each library is fetched only for the file or action that needs it.
+                        require(page.evaluate("() => !!window.XLSX") == (format_name == "XLSX"), f"{format_name}: the Excel reader loads for an Excel file and no other")
+                        require(page.evaluate("() => !window.faker"), f"{format_name}: the sample-data generator is not loaded without a Synthetic action")
                     if format_name == "CSV":
                         require(data.startswith(b"\xef\xbb\xbf"), "CSV output lost UTF-8 BOM")
                         actual = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
@@ -269,6 +276,22 @@ def run(in_memory: bool) -> None:
                     page.close()
             require(not network_writes, f"Unexpected HTTP writes: {network_writes}")
         finally:
+            if base_url is not None:
+                # A Synthetic action fetches the sample-data generator, and the values it writes are not the originals.
+                page, errors = make_page(context, base_url)
+                page.locator("#file-input").set_input_files({"name": "synthetic-records.csv", "mimeType": "text/csv", "buffer": CSV_FIXTURE.read_bytes()})
+                page.locator('#mapping-rows select[data-column="person_name"]').wait_for()
+                page.locator('#mapping-rows select[data-column="person_name"]').select_option("fake_name")
+                require(page.evaluate("() => !window.faker"), "Choosing a Synthetic action does not load the generator until the file is processed")
+                with page.expect_download(timeout=15000) as download_info:
+                    page.locator("#process-button").click()
+                actual = list(csv.DictReader(io.StringIO(download_info.value.path().read_bytes().decode("utf-8-sig"), newline="")))
+                require(page.evaluate("() => !!window.faker"), "The sample-data generator was fetched for the Synthetic action")
+                original = [row["person_name"] for row in rows]
+                pairs = list(zip(original, [row["person_name"] for row in actual]))
+                require(all(after and after not in original and after != REDACTED for before, after in pairs if before), f"Synthetic names replace the originals: {pairs}")
+                require(all(after == "" for before, after in pairs if not before), f"A blank stays blank: {pairs}")
+                require(not errors, f"No page errors: {errors}")
             browser.close()
     print(f"Marin Anonymizer browser tests: PASS ({'in-memory' if in_memory else 'HTTP'} mode)")
 

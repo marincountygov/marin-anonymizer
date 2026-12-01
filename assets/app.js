@@ -324,7 +324,25 @@
     };
   }
 
+  // The Excel reader (311 KB) and the sample-data generator (214 KB) are needed only for an Excel file and for the Synthetic
+  // actions, so they are fetched then, once, and not with the page (together they held the page back about a second).
+  const libraryLoads = new Map();
+  function loadLibrary(file, global) {
+    if (window[global]) return Promise.resolve();
+    if (!libraryLoads.has(file)) {
+      libraryLoads.set(file, new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = `libs/${file}`;
+        script.onload = resolve;
+        script.onerror = () => { libraryLoads.delete(file); reject(new Error(`A local library did not load (${file}). Reload the page and try again.`)); };
+        document.head.append(script);
+      }));
+    }
+    return libraryLoads.get(file);
+  }
+
   async function parseXlsx(file) {
+    await loadLibrary("xlsx.full.min.js", "XLSX");
     const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
     if (!workbook.SheetNames.length) throw new Error("The workbook does not contain a worksheet.");
 
@@ -665,6 +683,7 @@
     setStatus("Anonymizing data...", "info");
 
     try {
+      if ([...mappings.values()].some((rule) => String(rule).startsWith("fake_"))) await loadLibrary("faker.min.js", "faker");
       const filename = safeOutputFilename(state.file.name, state.extension);
       let outputSize;
       let detail = "";
@@ -735,11 +754,10 @@
   elements.resetMappingsButton.addEventListener("click", resetMappings);
   elements.processButton.addEventListener("click", processAndDownload);
 
+  // SheetJS and Faker are fetched when they are needed (loadLibrary), so only these two are checked at the start.
   const missingLibraries = [
     ["Papa Parse", window.Papa],
-    ["SheetJS", window.XLSX],
-    ["CryptoJS", window.CryptoJS],
-    ["Faker", window.faker]
+    ["CryptoJS", window.CryptoJS]
   ].filter(([, value]) => !value).map(([name]) => name);
 
   if (missingLibraries.length) {
