@@ -33,6 +33,8 @@ python3 "$ROOT_DIR/vendor/marinos/audit-shared-helpers.py" "$ROOT_DIR" --fail
 python3 "$ROOT_DIR/vendor/marinos/audit-h1.py" "$ROOT_DIR" --fail
 # Card styles come from Marin UI (1.42.0); this lists copies and redrawn card surfaces and must list nothing.
 python3 "$ROOT_DIR/vendor/marinos/audit-cards.py" "$ROOT_DIR" --fail
+# Heading levels, form field names and the main landmark (App Shell 2.11.0); it must list no problems.
+python3 "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
 if command -v node >/dev/null 2>&1; then
   node --check "$ROOT_DIR/assets/app.js"
   printf 'JavaScript syntax: PASS\n'

@@ -716,6 +716,7 @@ a.app-title-row {
   margin-bottom: 0.5rem;
 }
 
+.app-card--secondary h2,
 .app-card--secondary h3,
 .app-card--secondary h4 {
   margin-bottom: 0.25rem;
@@ -1617,6 +1618,16 @@ mark.search-hit {
   margin-bottom: 0.75rem;
 }
 
+/* A card title takes whatever heading level the page needs, and the card draws it the same: an h2 directly under the
+   page's h1 looks like the h3 used under a section heading. Pico sets each level's size through these properties. */
+.docs-grid > .app-card > h2,
+.directory-grid > .app-card > h2 {
+  --pico-font-size: 1.5rem;
+  --pico-line-height: 1.175;
+  --pico-typography-spacing-top: 2.25rem;
+  --pico-color: var(--pico-h3-color);
+}
+
 .directory-card__badges {
   display: flex;
   flex-wrap: wrap;
@@ -1660,8 +1671,10 @@ mark.search-hit {
   margin: 1.5rem 0 0;
 }
 
+.home-search__group > h2,
 .home-search__group > h3 {
   margin: 0 0 0.5rem;
+  color: var(--pico-h3-color);
   font-size: 1.125rem;
 }
 
@@ -2653,7 +2666,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.10.0: component integration only.
+/* Marin App Shell 2.11.1: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2661,6 +2674,29 @@ marin-app-info,
 marin-app-footer,
 marin-app-feedback {
   display: block;
+}
+
+/* The header is drawn by a deferred script. Hold back what follows it until it exists, so nothing is painted in one place
+   and then pushed down. Hidden content does not count as a layout shift, and no height has to be guessed: the header's
+   height differs by app and screen. Without scripting nothing is hidden; if the script never runs, the page shows after
+   three seconds. */
+@media (scripting: enabled) {
+  marin-app-header:not(:defined) ~ * {
+    visibility: hidden;
+    animation: marin-reveal 0s 3s forwards;
+  }
+
+  /* A home page search is shown by its app once its index has loaded. Keep its place, so the cards under it stay put. */
+  .home-search[hidden] {
+    display: block !important; /* over Pico's [hidden] rule */
+    visibility: hidden;
+  }
+}
+
+@keyframes marin-reveal {
+  to {
+    visibility: visible;
+  }
 }
 
 /* Pico applies this only to body > header/footer. Component hosts change that
