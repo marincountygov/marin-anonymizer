@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "marinUiVersion": "1.44.0",
+  "marinUiVersion": "1.45.0",
   "upstream": "https://github.com/marincountygov/marin-ui",
   "provenance": {
     "source": "Explicitly imported local marin-ui checkout",
-    "gitCommit": "0e447a840ec316f592e5c019d7b404c6aa9706ee"
+    "gitCommit": "8c3e3ecbb908d0038cdf50b3779a35f1558365e5"
   },
   "files": {
     "vendor/icons/lucide/LICENSE": {
@@ -229,8 +229,8 @@
     },
     "vendor/marin-ui/app-brand.css": {
       "source": "shared/app-brand.css",
-      "bytes": 58011,
-      "sha256": "2b31c094c94cc74b966d4acb4120ee23bbf900ec7f25e517275c3a8cd78fe8c8"
+      "bytes": 58533,
+      "sha256": "00c094a27f78e0a56fa63eddb2927ed648905737fd1cebfb82183c8b4f9599fa"
     },
     "vendor/marin-ui/filter-panel.schema.json": {
       "source": "schemas/filter-panel.schema.json",
@@ -251,8 +251,8 @@
     },
     "vendor/fonts/open-sans/OpenSans-VariableFont_wdth,wght.woff2": {
       "source": "vendor/fonts/open-sans/OpenSans-VariableFont_wdth,wght.woff2",
-      "bytes": 280576,
-      "sha256": "8dbf3d44655c72437f2a9acc46579058dc7d3f82b2231cfdd82d0d6d61145674"
+      "bytes": 160088,
+      "sha256": "70f628578c0b44ed6aed3780ca7d08ede0bd64035f7d0c8f6b3e2a3001b3796b"
     },
     "vendor/fonts/open-sans/OFL.txt": {
       "source": "vendor/fonts/open-sans/OFL.txt",

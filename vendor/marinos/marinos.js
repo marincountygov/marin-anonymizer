@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.10.0";
-  const MARIN_UI_VERSION = "1.44.0";
+  const SHELL_VERSION = "2.11.1";
+  const MARIN_UI_VERSION = "1.45.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -880,6 +880,11 @@
     if (!customElements.get(name)) customElements.define(name, constructor);
   });
 
+  // A failure has to be seen: show the status line the shell added. One the app wrote itself is left as it is.
+  function revealInsertedStatus(status) {
+    if (status && "marinInserted" in status.dataset) status.classList.remove("visually-hidden");
+  }
+
   function ensureInfrastructure() {
     if (!document.querySelector(".skip-link")) {
       const skipLink = document.createElement("a");
@@ -899,6 +904,10 @@
     if (!document.querySelector("#app-status-message")) {
       const status = document.createElement("div");
       status.id = "app-status-message";
+      // Heard but not seen, so a loading message does not push the page down. An app whose people need to read its
+      // messages writes its own element in the HTML.
+      status.className = "visually-hidden";
+      status.dataset.marinInserted = "";
       status.setAttribute("role", "status");
       status.setAttribute("aria-live", "polite");
       main.prepend(status);
@@ -1117,6 +1126,8 @@
   }
 
   documentHeadings.forEach((heading) => {
+    // A heading nobody sees (one there to keep the levels in order) gets no link: it would be a tab stop with nothing to show.
+    if (heading.classList.contains("visually-hidden")) return;
     if (heading.querySelector(".heading-anchor")) return;
     const targetId = headingTargetId(heading);
 
@@ -2590,6 +2601,7 @@
       const copy = button.dataset.copyFormat;
       const save = button.dataset.downloadFormat;
       const failed = (text) => {
+        revealInsertedStatus(container.querySelector(".doc-action-status") ? null : document.querySelector("#app-status-message"));
         say("Could not copy.");
         if (typeof onFail === "function") onFail(text);
       };
@@ -2928,6 +2940,7 @@
       if (status) status.textContent = button.dataset.copyAnnounce || `Copied ${value}`;
     };
     const onFailed = () => {
+      revealInsertedStatus(status);
       if (status) status.textContent = `Couldn't copy ${value} — copy it manually`;
     };
 

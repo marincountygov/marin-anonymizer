@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "Marin App Shell",
-  "shellVersion": "2.10.0",
-  "marinUiVersion": "1.44.0",
+  "shellVersion": "2.11.1",
+  "marinUiVersion": "1.45.0",
   "installPath": "vendor/marinos",
   "fontPathContract": [
     "../fonts/Jost-wght.ttf",
@@ -14,8 +14,8 @@
       "sha256": "6343b70971000b04c5d401c96ae08ce371086135e999d5e1e1413039c0213076"
     },
     "vendor/fonts/open-sans/OpenSans-VariableFont_wdth,wght.woff2": {
-      "bytes": 280576,
-      "sha256": "8dbf3d44655c72437f2a9acc46579058dc7d3f82b2231cfdd82d0d6d61145674"
+      "bytes": 160088,
+      "sha256": "70f628578c0b44ed6aed3780ca7d08ede0bd64035f7d0c8f6b3e2a3001b3796b"
     },
     "vendor/fonts/open-sans/OFL.txt": {
       "bytes": 4216,
@@ -247,7 +247,11 @@
   "files": {
     "README.md": {
       "bytes": 1607,
-      "sha256": "769b212cc24dc6cdacb2a39bb501900b1dcf85e4a731b583ae3266e54ba5394c"
+      "sha256": "b4f7ffc6497901bd01476713ca9bd8018d2f75472c127d6a884b1e97c1d299e1"
+    },
+    "audit-a11y.py": {
+      "bytes": 5255,
+      "sha256": "2a392fc224f12dddc9a87fc460909e4168e2f3690712a32a49edb8b78ab89554"
     },
     "audit-buttons.py": {
       "bytes": 5813,
@@ -275,7 +279,7 @@
     },
     "brand-source.json": {
       "bytes": 10511,
-      "sha256": "fddc7f39301e158d69386bf66abf9515ac6ff52507894cc482487c6f79d738f0"
+      "sha256": "ebeb5876113d44226a51437cdb5adf2fbdeac6432502b4754a3f22211cf04f55"
     },
     "filter-panel.schema.json": {
       "bytes": 16075,
@@ -470,12 +474,12 @@
       "sha256": "01cd5ffb3a528c219a86e49a814c6c53bd8a69b9a3c305dd237074ba1c811af7"
     },
     "marinos.css": {
-      "bytes": 158815,
-      "sha256": "857efaa0c32d74235b554f29165e4cb06916314a6a12ddb4995594a97346e20d"
+      "bytes": 160170,
+      "sha256": "c138632af3fc7de6c371a38e9a1093c16ce533ee8b83d37b6a231dcf96c78146"
     },
     "marinos.js": {
-      "bytes": 225725,
-      "sha256": "11f71b56258fde73a8445a800286c4221e78d051b25cbc5e018cc5327c67529a"
+      "bytes": 226595,
+      "sha256": "1258ce9d68612063d1cc4abade167d07429a00e2553c4176b6b6d9461c686f48"
     }
   }
 }
