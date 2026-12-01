@@ -2666,7 +2666,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.11.1: component integration only.
+/* Marin App Shell 2.12.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2715,6 +2715,16 @@ body {
 main#main {
   width: 100%;
   flex: 1 0 auto;
+}
+
+/* Content that arrives after the page appears must not push what is on screen. The main area is at least a screen tall, so
+   the footer starts below the first screen and moves unseen. An app marks a block that data will fill, when more follows it
+   inside main, with data-loading, and removes the attribute once the block is filled or has failed. */
+@media screen {
+  main#main,
+  main#main [data-loading] {
+    min-height: 100vh;
+  }
 }
 
 marin-app-footer {
