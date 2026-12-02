@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "name": "Marin App Shell",
-  "shellVersion": "2.15.1",
-  "marinUiVersion": "1.48.0",
+  "shellVersion": "2.16.2",
+  "marinUiVersion": "1.50.0",
   "installPath": "vendor/marinos",
   "fontPathContract": [
     "../fonts/Jost-wght.ttf",
@@ -262,7 +262,7 @@
   "files": {
     "README.md": {
       "bytes": 1607,
-      "sha256": "ef018a0bba591ae4164ece731023885161210fa8a6141c2cbda85327ca026cda"
+      "sha256": "ee3a9a7f08b44127912b78a84cbe0a2a363eb73de608447a9bbddaea343b9284"
     },
     "audit-a11y.py": {
       "bytes": 7103,
@@ -281,12 +281,16 @@
       "sha256": "a4537da71a460b306614964863812d74ab7722e47e4fe0c8a210d588d21f00ca"
     },
     "audit-footer.py": {
-      "bytes": 4412,
-      "sha256": "0fbba0ae8bb3ad98397c5b934c56983595fca2959ccbdfd576ab0c372250a4de"
+      "bytes": 6146,
+      "sha256": "6ef38579eb18116274041e0c80719b19c4895daa32ee4ade3fa778ba69e2a573"
     },
     "audit-h1.py": {
       "bytes": 4156,
       "sha256": "4ed80dd83af9e1cdb13ba2ac120f6540b111b6147a06fbc317e1eb885a1e01ed"
+    },
+    "audit-header.py": {
+      "bytes": 4923,
+      "sha256": "e53b3eb974a9de59dac2ae92e55ee9984d22f2a78e525bdfe76754aa86bfb865"
     },
     "audit-shared-helpers.py": {
       "bytes": 3754,
@@ -298,7 +302,7 @@
     },
     "brand-source.json": {
       "bytes": 11137,
-      "sha256": "183b28e29f55598ebbce25b2530c714d4d02d5bdab6f5745e28e155d099a0e1f"
+      "sha256": "9772ed2bcd454819407965b6553e82819a4b15bc6e3d87e4f9c40f56f38d6f0c"
     },
     "filter-panel.schema.json": {
       "bytes": 16075,
@@ -505,12 +509,12 @@
       "sha256": "01cd5ffb3a528c219a86e49a814c6c53bd8a69b9a3c305dd237074ba1c811af7"
     },
     "marinos.css": {
-      "bytes": 161926,
-      "sha256": "87fcdb91ccd927558dc8fc891bee7b7a9cc5c804f7acebb68890423a4fee068a"
+      "bytes": 159807,
+      "sha256": "a6232f95b2489efc1c35391ce2b4c46ac4f402ce8c2a1190e62cd668e0abd5b6"
     },
     "marinos.js": {
-      "bytes": 227614,
-      "sha256": "9b6bdeb281a6e8a71d39f78c076448b88cbbe6225fa575c71178af1a3968cc73"
+      "bytes": 227773,
+      "sha256": "352b2bd151d48df025020c55432e8f23ce7d63ba5915e60c3ac2d430a9d247c8"
     }
   }
 }
