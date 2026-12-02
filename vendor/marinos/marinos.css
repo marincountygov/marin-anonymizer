@@ -2666,7 +2666,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.13.2: component integration only.
+/* Marin App Shell 2.14.1: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2745,31 +2745,14 @@ marin-app-footer {
   font-weight: 400;
 }
 
-.app-footer__local {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 2rem;
-  font-weight: 400;
-}
-
-.app-footer__app-name {
-  flex: 0 0 auto;
-  font-weight: 400;
-}
-
 .app-footer__nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 2rem;
   margin: 0;
 }
 
 .app-footer__nav a,
 .app-footer__platform a {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
   align-items: center;
   color: inherit;
   text-decoration: none;
@@ -2785,48 +2768,137 @@ marin-app-footer {
   text-decoration: underline;
 }
 
-.app-footer__platform {
-  margin-top: 0.125rem;
-}
-
-.app-footer__platform a {
-  font-weight: 600;
-}
-
-
 @media (max-width: 720px) {
-  .app-footer__local {
-    align-items: flex-start;
-    gap: 0 1.25rem;
-  }
-  .app-footer__app-name {
-    flex-basis: 100%;
-    padding-top: 0.5rem;
-  }
-  .app-footer__nav {
-    gap: 0 1.25rem;
-  }
   /* The component uses a boolean attribute, not data-open="true". */
   .app-nav[data-open] {
     display: flex;
   }
 }
 
-/* The Feedback button hides while the footer is on screen (see MarinAppFeedback in
-   marinos.js) so it cannot cover footer links. It stays focusable and appears when
-   focused, so keyboard users can still reach it. */
-.app-feedback {
-  transition: opacity 0.15s ease;
+/* Footer groups: MarinOS, then the app. Each is a name and a list of links on one wrapping row. */
+.app-footer__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2rem;
 }
 
-.app-feedback[data-over-footer]:not(:focus) {
-  opacity: 0;
-  pointer-events: none;
+.app-footer__group + .app-footer__group {
+  margin-top: 0.25rem;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .app-feedback {
-    transition: none;
+.app-footer__list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-footer__list li {
+  margin: 0;
+  padding: 0;
+}
+
+/* Pico gives a nav list a negative margin and its links side padding; the footer's links line up with the group name. */
+.app-footer__nav .app-footer__list {
+  margin: 0;
+}
+
+.app-footer__nav .app-footer__list a {
+  margin: 0;
+  padding-inline: 0;
+}
+
+/* Tech and Updates sit together, set apart from the links before them. */
+.app-footer__gap {
+  margin-inline-start: 1rem;
+}
+
+.app-footer__platform a {
+  font-weight: 400;
+}
+
+.app-footer__app-name {
+  font-weight: 600;
+  min-width: 6.5rem;
+}
+
+/* Feedback: a bordered box in the page flow, at the right, directly above the footer's top border.
+   It is not fixed or sticky and nothing watches the scroll. */
+.app-footer__feedback {
+  display: flex;
+  justify-content: flex-end;
+  padding: 1.5rem 1rem 0.75rem;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+}
+
+.app-footer__feedback:empty {
+  display: none;
+}
+
+.app-footer__feedback .app-feedback {
+  position: static;
+  z-index: auto;
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--app-border);
+  border-radius: 0.5rem;
+  background: var(--app-surface);
+  color: var(--app-text);
+  box-shadow: none;
+  text-decoration: none;
+}
+
+.app-footer__feedback .app-feedback svg {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.app-footer__feedback .app-feedback:hover {
+  border-color: var(--app-accent);
+  color: var(--app-accent);
+  text-decoration: underline;
+}
+
+.app-footer__nav a,
+.app-footer__platform a {
+  min-height: 44px;
+}
+
+@media (max-width: 720px) {
+  .app-footer__group {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+  .app-footer__list {
+    gap: 0 1.25rem;
+  }
+  .app-footer__app-name {
+    padding-top: 0.5rem;
+  }
+  .app-footer__feedback {
+    justify-content: stretch;
+  }
+  .app-footer__feedback .app-feedback {
+    flex: 1 1 auto;
+  }
+  .app-footer__gap {
+    margin-inline-start: 0;
+  }
+}
+
+@media print {
+  .app-footer__feedback {
+    display: none;
   }
 }
 
