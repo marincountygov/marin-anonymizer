@@ -631,14 +631,6 @@ a.app-title-row {
   border-left: 0.375rem solid var(--marin-gold);
 }
 
-.app-logo {
-  display: block;
-  width: auto;
-  max-width: 180px;
-  max-height: 56px;
-  object-fit: contain;
-}
-
 .app-title {
   margin: 0;
   font-size: var(--app-h1-app);
@@ -1613,8 +1605,7 @@ mark.search-hit {
   margin-bottom: 2rem;
 }
 
-.docs-lede,
-.docs-description {
+.docs-lede {
   max-width: 52rem;
   color: var(--app-muted);
   font-size: 1.125rem;
@@ -1811,11 +1802,6 @@ mark.search-hit {
   box-shadow: none;
 }
 
-.docs-breadcrumb {
-  margin-bottom: 1.5rem;
-  font-size: 0.9375rem;
-}
-
 .docs-toc {
   position: sticky;
   top: 1rem;
@@ -1915,72 +1901,6 @@ mark.search-hit {
   margin: 0;
 }
 
-/*
-  Docs shell, alternate header/footer: `.site-header`/`.site-footer` pair
-  with `.header-inner`/`.footer-inner`, `.docs-brand-icon`, `.breadcrumb-nav`,
-  and `.toc` instead of `.app-header`/`.app-footer`/`.docs-breadcrumb`/
-  `.docs-toc`. Validated by real usage (marindocs, marin-expense) rather than
-  the app-shell-style header above — use this pair for a document/reference
-  page that wants a lighter, breadcrumb-only header instead of the full
-  icon+title+subtitle app header. See docs/app-shell.md.
-*/
-
-.site-header {
-  border-bottom: 1px solid var(--app-border);
-  background: var(--app-surface);
-}
-
-.header-inner,
-.footer-inner {
-  max-width: var(--docs-max-width);
-  margin: 0 auto;
-  padding: 1rem 1.5rem;
-}
-
-.header-inner {
-  display: flex;
-  gap: 0.75rem;
-  align-items: center;
-  justify-content: flex-start;
-}
-
-.header-inner > .app-nav {
-  margin-left: auto;
-}
-
-.docs-brand-icon {
-  display: inline-flex;
-  width: 2.5rem;
-  height: 2.5rem;
-  color: var(--app-accent);
-}
-
-.docs-brand-icon svg {
-  width: 100%;
-  height: 100%;
-}
-
-.breadcrumb-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  align-items: center;
-  color: var(--app-text);
-  font-family: var(--app-font-heading);
-  font-size: 1.15rem;
-  font-weight: 700;
-}
-
-.breadcrumb-nav a {
-  color: var(--app-muted);
-  text-decoration: none;
-}
-
-.breadcrumb-nav a:hover {
-  color: var(--app-accent);
-  text-decoration: underline;
-}
-
 .page {
   max-width: var(--docs-max-width);
   margin: 0 auto;
@@ -2075,24 +1995,6 @@ mark.search-hit {
 }
 
 .topic-links a:hover {
-  text-decoration: underline;
-}
-
-.site-footer {
-  border-top: 1px solid var(--app-border);
-  background: var(--app-surface);
-  color: var(--app-muted);
-  font-family: var(--app-font-heading);
-  font-weight: 600;
-}
-
-.footer-inner a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.footer-inner a:hover {
-  color: var(--app-accent);
   text-decoration: underline;
 }
 
@@ -2377,9 +2279,7 @@ mark.search-hit {
   .app-footer__feedback,
   .app-feedback,
   .app-footer,
-  .site-header,
   .toc,
-  .site-footer,
   .doc-actions,
   .topic-filters,
   .app-inspector-overlay {
@@ -2650,26 +2550,24 @@ mark.search-hit {
 
 /* Navigation and footer labels are UI copy, not heading/display text. */
 .marinos-menu__toggle,
-.app-footer__inner,
-.breadcrumb-nav,
-.site-footer {
+.app-footer__inner {
   font-family: var(--app-font-body);
 }
 
 /* Compatibility for 1.0.x app-owned icons inserted after shell initialization.
    These rules supply only MISSING attributes; canonical Lucide SVG attributes
    remain authoritative. Do not add unconditional paint/stroke overrides. */
-:is(.app-icon, .app-card__icon, .docs-brand-icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([fill]),
+:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([fill]),
 .menu-toggle__caret:not([fill]) {
   fill: none;
 }
 
-:is(.app-icon, .app-card__icon, .docs-brand-icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke]),
+:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke]),
 .menu-toggle__caret:not([stroke]) {
   stroke: currentColor;
 }
 
-:is(.app-icon, .app-card__icon, .docs-brand-icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-width]),
+:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-width]),
 .menu-toggle__caret:not([stroke-width]) {
   stroke-width: 2;
 }
@@ -2677,22 +2575,22 @@ mark.search-hit {
 /* CSS-only fallback for app-owned icons inserted after shell initialization.
    Use the canonical viewBox spelling here, or author an explicit stroke-width
    in late-inserted SVGs. Never override an explicit width, including 2 or 0. */
-:is(.app-icon, .app-card__icon, .docs-brand-icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg[viewBox="0 0 48 48"]:not([stroke-width]),
+:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg[viewBox="0 0 48 48"]:not([stroke-width]),
 .menu-toggle__caret[viewBox="0 0 48 48"]:not([stroke-width]) {
   stroke-width: 4;
 }
 
-:is(.app-icon, .app-card__icon, .docs-brand-icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linecap]),
+:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linecap]),
 .menu-toggle__caret:not([stroke-linecap]) {
   stroke-linecap: round;
 }
 
-:is(.app-icon, .app-card__icon, .docs-brand-icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linejoin]),
+:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linejoin]),
 .menu-toggle__caret:not([stroke-linejoin]) {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.15.1: component integration only.
+/* Marin App Shell 2.16.2: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
