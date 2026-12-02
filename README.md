@@ -79,6 +79,6 @@ If the runner blocks browser navigation to localhost, run `bash scripts/check.sh
 
 Marin Anonymizer vendors Marin App Shell under `vendor/marinos/`. The pinned shell version is recorded in `marin.yml`.
 
-The shell provides the MarinOS banner and catalog menu, application header, standard About, Security, Accessibility, and Updates sections, navigation, footer, Feedback control, responsive behavior, shared design tokens, and common accessibility infrastructure. Application-specific behavior and styling remain in `assets/app.js` and `assets/app.css`.
+The shell provides the MarinOS banner and catalog menu, application header, standard About, Security, Accessibility, and Updates sections, navigation, footer with its feedback link, responsive behavior, shared design tokens, and common accessibility infrastructure. Application-specific behavior and styling remain in `assets/app.js` and `assets/app.css`.
 
 Do not edit files under `vendor/marinos/` in this repository. Upgrade the shell by replacing that complete directory with a tagged shell release and updating `platform.shell` in `marin.yml`. The app-level fonts remain under `vendor/fonts/`.

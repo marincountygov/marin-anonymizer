@@ -1556,21 +1556,46 @@ mark.search-hit {
   font-weight: 600;
 }
 
+/* The feedback link: a bordered box in the page flow, above the footer's top border. Not fixed or sticky. */
 .app-feedback {
-  position: fixed;
-  right: 1rem;
-  bottom: 1rem;
-  z-index: 900;
   display: inline-flex;
   min-height: 44px;
-  padding: 0.6rem 0.9rem;
+  padding: 0.5rem 0.9rem;
   align-items: center;
+  gap: 0.5rem;
   border: 1px solid var(--app-border);
-  border-radius: 999px;
+  border-radius: 0.5rem;
   background: var(--app-surface);
   color: var(--app-text);
-  box-shadow: 0 6px 18px rgba(16, 24, 40, 0.14);
   text-decoration: none;
+}
+
+.app-feedback svg {
+  flex: 0 0 auto;
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* The row that holds the feedback link, directly above the footer: at the right, a stack on a narrow screen. */
+.app-footer__feedback {
+  display: flex;
+  justify-content: flex-end;
+  max-width: var(--app-max-width);
+  margin: 0 auto;
+  padding: 1.5rem 1rem 0.75rem;
+}
+
+.app-footer__feedback:empty {
+  display: none;
+}
+
+@media (max-width: 720px) {
+  .app-footer__feedback {
+    justify-content: stretch;
+  }
+  .app-footer__feedback .app-feedback {
+    flex: 1 1 auto;
+  }
 }
 
 .app-feedback:hover {
@@ -2349,6 +2374,7 @@ mark.search-hit {
   .marinos-banner,
   .app-header,
   .docs-toc,
+  .app-footer__feedback,
   .app-feedback,
   .app-footer,
   .site-header,
@@ -2666,13 +2692,12 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.14.1: component integration only.
+/* Marin App Shell 2.15.1: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
 marin-app-info,
-marin-app-footer,
-marin-app-feedback {
+marin-app-footer {
   display: block;
 }
 
@@ -2826,48 +2851,6 @@ marin-app-footer {
   min-width: 6.5rem;
 }
 
-/* Feedback: a bordered box in the page flow, at the right, directly above the footer's top border.
-   It is not fixed or sticky and nothing watches the scroll. */
-.app-footer__feedback {
-  display: flex;
-  justify-content: flex-end;
-  padding: 1.5rem 1rem 0.75rem;
-  max-width: var(--app-max-width);
-  margin: 0 auto;
-}
-
-.app-footer__feedback:empty {
-  display: none;
-}
-
-.app-footer__feedback .app-feedback {
-  position: static;
-  z-index: auto;
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--app-border);
-  border-radius: 0.5rem;
-  background: var(--app-surface);
-  color: var(--app-text);
-  box-shadow: none;
-  text-decoration: none;
-}
-
-.app-footer__feedback .app-feedback svg {
-  flex: 0 0 auto;
-  width: 1.25rem;
-  height: 1.25rem;
-}
-
-.app-footer__feedback .app-feedback:hover {
-  border-color: var(--app-accent);
-  color: var(--app-accent);
-  text-decoration: underline;
-}
-
 .app-footer__nav a,
 .app-footer__platform a {
   min-height: 44px;
@@ -2885,20 +2868,8 @@ marin-app-footer {
   .app-footer__app-name {
     padding-top: 0.5rem;
   }
-  .app-footer__feedback {
-    justify-content: stretch;
-  }
-  .app-footer__feedback .app-feedback {
-    flex: 1 1 auto;
-  }
   .app-footer__gap {
     margin-inline-start: 0;
-  }
-}
-
-@media print {
-  .app-footer__feedback {
-    display: none;
   }
 }
 

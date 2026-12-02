@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.14.1";
-  const MARIN_UI_VERSION = "1.47.0";
+  const SHELL_VERSION = "2.15.1";
+  const MARIN_UI_VERSION = "1.48.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -876,21 +876,11 @@
     }
   }
 
-  // Kept for one release so a page that still has the tag shows one feedback link, not two. The
-  // footer draws the link now; this element draws nothing.
-  class MarinAppFeedback extends HTMLElement {
-    connectedCallback() {
-      this.hidden = true;
-      this.dataset.rendered = "true";
-    }
-  }
-
   const componentDefinitions = [
     ["marin-os-banner", MarinOsBanner],
     ["marin-app-header", MarinAppHeader],
     ["marin-app-info", MarinAppInfo],
     ["marin-app-footer", MarinAppFooter],
-    ["marin-app-feedback", MarinAppFeedback],
   ];
 
   componentDefinitions.forEach(([name, constructor]) => {
