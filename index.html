@@ -34,87 +34,115 @@
     </marin-app-header>
 
     <main id="main" class="container app-main">
-      <section id="start" data-tab-section="start" aria-labelledby="start-heading">
-        <div class="anonymizer-grid">
-          <div class="app-card">
-            <div id="dropzone" class="anonymizer-dropzone">
-              <span class="anonymizer-dropzone__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
-              </span>
-              <h2 id="start-heading">Upload</h2>
-              <p class="app-help-text">Drag and drop a <code>.csv</code>/<code>.json</code>/<code>.xlsx</code> file anywhere on this page, or use the browse button. Your file stays in this browser.</p>
-              <div class="anonymizer-drop-actions">
-                <button type="button" id="choose-file-button" class="action-button" data-icon="upload">Browse files</button>
-                <button type="button" id="clear-file-button" class="action-button" data-icon="x" aria-label="Clear file" title="Clear file" disabled></button>
+      <section id="start" data-tab-section="start" aria-label="Marin Anonymizer">
+        <div class="search-layout">
+          <div class="search-side">
+            <button type="button" class="filter-toggle" data-filter-toggle="steps" data-filter-label="Steps" aria-controls="steps-panel" hidden></button>
+            <aside id="steps-panel" class="search-sidebar" data-filter-column-exempt="steps" aria-labelledby="steps-title">
+              <div class="search-panel-header">
+                <h2 class="search-panel-title" id="steps-title">Steps</h2>
               </div>
-              <input id="file-input" class="visually-hidden" type="file" tabindex="-1" aria-label="Upload a CSV, JSON, or XLSX file" accept=".csv,.json,.xlsx,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
-            </div>
-
-            <div id="file-summary" class="anonymizer-file-summary" hidden>
-              <span class="anonymizer-file-summary__icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>
-              </span>
-              <div class="anonymizer-file-summary__copy">
-                <strong id="file-name"></strong>
-                <p id="file-meta" class="app-help-text"></p>
-              </div>
-            </div>
+              <nav class="steps" data-steps data-steps-complete="app" aria-labelledby="steps-title">
+                <ol>
+                  <li><a href="#upload">1. Upload</a></li>
+                  <li><a href="#fields">2. Choose how to anonymize each field</a></li>
+                  <li><a href="#download">3. Download</a></li>
+                </ol>
+              </nav>
+            </aside>
           </div>
-
-          <section id="mapping-section" class="app-card" aria-labelledby="mapping-heading" hidden>
-            <div id="worksheet-controls" class="anonymizer-worksheet-controls" hidden>
-              <div class="app-field anonymizer-worksheet-field">
-                <label for="worksheet-select">Worksheets to anonymize</label>
-                <select id="worksheet-select"></select>
-              </div>
-              <p id="worksheet-help" class="app-help-text"></p>
-            </div>
-
-            <div class="app-toolbar anonymizer-mapping-toolbar">
-              <div>
-                <h2 id="mapping-heading" tabindex="-1">Choose how to anonymize each field</h2>
-                <p class="app-help-text">Empty values remain empty. Select at least one field before downloading.</p>
-              </div>
-              <div class="app-field anonymizer-bulk-field">
-                <label for="bulk-action">Set all fields</label>
-                <select id="bulk-action">
-                  <option value="">Choose an action</option>
-                  <option value="none">Leave unchanged</option>
-                  <option value="hash">Hash with SHA-256</option>
-                  <option value="redact">Redact</option>
-                  <option value="fake_name">Synthetic full name</option>
-                  <option value="fake_email">Synthetic email address</option>
-                  <option value="fake_phone">Synthetic phone number</option>
-                  <option value="fake_address">Synthetic street address</option>
-                  <option value="fake_date">Synthetic past date</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="app-table-wrap">
-              <table class="anonymizer-mapping-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Field</th>
-                    <th scope="col">Anonymization action</th>
-                  </tr>
-                </thead>
-                <tbody id="mapping-rows"></tbody>
-              </table>
-            </div>
-
-            <p id="mapping-selection-status" class="app-help-text" role="status" aria-live="polite">No fields selected for anonymization.</p>
-
-            <div class="app-actions anonymizer-actions">
-              <button type="button" id="process-button" class="primary" disabled>Anonymize and download</button>
-              <button type="button" id="reset-mappings-button" class="action-button" data-icon="rotate-ccw" aria-label="Reset field choices" title="Reset field choices" disabled></button>
-            </div>
-
+          <div class="search-results">
+            <div class="steps-progress" hidden></div>
             <div id="progress-wrap" class="anonymizer-progress" hidden>
               <progress id="progress" value="0" max="100"></progress>
               <p id="progress-text" class="app-help-text">Preparing data...</p>
             </div>
-          </section>
+            <div class="steps-body">
+              <div class="steps-toc-holder" data-steps-toc></div>
+              <div class="steps-main">
+                <section id="upload" class="step" aria-labelledby="upload-heading">
+                  <h2 id="upload-heading">Upload</h2>
+                  <div id="dropzone" class="anonymizer-dropzone">
+                    <span class="anonymizer-dropzone__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/></svg>
+                    </span>
+                    <p class="app-help-text">Drag and drop a <code>.csv</code>/<code>.json</code>/<code>.xlsx</code> file anywhere on this page, or use the browse button. Your file stays in this browser.</p>
+                    <div class="anonymizer-drop-actions">
+                      <button type="button" id="choose-file-button" class="action-button" data-icon="upload">Browse files</button>
+                      <button type="button" id="clear-file-button" class="action-button" data-icon="x" aria-label="Clear file" title="Clear file" disabled></button>
+                    </div>
+                    <input id="file-input" class="visually-hidden" type="file" tabindex="-1" aria-label="Upload a CSV, JSON, or XLSX file" accept=".csv,.json,.xlsx,text/csv,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
+                  </div>
+
+                  <div id="file-summary" class="anonymizer-file-summary" hidden>
+                    <span class="anonymizer-file-summary__icon" aria-hidden="true">
+                      <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h8"/></svg>
+                    </span>
+                    <div class="anonymizer-file-summary__copy">
+                      <strong id="file-name"></strong>
+                      <p id="file-meta" class="app-help-text"></p>
+                    </div>
+                  </div>
+                </section>
+
+                <section id="fields" class="step" aria-labelledby="fields-heading" data-step-needs="upload">
+                  <h2 id="fields-heading">Choose how to anonymize each field</h2>
+                  <p class="step-empty app-empty"><a href="#upload">Upload a file first</a></p>
+                  <div id="worksheet-controls" class="anonymizer-worksheet-controls" hidden>
+                    <div class="app-field anonymizer-worksheet-field">
+                      <label for="worksheet-select">Worksheets to anonymize</label>
+                      <select id="worksheet-select"></select>
+                    </div>
+                    <p id="worksheet-help" class="app-help-text"></p>
+                  </div>
+
+                  <div class="app-toolbar anonymizer-mapping-toolbar">
+                    <p class="app-help-text">Empty values remain empty. Select at least one field before downloading.</p>
+                    <div class="app-field anonymizer-bulk-field">
+                      <label for="bulk-action">Set all fields</label>
+                      <select id="bulk-action">
+                        <option value="">Choose an action</option>
+                        <option value="none">Leave unchanged</option>
+                        <option value="hash">Hash with SHA-256</option>
+                        <option value="redact">Redact</option>
+                        <option value="fake_name">Synthetic full name</option>
+                        <option value="fake_email">Synthetic email address</option>
+                        <option value="fake_phone">Synthetic phone number</option>
+                        <option value="fake_address">Synthetic street address</option>
+                        <option value="fake_date">Synthetic past date</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="app-table-wrap">
+                    <table class="anonymizer-mapping-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">Field</th>
+                          <th scope="col">Anonymization action</th>
+                        </tr>
+                      </thead>
+                      <tbody id="mapping-rows"></tbody>
+                    </table>
+                  </div>
+
+                  <p id="mapping-selection-status" class="app-help-text" role="status" aria-live="polite">No fields selected for anonymization.</p>
+
+                  <div class="app-actions anonymizer-actions">
+                    <button type="button" id="reset-mappings-button" class="action-button" data-icon="rotate-ccw" aria-label="Reset field choices" title="Reset field choices" disabled></button>
+                  </div>
+                </section>
+
+                <section id="download" class="step" aria-labelledby="download-heading" data-step-needs="upload fields">
+                  <h2 id="download-heading">Download</h2>
+                  <p class="step-empty app-empty"><a href="#fields">Choose how to anonymize at least one field first</a></p>
+                  <div class="app-actions anonymizer-actions">
+                    <button type="button" id="process-button" class="primary" disabled>Anonymize and download</button>
+                  </div>
+                </section>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

@@ -2320,7 +2320,8 @@ mark.search-hit {
    (the filter column's `.search-layout` / `.search-sidebar`). A step's state is always a word ("Completed",
    "Current", "Up next"), never color or a shape alone: color, weight and a bar on the left edge only
    reinforce it. There are no circles, no numbers inside shapes and no icons in the list. Completed means
-   earlier than the current step; nothing is saved. app-shell.js (`nav[data-steps]`) sets data-step-state. */
+   earlier than the current step, or, in a nav with data-steps-complete="app", that the app marked the step
+   completed; nothing is saved. app-shell.js (`nav[data-steps]`) sets data-step-state and data-step-waiting. */
 /* Pico gives a nav's first list a negative left margin (nav ol:first-of-type); the reset has to outrank it. */
 .steps ol,
 .steps ol:first-of-type,
@@ -2426,6 +2427,23 @@ mark.search-hit {
 
 .step:not([hidden]) ~ .step:not([hidden]) {
   margin-top: 2.5rem;
+}
+
+/* A step that waits for another (data-step-waiting, set by app-shell.js) shows its heading, its .step-empty block
+   (the app's own message, with the .app-empty look) and its Previous and Next, and nothing else. The empty state
+   never shows otherwise; without JavaScript and in print the step's own content shows. */
+@media screen {
+  .step[data-step-waiting] > :not(h2, .step-empty, .steps-pager) {
+    display: none;
+  }
+}
+
+.step:not([data-step-waiting]) > .step-empty {
+  display: none;
+}
+
+.step-empty {
+  margin: 1.5rem 0 0;
 }
 
 /* Each part of a step (what to do, a field, an action) is a bordered box, the look of the Marin Learn notes. */
@@ -2546,6 +2564,10 @@ mark.search-hit {
     display: block !important;
   }
 
+  .step > .step-empty {
+    display: none;
+  }
+
   .steps-body {
     display: block;
   }
@@ -2604,7 +2626,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.18.0: component integration only.
+/* Marin App Shell 2.19.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,

@@ -169,24 +169,51 @@ def make_page(context, base_url: str | None):
     return page, errors
 
 
+def states(page) -> list[str]:
+    return page.eval_on_selector_all("nav.steps a", "els => els.map(e => e.dataset.stepState)")
+
+
+def open_step(page, step: str) -> None:
+    page.locator(f"nav.steps a[href='#{step}']").click()
+    page.locator(f"#{step}").wait_for(state="visible")
+
+
 def anonymize(page, filename: str, mime: str, content: bytes) -> bytes:
-    require(page.locator("#process-button").is_disabled(), "Download starts enabled without a file")
+    # Before a file: Upload is current, nothing is completed, and the later steps say what to do first.
+    require(states(page) == ["current", "upcoming", "upcoming"], f"Initial step states: {states(page)}")
+    open_step(page, "download")
+    require(page.locator("#download .step-empty").is_visible() and page.locator("#process-button").is_hidden(),
+            "Download waits for field choices before a file is loaded")
+    open_step(page, "fields")
+    require(states(page)[0] == "upcoming", "Looking ahead does not complete Upload")
+    require(page.locator("#fields .step-empty").is_visible() and page.locator("#bulk-action").is_hidden(),
+            "The field step says to upload first")
+    page.locator("#fields .step-empty a").click()
+    page.locator("#choose-file-button").wait_for(state="visible")
     page.locator("#file-input").set_input_files({
         "name": filename, "mimeType": mime, "buffer": content,
     })
     page.locator('#mapping-rows select[data-column="person_name"]').wait_for()
+    # The loaded file completes Upload and opens the field step, with focus on its heading.
+    page.wait_for_function("() => document.activeElement && document.activeElement.id === 'fields-heading'")
+    require(states(page) == ["complete", "current", "upcoming"], f"States after loading: {states(page)}")
     if filename.endswith(".xlsx"):
         selector = page.locator("#worksheet-select")
         require(selector.is_visible() and selector.input_value() == "all",
                 "XLSX test must include all worksheets, including the hidden sheet")
-    require(page.locator("#process-button").is_disabled(), "Download enabled without chosen fields")
+    open_step(page, "download")
+    require(page.locator("#download .step-empty").is_visible(), "Download waits until a field is chosen")
+    open_step(page, "fields")
     require(page.locator("#mapping-rows select").count() == 5, "Missing or unexpected mapping fields")
     page.locator('#mapping-rows select[data-column="person_name"]').select_option("redact")
     page.locator('#mapping-rows select[data-column="email"]').select_option("hash")
     for field in ("record_id", "service", "notes"):
         require(page.locator(f'#mapping-rows select[data-column="{field}"]').input_value() == "none",
                 f"Unselected field {field} unexpectedly has a transform")
+    require(page.evaluate("() => marinSteps(document.querySelector('nav[data-steps]')).isComplete('fields')"), "Choosing a field completes the field step")
+    page.locator("#fields [data-next-step=download]").click()
     page.locator("#process-button").wait_for(state="visible")
+    require(page.locator("#process-button").is_enabled(), "Download is ready once a field is chosen")
     with page.expect_download(timeout=15000) as download_info:
         page.locator("#process-button").click()
     download = download_info.value
@@ -198,6 +225,12 @@ def anonymize(page, filename: str, mime: str, content: bytes) -> bytes:
     data = path.read_bytes()
     require(bool(data), "Downloaded output was empty")
     page.get_by_text(f"Download started: {expected_filename}", exact=False).wait_for()
+    # A change of mind: clearing the file un-completes Upload and the field step, and both later steps wait again.
+    open_step(page, "upload")
+    page.locator("#clear-file-button").click()
+    require(states(page) == ["current", "upcoming", "upcoming"], f"States after clearing the file: {states(page)}")
+    open_step(page, "download")
+    require(page.locator("#download .step-empty").is_visible(), "Download waits again after the file is cleared")
     return data
 
 
@@ -283,6 +316,7 @@ def run(in_memory: bool) -> None:
                 page.locator('#mapping-rows select[data-column="person_name"]').wait_for()
                 page.locator('#mapping-rows select[data-column="person_name"]').select_option("fake_name")
                 require(page.evaluate("() => !window.faker"), "Choosing a Synthetic action does not load the generator until the file is processed")
+                open_step(page, "download")
                 with page.expect_download(timeout=15000) as download_info:
                     page.locator("#process-button").click()
                 actual = list(csv.DictReader(io.StringIO(download_info.value.path().read_bytes().decode("utf-8-sig"), newline="")))
