@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "marinUiVersion": "1.50.0",
+  "marinUiVersion": "1.51.0",
   "upstream": "https://github.com/marincountygov/marin-ui",
   "provenance": {
     "source": "Explicitly imported local marin-ui checkout",
-    "gitCommit": "79abb4c6950908be6f426486abad8846ff39ba50"
+    "gitCommit": "7066e2a6f0d67b68653884a6382237b0a3d2bcd9"
   },
   "files": {
     "vendor/icons/lucide/LICENSE": {
@@ -244,13 +244,18 @@
     },
     "vendor/marin-ui/app-brand.css": {
       "source": "shared/app-brand.css",
-      "bytes": 57032,
-      "sha256": "8b1a44b17858652071cdf9f153d2393ede67faf0876f22b5fb05e860f3f57087"
+      "bytes": 57416,
+      "sha256": "5bf32ec4749286fc91a143807ce7034bbd391b6085f5de02e43d7fd245db612b"
     },
     "vendor/marin-ui/filter-panel.schema.json": {
       "source": "schemas/filter-panel.schema.json",
       "bytes": 16075,
       "sha256": "e0d536d03ec220ee7bf670aafc0d07204411fd587f8f9511afe7115430cf1b62"
+    },
+    "vendor/marin-ui/home.schema.json": {
+      "source": "schemas/home.schema.json",
+      "bytes": 2772,
+      "sha256": "bec67a72779c68ce3e8eac80f09beb06691d11f387d5f069fa0ca1e014baae8e"
     },
     "vendor/pico.min.css": {
       "source": "vendor/pico.min.css",

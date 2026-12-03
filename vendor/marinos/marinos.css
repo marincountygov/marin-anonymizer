@@ -1548,8 +1548,10 @@ mark.search-hit {
   font-weight: 600;
 }
 
-/* The feedback link: a bordered box in the page flow, above the footer's top border. Not fixed or sticky. */
-.app-feedback {
+/* The feedback link: a bordered box in the page flow, above the footer's top border. Not fixed or sticky.
+   A link to another app (.app-out-link) is the same box with that app's icon: "{subject} on {app name}". */
+.app-feedback,
+.app-out-link {
   display: inline-flex;
   min-height: 44px;
   padding: 0.5rem 0.9rem;
@@ -1562,10 +1564,20 @@ mark.search-hit {
   text-decoration: none;
 }
 
-.app-feedback svg {
+.app-feedback svg,
+.app-out-link svg {
   flex: 0 0 auto;
   width: 1.25rem;
   height: 1.25rem;
+}
+
+/* The other app's icon is a Lucide line icon, given as its paths only. */
+.app-out-link svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 /* The row that holds the feedback link, directly above the footer: at the right, a stack on a narrow screen. */
@@ -1590,7 +1602,8 @@ mark.search-hit {
   }
 }
 
-.app-feedback:hover {
+.app-feedback:hover,
+.app-out-link:hover {
   border-color: var(--app-accent);
   color: var(--app-accent);
 }
@@ -2278,6 +2291,7 @@ mark.search-hit {
   .docs-toc,
   .app-footer__feedback,
   .app-feedback,
+  .app-out-link,
   .app-footer,
   .toc,
   .doc-actions,
@@ -2590,7 +2604,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.16.2: component integration only.
+/* Marin App Shell 2.18.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,

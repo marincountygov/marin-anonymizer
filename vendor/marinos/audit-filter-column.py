@@ -42,7 +42,7 @@ def kind_of(value) -> str:
 
 
 def validate(schema: dict, value, root: dict, path: str = "") -> list[str]:
-    """The part of JSON Schema that filter-panel.schema.json uses. Returns one message for each problem."""
+    """The part of JSON Schema that filter-panel.schema.json and home.schema.json use. Returns one message for each problem."""
     schema = resolve(schema, root)
     where = path or "(top)"
     found: list[str] = []
@@ -56,6 +56,8 @@ def validate(schema: dict, value, root: dict, path: str = "") -> list[str]:
     if isinstance(value, str):
         if len(value) < schema.get("minLength", 0):
             found.append(f"{where}: must not be empty")
+        if "maxLength" in schema and len(value) > schema["maxLength"]:
+            found.append(f"{where}: \"{value}\" is longer than {schema['maxLength']} characters")
         if "pattern" in schema and not re.search(schema["pattern"], value):
             found.append(f"{where}: \"{value}\" is not allowed here ({schema.get('description', 'wrong format')})")
     if "not" in schema and validate(schema["not"], value, root, path) == []:
