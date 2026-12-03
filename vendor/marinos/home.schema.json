@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marincountygov.github.io/marin-ui/schemas/home.schema.json",
+  "title": "MarinOS home cards",
+  "description": "The cards on an app's home page, in the order they show. An app lists them in home.json; the shell's build-home.py writes them into index.html between the generated-home markers. The card markup, icon size, heading level and spacing are the shell's and cannot be set here.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "cards"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/card"
+      }
+    }
+  },
+  "$defs": {
+    "card": {
+      "type": "object",
+      "required": [
+        "id",
+        "label",
+        "href",
+        "description",
+        "icon"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "a lowercase id with hyphens"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The card title, a link to href."
+        },
+        "href": {
+          "type": "string",
+          "pattern": "^\\./",
+          "description": "an address in this app that starts with ./"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "[^.]$",
+          "not": {
+            "pattern": "County of Marin"
+          },
+          "description": "a short plain phrase, at most 60 characters, with no period at the end and no add-on clause after a comma; Marin County or the County, not County of Marin (marin-digital-standards content-design/interface-writing.md)"
+        },
+        "icon": {
+          "type": "object",
+          "required": [
+            "lucide",
+            "markup"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "lucide": {
+              "type": "string",
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "description": "the stock Lucide icon name"
+            },
+            "markup": {
+              "type": "string",
+              "pattern": "^<(path|circle|rect|line|polyline|polygon|ellipse)\\b",
+              "description": "the inside of the Lucide SVG (its path, circle, rect and other shapes), drawn in a 24 by 24 viewBox"
+            }
+          }
+        },
+        "badge": {
+          "type": "string",
+          "minLength": 1,
+          "description": "A status shown at the bottom of the card."
+        }
+      }
+    }
+  }
+}

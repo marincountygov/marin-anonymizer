@@ -10,7 +10,8 @@ and data are skipped) and lists a page that
   - has a `<main>` and the shell but no `<marin-app-header>`;
   - draws its own header or a breadcrumb (`class="site-header"`, `header-inner`, `breadcrumb-nav`, `docs-brand-icon`, `app-header` on a plain
     element, `aria-label="Breadcrumb"`) or still writes the retired standalone banner (`class="marinos-banner"`);
-  - sits below the home page and does not set `data-app-root` on `<body>`, so the app name would link to the page's own folder.
+  - sits below the home page and does not set `data-app-root` on `<body>`, so the app name would link to the page's own folder;
+  - is the home page (`index.html` at the app's root) and its `<title>` does not end in ` | Marin County` (*Marin Pulse | Marin County*).
 The app's own code (generators in `scripts/`, its JavaScript, Python and CSS; not vendored copies or tests) is read too: a line that names one of those classes or any breadcrumb is listed. A line that must name one ends with `audit-header: allow`.
 """
 from __future__ import annotations
@@ -26,6 +27,8 @@ MAIN = re.compile(r"<main\b", re.I)
 SHELL = re.compile(r"marinos\.js", re.I)
 HEADER_TAG = re.compile(r"<marin-app-header\b", re.I)
 BODY = re.compile(r"<body\b([^>]*)>", re.I)
+TITLE = re.compile(r"<title>([^<]*)</title>", re.I)
+TITLE_END = " | Marin County"
 CLASS = r"class=[\"'\\]*[^\"']*\b(?:{})\b"
 OWN_HEADER = re.compile(r"<header\b[^>]*" + CLASS.format("site-header|app-header") + r"|" + CLASS.format("header-inner|breadcrumb-nav|docs-brand-icon|marinos-banner") + r"|aria-label=[\"']breadcrumb", re.I)
 # In code: the retired header classes in any form (a selector or a string), the standalone banner written as markup, and any breadcrumb.
@@ -54,6 +57,10 @@ def audit(app: Path) -> list[str]:
             problems.append(f"{rel}: {len(headers)} <marin-app-header> elements; keep one")
         if OWN_HEADER.search(text):
             problems.append(f"{rel}: draws its own header, breadcrumb or banner; use <marin-app-header> (the shell draws the banner and the header)")
+        if rel == "index.html":
+            title = TITLE.search(text)
+            if not title or not title.group(1).strip().endswith(TITLE_END):
+                problems.append(f"index.html: the browser tab title is {title.group(1).strip()!r}; write \"{{app name}}{TITLE_END}\"" if title else f"index.html: no <title>; write \"{{app name}}{TITLE_END}\"")
         if len(path.relative_to(app).parts) > 1:
             body = BODY.search(text)
             if body and "data-app-root" not in body.group(1):
