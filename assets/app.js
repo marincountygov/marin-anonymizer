@@ -27,6 +27,9 @@
     isBusy: false,
   };
 
+  // The shell runs the steps; the app says when Upload and the field step are completed (data-steps-complete="app").
+  const steps = marinSteps(document.querySelector("nav[data-steps]"));
+
   const elements = {
     body: document.body,
     dropzone: document.getElementById("dropzone"),
@@ -39,8 +42,6 @@
     worksheetControls: document.getElementById("worksheet-controls"),
     worksheetSelect: document.getElementById("worksheet-select"),
     worksheetHelp: document.getElementById("worksheet-help"),
-    mappingSection: document.getElementById("mapping-section"),
-    mappingHeading: document.getElementById("mapping-heading"),
     mappingRows: document.getElementById("mapping-rows"),
     mappingSelectionStatus: document.getElementById("mapping-selection-status"),
     bulkAction: document.getElementById("bulk-action"),
@@ -159,6 +160,8 @@
   function updateActionState() {
     const selectedCount = getMappings().size;
     const hasFile = Boolean(state.file && getActiveRowCount() && state.headers.length);
+    // The field step is completed once at least one field will change; Download needs it.
+    steps.setComplete("fields", hasFile && selectedCount > 0);
     elements.processButton.disabled = state.isBusy || !hasFile || selectedCount === 0;
     elements.clearFileButton.disabled = state.isBusy || !state.file;
     elements.resetMappingsButton.disabled = state.isBusy || !hasFile;
@@ -223,7 +226,6 @@
 
     elements.mappingRows.append(fragment);
     elements.bulkAction.value = "";
-    elements.mappingSection.hidden = false;
     updateActionState();
   }
 
@@ -377,8 +379,9 @@
     throw new Error("Choose a CSV, JSON, or XLSX file.");
   }
 
+  // A file dropped while another tab (About, Updates) is open brings the steps back.
   function showStartTab() {
-    if (window.location.hash !== "#start") window.location.hash = "start";
+    if (document.getElementById("start").hidden) window.location.hash = "upload";
   }
 
   function renderWorksheetControls() {
@@ -488,9 +491,8 @@
         ? ` The CSV parser reported ${pluralize(parsed.meta.warningCount, "row-length warning")}; review the output carefully.`
         : "";
       setStatus(`${file.name} is ready. Choose how to anonymize each field.${warningText}`, parsed.meta.warningCount ? "warning" : "success");
-      await yieldToBrowser();
-      elements.mappingHeading.focus({ preventScroll: true });
-      elements.mappingSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      steps.setComplete("upload");
+      steps.go("fields");
     } catch (error) {
       resetFile({ keepStatus: true });
       setStatus(error?.message || "The file could not be read.", "danger");
@@ -527,8 +529,8 @@
     elements.worksheetHelp.textContent = "";
     elements.worksheetControls.hidden = true;
     elements.mappingRows.replaceChildren();
-    elements.mappingSection.hidden = true;
     elements.bulkAction.value = "";
+    steps.setComplete("upload", false);
     elements.progressWrap.hidden = true;
     if (!options.keepStatus) clearStatus();
     setBusy(false);

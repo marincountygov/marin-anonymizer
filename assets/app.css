@@ -3,11 +3,6 @@
   --anonymizer-drop-bg: color-mix(in srgb, var(--app-accent) 8%, var(--app-surface));
 }
 
-.anonymizer-grid {
-  display: grid;
-  gap: 1rem;
-}
-
 .anonymizer-dropzone {
   display: grid;
   place-items: center;
@@ -17,10 +12,6 @@
   border-radius: calc(var(--pico-border-radius) * 1.5);
   background: var(--anonymizer-drop-bg);
   text-align: center;
-}
-
-.anonymizer-dropzone h2 {
-  margin-bottom: 0.5rem;
 }
 
 .anonymizer-dropzone p {
@@ -102,7 +93,7 @@
   align-items: flex-end;
 }
 
-.anonymizer-mapping-toolbar > div:first-child {
+.anonymizer-mapping-toolbar > p:first-child {
   flex: 1 1 26rem;
 }
 

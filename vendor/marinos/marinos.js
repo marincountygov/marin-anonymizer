@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.18.0";
-  const MARIN_UI_VERSION = "1.51.0";
+  const SHELL_VERSION = "2.19.0";
+  const MARIN_UI_VERSION = "1.52.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -1210,9 +1210,13 @@
   // Steps layout: <nav class="steps" data-steps> holds an <ol> of links to the step sections (.step, each with an
   // h2 and any .step-box parts). One step shows at a time; without JavaScript every step stays on the page and the
   // links jump down to it. The shell:
-  //  - marks the current link aria-current="step" and gives every link a state word ("Completed" for the steps
-  //    before the current one, "Current", "Up next") in a .step-state span, with data-step-state for the styles.
-  //    Nothing is saved: completed only means earlier. Any step can be opened at any time, forward or back,
+  //  - marks the current link aria-current="step" and gives every link a state word ("Completed", "Current",
+  //    "Up next") in a .step-state span, with data-step-state for the styles. Completed means earlier unless the
+  //    nav has data-steps-complete="app": then a step is completed only when the app says so with
+  //    setComplete(id) (a tool app, where a step needs real input such as a file). Nothing is saved. Any step can
+  //    be opened at any time, forward or back,
+  //  - in an app-marked nav, shows a step's .step-empty block, and hides the rest of the step but its h2 and
+  //    pager, until every step listed in its data-step-needs ("upload design") is completed,
   //  - writes the "Step 2 of 6: Analyze" line and a progress bar into .steps-progress, and shows it. The line is
   //    not a live region: the current step's h2 is described by a hidden "Step 2 of 6", so when focus moves to the
   //    heading a screen reader says the heading and the position once,
@@ -1226,11 +1230,15 @@
   //  - on a narrow screen closes the open step list when a step is chosen, so the step shows,
   //  - follows the address: #step or #box-inside-a-step, the Back button, and moves focus to the step's h2
   //    when the person changes step,
-  //  - dispatches a bubbling "marin-step-change" event on the nav ({ detail: { id, index, total, name } }).
+  //  - dispatches a bubbling "marin-step-change" event on the nav ({ detail: { id, index, total, name } }), and
+  //    "marin-step-complete" ({ detail: { id, complete } }) when the app changes a step's completed state.
+  // marinSteps(nav) returns { go, show, setComplete, isComplete }; called again on the same nav it returns the same
+  // object, so an app gets it with marinSteps(document.querySelector("nav[data-steps]")) after the shell started it.
   // Link text is "1. Name" (a number in the words, never in a shape).
   const STEP_STATE_WORDS = { complete: "Completed", current: "Current", upcoming: "Up next" };
   function marinSteps(nav) {
-    if (!nav || nav.dataset.stepsReady) return null;
+    if (!nav) return null;
+    if (nav.dataset.stepsReady) return nav.marinStepsControl || null;
     const steps = Array.from(nav.querySelectorAll('a[href^="#"]'))
       .map((link) => ({ link, id: decodeURIComponent(link.hash.slice(1)) }))
       .map((step) => ({ ...step, section: document.getElementById(step.id) }))
@@ -1252,6 +1260,7 @@
       }
       step.label = step.link.querySelector(".step-name").textContent.trim();
       step.title = step.label.replace(/^\d+\.\s*/, "");
+      step.needs = (step.section.dataset.stepNeeds || "").split(/\s+/).filter(Boolean);
       step.section.querySelectorAll(".step-box").forEach((box) => {
         const heading = box.querySelector("h3");
         if (heading && !box.id) box.id = `${step.id}-${slug(heading.textContent)}`;
@@ -1326,12 +1335,21 @@
     const panel = nav.closest(".search-sidebar");
     if (panel && panel.id) document.querySelectorAll(`button[aria-controls="${panel.id}"]`).forEach((button) => { button.hidden = false; });
 
+    // An app-marked nav: a step is completed when the app says so, and a step that needs others waits for them.
+    const appMarks = nav.dataset.stepsComplete === "app";
+    const completed = new Set();
+    const isComplete = (id) => completed.has(id);
+    const waiting = (step) => appMarks && step.needs.some((id) => !completed.has(id));
+
     const tocHolder = document.querySelector("[data-steps-toc]");
     let tocStep = null;
     function buildToc(step) {
-      if (!tocHolder || tocStep === step.id) return;
-      tocStep = step.id;
+      const key = `${step.id}${waiting(step) ? ":waiting" : ""}`;
+      if (!tocHolder || tocStep === key) return;
+      tocStep = key;
       tocHolder.textContent = "";
+      // A waiting step shows only its empty state, so it has no parts to list.
+      if (waiting(step)) return;
       const boxes = Array.from(step.section.querySelectorAll(".step-box[id]"));
       if (boxes.length < 2) return;
       const toc = document.createElement("nav");
@@ -1366,16 +1384,22 @@
       return section && indexOf(section.id) >= 0 ? section.id : steps[0].id;
     }
 
-    function show(id, moveFocus) {
-      const current = Math.max(indexOf(id), 0);
+    function paint(current) {
       steps.forEach((step, index) => {
         step.section.hidden = index !== current;
-        const state = index < current ? "complete" : index === current ? "current" : "upcoming";
+        step.section.toggleAttribute("data-step-waiting", waiting(step));
+        const done = appMarks ? completed.has(step.id) : index < current;
+        const state = index === current ? "current" : done ? "complete" : "upcoming";
         step.link.dataset.stepState = state;
         step.link.querySelector(".step-state").textContent = STEP_STATE_WORDS[state];
         if (state === "current") step.link.setAttribute("aria-current", "step");
         else step.link.removeAttribute("aria-current");
       });
+    }
+
+    function show(id, moveFocus) {
+      const current = Math.max(indexOf(id), 0);
+      paint(current);
       const step = steps[current];
       currentStep = step;
       currentIndex = current;
@@ -1447,7 +1471,20 @@
     show(stepOfHash(hash), false);
     const first = hash ? document.getElementById(decodeURIComponent(hash)) : null;
     if (first && first.classList.contains("step-box")) first.scrollIntoView();
-    return { go, show };
+
+    // The app marks a step completed (setComplete("upload")) or not (setComplete("upload", false)). The current step
+    // stays where it is; the states, the empty states and "On this page" follow.
+    function setComplete(id, complete = true) {
+      if (!appMarks || indexOf(id) < 0 || completed.has(id) === Boolean(complete)) return;
+      if (complete) completed.add(id);
+      else completed.delete(id);
+      paint(currentIndex);
+      buildToc(currentStep);
+      nav.dispatchEvent(new CustomEvent("marin-step-complete", { bubbles: true, detail: { id, complete: Boolean(complete) } }));
+    }
+    const control = { go, show, setComplete, isComplete };
+    nav.marinStepsControl = control;
+    return control;
   }
   window.marinSteps = marinSteps;
   document.querySelectorAll("nav[data-steps]").forEach(marinSteps);
