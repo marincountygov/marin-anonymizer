@@ -288,6 +288,33 @@ h6,
   border: 0;
 }
 
+/* Link context (app-shell.js marinLinkContext): the icon that says what a link does sits beside a word and never
+   wraps onto a line alone. It uses the link's own color, so it follows hover, dark mode and forced colors. */
+.link-context-nowrap {
+  white-space: nowrap;
+}
+
+.link-context-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.15em;
+}
+
+.link-context-icon[data-link-icon="start"] {
+  margin-inline-end: 0.3em;
+}
+
+.link-context-icon[data-link-icon="end"] {
+  margin-inline-start: 0.25em;
+}
+
+@media print {
+  .link-context-icon {
+    display: none;
+  }
+}
+
 button,
 [role="button"],
 input:not([type="radio"]):not([type="checkbox"]),
@@ -2626,7 +2653,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.19.0: component integration only.
+/* Marin App Shell 2.20.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,

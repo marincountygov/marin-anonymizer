@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.19.0";
-  const MARIN_UI_VERSION = "1.52.0";
+  const SHELL_VERSION = "2.20.0";
+  const MARIN_UI_VERSION = "1.53.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -32,7 +32,7 @@
   const MARINOS_STATUS_LABELS = Object.freeze({ alpha: "Alpha", beta: "Beta", live: "Live" });
 
   // Generated from the hash-locked vendor/icons/lucide/*.svg at build time.
-  const LUCIDE_ICONS = Object.freeze({"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "chevrons-left": "<path d=\"m11 17-5-5 5-5\"/><path d=\"m18 17-5-5 5-5\"/>", "chevrons-right": "<path d=\"m6 17 5-5-5-5\"/><path d=\"m13 17 5-5-5-5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>", "panel-right-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "rss": "<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>", "signpost": "<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\"/>", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "sticky-note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"});
+  const LUCIDE_ICONS = Object.freeze({"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "chevrons-left": "<path d=\"m11 17-5-5 5-5\"/><path d=\"m18 17-5-5 5-5\"/>", "chevrons-right": "<path d=\"m6 17 5-5-5-5\"/><path d=\"m13 17 5-5-5-5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>", "external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "file-archive": "<path d=\"M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 12v-1\"/><path d=\"M8 18v-2\"/><path d=\"M8 7V6\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>", "file-braces": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>", "file-code": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>", "file-image": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><path d=\"m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>", "panel-right-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "presentation": "<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "rss": "<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>", "signpost": "<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\"/>", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "sticky-note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"});
   const LUCIDE_ATTRIBUTES = Object.freeze({
     viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
     "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
@@ -666,8 +666,6 @@
           const reportParagraph = document.createElement("p");
           const reportLink = document.createElement("a");
           reportLink.href = FEEDBACK_URL;
-          reportLink.target = "_blank";
-          reportLink.rel = "noreferrer";
           reportLink.textContent = "Report an accessibility issue";
           reportParagraph.append(reportLink);
 
@@ -3312,7 +3310,7 @@
                 : "");
             return (
               `<article class="app-card">` +
-              `<h3><a href="${escapeHtml(url)}" target="_blank" rel="noreferrer">${escapeHtml(title)}</a></h3>` +
+              `<h3><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h3>` +
               `<p class="app-help-text">${escapeHtml(date)}</p>` +
               body +
               `<button type="button" class="copy-button" data-copy-value="${escapeHtml(copyText)}" data-copy-html="${escapeHtml(copyHtml)}" data-copy-announce="Update copied" aria-label="Copy this update">` +
@@ -3524,8 +3522,6 @@
         if (isWebAddress(address)) {
           const anchor = document.createElement("a");
           anchor.href = address;
-          anchor.target = "_blank";
-          anchor.rel = "noreferrer";
           anchor.textContent = field(record, list.dataset.title);
           heading.append(anchor);
         } else {
@@ -3603,8 +3599,6 @@
             if (isWebAddress(address)) {
               const anchor = document.createElement("a");
               anchor.href = address;
-              anchor.target = "_blank";
-              anchor.rel = "noreferrer";
               anchor.textContent = entry.value;
               heading.append(anchor);
             } else {
@@ -4156,8 +4150,6 @@
         const report = document.createElement("p");
         const link = document.createElement("a");
         link.href = `https://pagespeed.web.dev/analysis?url=${encodeURIComponent(tested)}&form_factor=mobile`;
-        link.target = "_blank";
-        link.rel = "noreferrer";
         link.textContent = "Lighthouse results";
         report.append(link);
         content.append(report);
@@ -4301,8 +4293,6 @@
       if (entry.repository) {
         const link = el("a", entry.repository);
         link.href = entry.url || `https://github.com/${entry.repository}`;
-        link.target = "_blank";
-        link.rel = "noreferrer";
         frag.append(labelled("Repository", link));
       }
       if (data && data.primary) frag.append(labelled("Primary language", data.primary));
@@ -4381,8 +4371,6 @@
       frag.append(labelled("Source", sbom.source));
       const link = el("a", "SBOM file (SPDX JSON)");
       link.href = `${base}${sbom.path}`;
-      link.target = "_blank";
-      link.rel = "noreferrer";
       const p = document.createElement("p");
       p.append(link);
       frag.append(p);
@@ -4524,14 +4512,230 @@
       });
     });
   }
+  // ---- Link context ------------------------------------------------------------------------------------------------
+  // A link says what it does before it is used: call, email, open a file (and which kind), or leave the site. Each kind
+  // gets a Lucide icon people see (hidden from screen readers) and words everyone gets: a file's type and size are part
+  // of the visible link text ("Budget (PDF, 4 MB)"); phone, email, map, feed and outside-site words are visually hidden.
+  // Outside links open in the same tab; only feeds and maps keep a new tab, and say so. Other MarinOS apps and
+  // marincounty.gov (with its subdomains) count as this site. Running it twice changes nothing.
+  const LINK_FILE_TYPES = Object.freeze({
+    pdf: ["PDF", "file-text", "application/pdf"],
+    doc: ["Word", "file-text", "application/msword"],
+    docx: ["Word", "file-text", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"],
+    odt: ["OpenDocument text", "file-text", "application/vnd.oasis.opendocument.text"],
+    rtf: ["Rich text", "file-text", "application/rtf"],
+    txt: ["Text file", "file-text", "text/plain"],
+    xls: ["Excel", "file-spreadsheet", "application/vnd.ms-excel"],
+    xlsx: ["Excel", "file-spreadsheet", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"],
+    ods: ["OpenDocument spreadsheet", "file-spreadsheet", "application/vnd.oasis.opendocument.spreadsheet"],
+    csv: ["CSV", "file-spreadsheet", "text/csv"],
+    tsv: ["TSV", "file-spreadsheet", "text/tab-separated-values"],
+    ppt: ["PowerPoint", "presentation", "application/vnd.ms-powerpoint"],
+    pptx: ["PowerPoint", "presentation", "application/vnd.openxmlformats-officedocument.presentationml.presentation"],
+    odp: ["OpenDocument slides", "presentation", "application/vnd.oasis.opendocument.presentation"],
+    json: ["JSON", "file-braces", "application/json"],
+    geojson: ["GeoJSON", "file-braces", "application/geo+json"],
+    xml: ["XML", "file-code", "application/xml"],
+    kml: ["KML", "file-code", "application/vnd.google-earth.kml+xml"],
+    md: ["Markdown", "file-code", "text/markdown"],
+    zip: ["ZIP", "file-archive", "application/zip"],
+    png: ["PNG image", "file-image", "image/png"],
+    jpg: ["JPEG image", "file-image", "image/jpeg"],
+    jpeg: ["JPEG image", "file-image", "image/jpeg"],
+    gif: ["GIF image", "file-image", "image/gif"],
+    webp: ["WebP image", "file-image", "image/webp"],
+    svg: ["SVG image", "file-image", "image/svg+xml"],
+    ics: ["Calendar file", "calendar-plus", "text/calendar"],
+  });
+  const LINK_KINDS = Object.freeze({
+    phone: ["phone", "phone"],
+    sms: ["message-square", "text message"],
+    email: ["mail", "email"],
+    feed: ["rss", "RSS feed"],
+    map: ["signpost", "map"],
+    calendar: ["calendar-plus", "calendar"],
+  });
+  const LINK_SKIP_INSIDE = "[data-link-context='off'], header, footer, nav, [role='tablist'], [role='menu'], .menu, .doc-actions";
+  const LINK_SKIP_SELF = "[role='button'], [role='tab'], [role='menuitem'], .action-button, .copy-button, .primary, .secondary, .skip-link, .feedback-link, .app-link";
+
+  function linkIsOurHost(host) {
+    const name = String(host || "").toLowerCase();
+    return !name || name === window.location.hostname.toLowerCase() || name === "marincountygov.github.io" ||
+      name === "localhost" || name === "127.0.0.1" || name === "marincounty.gov" || name.endsWith(".marincounty.gov");
+  }
+
+  function linkIsMap(url) {
+    const host = url.hostname.toLowerCase().replace(/^www\./, "");
+    return host === "maps.google.com" || host === "maps.apple.com" || host === "openstreetmap.org" ||
+      (/^google\.[a-z.]+$/.test(host) && url.pathname.startsWith("/maps")) || (host === "bing.com" && url.pathname.startsWith("/maps"));
+  }
+
+  function linkFileSize(value) {
+    const text = String(value || "").trim();
+    if (!/^\d+$/.test(text)) return text;
+    const bytes = Number(text);
+    if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    return `${Number((bytes / 1024 / 1024).toFixed(1))} MB`;
+  }
+
+  /** What a link is: { icon, words (hidden), file ([label, icon, mime]), external, newTab }, or null to leave it alone. */
+  function linkContextOf(link) {
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#") || link.closest(LINK_SKIP_INSIDE) || link.matches(LINK_SKIP_SELF)) return null;
+    if (!link.textContent.trim() || link.querySelector("svg:not([data-link-icon]), img, canvas, video, picture")) return null;
+    let url;
+    try { url = new URL(href, document.baseURI); } catch { return null; }
+    const scheme = url.protocol.replace(/:$/, "").toLowerCase();
+    const extension = (url.pathname.match(/\.([a-z0-9]+)$/i)?.[1] || "").toLowerCase();
+    const type = (link.getAttribute("type") || "").toLowerCase();
+    let kind = (link.dataset.linkKind || "").toLowerCase();
+    if (!kind) {
+      if (scheme === "tel") kind = "phone";
+      else if (scheme === "sms") kind = "sms";
+      else if (scheme === "mailto") kind = "email";
+      else if (scheme === "geo") kind = "map";
+      else if (scheme === "webcal") kind = "calendar";
+      else if (scheme !== "http" && scheme !== "https") return null;
+      else if (/rss|atom/.test(type) || /^(rss|atom)$/.test(extension) || /\/(rss|feed|atom)(\.xml)?$/i.test(url.pathname)) kind = "feed";
+      else if (linkIsMap(url)) kind = "map";
+      else if (LINK_FILE_TYPES[extension]) kind = extension;
+      else kind = Object.keys(LINK_FILE_TYPES).find((key) => LINK_FILE_TYPES[key][2] === type) || "";
+    }
+    const web = scheme === "http" || scheme === "https";
+    const external = kind === "external" || (web && !linkIsOurHost(url.hostname));
+    const keepsNewTab = kind === "feed" || kind === "map";
+    return {
+      kind,
+      icon: LINK_KINDS[kind]?.[0] || LINK_FILE_TYPES[kind]?.[1] || "",
+      words: LINK_KINDS[kind]?.[1] || "",
+      file: LINK_FILE_TYPES[kind] || null,
+      external,
+      newTab: link.target === "_blank" && (keepsNewTab || !external),
+    };
+  }
+
+  function linkTextNodes(link) {
+    const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => node.textContent.trim() && !node.parentElement.closest(".visually-hidden") ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT,
+    });
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    return nodes;
+  }
+
+  // Keeps an icon on the same line as the word beside it, so it never wraps onto a line alone.
+  function linkGlueIcon(link, icon, position) {
+    const nodes = linkTextNodes(link);
+    const node = position === "start" ? nodes[0] : nodes[nodes.length - 1];
+    const glue = document.createElement("span");
+    glue.className = "link-context-nowrap";
+    glue.dataset.linkContextPart = "";
+    if (!node) {
+      glue.append(icon);
+      if (position === "start") link.prepend(glue); else link.append(glue);
+      return;
+    }
+    const text = node.textContent;
+    let word;
+    if (position === "start") {
+      const lead = text.match(/^\s*/)[0].length;
+      word = lead ? node.splitText(lead) : node;
+      const end = word.textContent.search(/\s/);
+      if (end > 0) word.splitText(end);
+    } else {
+      const kept = text.replace(/\s+$/, "").length;
+      if (kept < text.length) node.splitText(kept);
+      const start = node.textContent.search(/\S+$/);
+      word = start > 0 ? node.splitText(start) : node;
+    }
+    word.replaceWith(glue);
+    if (position === "start") glue.append(icon, word); else glue.append(word, icon);
+  }
+
+  function linkMentions(text, names) {
+    return names.some((name) => name && new RegExp(`(^|[^a-z0-9])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`, "i").test(text));
+  }
+
+  /** Adds the icon, words and rel/type attributes to every link inside `root` (or to `root` when it is a link). */
+  function marinLinkContext(root) {
+    root = root || document;
+    const links = root.matches?.("a[href]") ? [root] : [...(root.querySelectorAll?.("a[href]") || [])];
+    links.forEach((link) => {
+      if (link.querySelector("[data-link-context-part]")) return;
+      const context = linkContextOf(link);
+      if (!context) return;
+      const rel = link.relList;
+      if (context.external) rel.add("external");
+      if (link.target === "_blank" && !context.newTab) link.removeAttribute("target");
+      if (link.target === "_blank") rel.add("noopener", "noreferrer");
+      if (context.file && !link.hasAttribute("type")) link.setAttribute("type", context.file[2]);
+      if (!context.icon && !context.file && !context.external && !context.newTab) return;
+      const labelled = link.hasAttribute("aria-label");
+      const said = [];
+      // The file's type and size are visible words, unless the link text already names the type.
+      if (context.file) {
+        const size = linkFileSize(link.dataset.linkSize);
+        const named = linkMentions(link.textContent, [context.file[0], context.kind]);
+        const words = named ? size : [context.file[0], size].filter(Boolean).join(", ");
+        if (words) {
+          const type = document.createElement("span");
+          type.className = "link-context-type";
+          type.dataset.linkContextPart = "";
+          type.textContent = ` (${words})`;
+          link.append(type);
+          said.push(words);
+        }
+      }
+      const hidden = [context.words, context.external && "external site", context.newTab && "opens in a new tab"].filter(Boolean);
+      if (context.icon) {
+        const icon = linkContextIcon(context.icon);
+        icon.dataset.linkIcon = "start";
+        linkGlueIcon(link, icon, "start");
+      }
+      if (context.external || context.newTab) {
+        const icon = linkContextIcon("external-link");
+        icon.dataset.linkIcon = "end";
+        linkGlueIcon(link, icon, "end");
+      }
+      if (hidden.length) {
+        const words = `(${hidden.join(", ")})`;
+        if (!labelled) {
+          const span = document.createElement("span");
+          span.className = "visually-hidden";
+          span.dataset.linkContextPart = "";
+          span.textContent = ` ${words}`;
+          link.append(span);
+        }
+        said.push(hidden.join(", "));
+      }
+      // aria-label replaces the link's content, so the same words go into it.
+      if (labelled && said.length) {
+        const label = link.getAttribute("aria-label");
+        const add = said.filter((words) => !label.includes(words)).map((words) => `(${words})`).join(" ");
+        if (add) link.setAttribute("aria-label", `${label} ${add}`);
+      }
+    });
+  }
+  window.marinLinkContext = marinLinkContext;
+
+  function linkContextIcon(name) {
+    return createLucideIcon(name, "link-context-icon");
+  }
   applyDeclarativeIcons(document);
+  marinLinkContext(document);
   new MutationObserver((records) => {
     records.forEach((record) => {
       // An app that rewrites a button's words (textContent) removes the icon with them: draw it again.
       if (record.removedNodes.length && record.target.matches?.("[data-icon], [data-icon-end]")) applyDeclarativeIcons(record.target);
       record.addedNodes.forEach((node) => {
-        if (node.nodeType === 1) applyDeclarativeIcons(node);
+        if (node.nodeType === 1) {
+          applyDeclarativeIcons(node);
+          marinLinkContext(node);
+        }
       });
+      // A link whose words an app rewrote lost its icon and words with them: add them again.
+      const link = record.target.nodeType === 1 ? record.target.closest("a[href]") : null;
+      if (link && record.addedNodes.length) marinLinkContext(link);
     });
   }).observe(document.documentElement, { childList: true, subtree: true });
 
