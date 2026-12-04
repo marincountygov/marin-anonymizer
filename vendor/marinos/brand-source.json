@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "marinUiVersion": "1.52.0",
+  "marinUiVersion": "1.53.0",
   "upstream": "https://github.com/marincountygov/marin-ui",
   "provenance": {
     "source": "Explicitly imported local marin-ui checkout",
-    "gitCommit": "500be8001b3e191076d4dd7f019e2acace7ac6ec"
+    "gitCommit": "1960a8c20e5f983d810bf6653ec2f6ead667d28a"
   },
   "files": {
     "vendor/icons/lucide/LICENSE": {
@@ -31,6 +31,11 @@
       "source": "vendor/icons/lucide/arrow-up.svg",
       "bytes": 210,
       "sha256": "d394b6a5b8e2fd10ea403e4cf153b8126d9c241ebf4bf292f62c60efcd61d83a"
+    },
+    "vendor/icons/lucide/calendar-plus.svg": {
+      "source": "vendor/icons/lucide/calendar-plus.svg",
+      "bytes": 334,
+      "sha256": "0ce36941b777dfb9f6e2e2faca3e3f645121d9f4d9029b001ca8ddac30799359"
     },
     "vendor/icons/lucide/check.svg": {
       "source": "vendor/icons/lucide/check.svg",
@@ -87,6 +92,11 @@
       "bytes": 257,
       "sha256": "a2c861746ee7c4edbf9b0bb830803326e95105d75e6697a41a92d8907d29675b"
     },
+    "vendor/icons/lucide/external-link.svg": {
+      "source": "vendor/icons/lucide/external-link.svg",
+      "bytes": 277,
+      "sha256": "a16407b222e31a5d893ae818d5f6d9e0321bf1a531030e49a3749b6406c12686"
+    },
     "vendor/icons/lucide/eye-off.svg": {
       "source": "vendor/icons/lucide/eye-off.svg",
       "bytes": 445,
@@ -96,6 +106,36 @@
       "source": "vendor/icons/lucide/eye.svg",
       "bytes": 309,
       "sha256": "e7f955781129913a36177e6d8aa480bdd3a09edddad557fc4823e3223667fdb1"
+    },
+    "vendor/icons/lucide/file-archive.svg": {
+      "source": "vendor/icons/lucide/file-archive.svg",
+      "bytes": 407,
+      "sha256": "75b8cc32e68b5ca6e1c10f148c079cce46d4d7fd8220c49e7867204c2ea3e11b"
+    },
+    "vendor/icons/lucide/file-braces.svg": {
+      "source": "vendor/icons/lucide/file-braces.svg",
+      "bytes": 480,
+      "sha256": "3c3c126c6b4f17e8cf9d92f99600f63cadfd17a80cb5206d0c13ad9c287325f2"
+    },
+    "vendor/icons/lucide/file-code.svg": {
+      "source": "vendor/icons/lucide/file-code.svg",
+      "bytes": 385,
+      "sha256": "5b42ffbff66c0b103d30e8d69d611d08943fbe79862dad0f9203ba0102ddf73b"
+    },
+    "vendor/icons/lucide/file-image.svg": {
+      "source": "vendor/icons/lucide/file-image.svg",
+      "bytes": 412,
+      "sha256": "b1f21e1cd22c169f94d63fed891e40023684b9d9900e99ef8ca75f648a7611e0"
+    },
+    "vendor/icons/lucide/file-spreadsheet.svg": {
+      "source": "vendor/icons/lucide/file-spreadsheet.svg",
+      "bytes": 400,
+      "sha256": "f5b180ab31bf8ffb0e5520a240167b5d3bb9e42dd4bb52d110e92567333269e3"
+    },
+    "vendor/icons/lucide/file-text.svg": {
+      "source": "vendor/icons/lucide/file-text.svg",
+      "bytes": 381,
+      "sha256": "0a2f0636460816e3bfe1db1906169cff4bac9501ec800f49b56bef349bbcba28"
     },
     "vendor/icons/lucide/folder-open.svg": {
       "source": "vendor/icons/lucide/folder-open.svg",
@@ -121,6 +161,11 @@
       "source": "vendor/icons/lucide/link.svg",
       "bytes": 308,
       "sha256": "360530d4c9102572268c30bc47a0f04f4d5b771447e5c80d46c2f5bae87e25c9"
+    },
+    "vendor/icons/lucide/mail.svg": {
+      "source": "vendor/icons/lucide/mail.svg",
+      "bytes": 265,
+      "sha256": "4c837adce1133a2087bb32d5006eea1800ec6ed3972cb78ef58bc1752c07093a"
     },
     "vendor/icons/lucide/map-pin.svg": {
       "source": "vendor/icons/lucide/map-pin.svg",
@@ -162,10 +207,20 @@
       "bytes": 326,
       "sha256": "3963a694e004883059a5d1f4c15ecf34e624a21f32de5fa1eca970b6e7d13b2e"
     },
+    "vendor/icons/lucide/phone.svg": {
+      "source": "vendor/icons/lucide/phone.svg",
+      "bytes": 390,
+      "sha256": "de1ceec304e95e10b6fdb60fc808b6eeca1a56c1ea45e94190cbb3db84ebe046"
+    },
     "vendor/icons/lucide/plus.svg": {
       "source": "vendor/icons/lucide/plus.svg",
       "bytes": 205,
       "sha256": "2b9a2e22b4c367eea96a8757ac9a358e59a5b05a435c0e12a30b27ae77ba26b4"
+    },
+    "vendor/icons/lucide/presentation.svg": {
+      "source": "vendor/icons/lucide/presentation.svg",
+      "bytes": 261,
+      "sha256": "95f85aa0d3f1ca5d7302ba8eed30123ff9199033e5537a94927887e96f7d76e9"
     },
     "vendor/icons/lucide/printer.svg": {
       "source": "vendor/icons/lucide/printer.svg",
@@ -244,8 +299,8 @@
     },
     "vendor/marin-ui/app-brand.css": {
       "source": "shared/app-brand.css",
-      "bytes": 58109,
-      "sha256": "4786be9f1de682ad3aad0813fcea07a2d3eb09e4e529972a8fd122f4f027c64b"
+      "bytes": 58705,
+      "sha256": "d9c990ada5275282b9b6662aed0e881617829966e2e830fd5e5846d8e807e965"
     },
     "vendor/marin-ui/filter-panel.schema.json": {
       "source": "schemas/filter-panel.schema.json",

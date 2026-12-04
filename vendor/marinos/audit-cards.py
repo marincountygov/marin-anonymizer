@@ -16,7 +16,7 @@ docs and generated data are skipped) and lists:
     `card` (`.job-card`, `.logo-card`), that sets `border`, `border-radius`, `background` or `box-shadow`. Use `.app-card` for the
     surface and a class of your own only for what is inside it.
 
-The Learn editor (classes that start with `editor-`) is left out. A rule that must stay is marked by a comment just before it:
+A rule that must stay is marked by a comment just before it:
 `/* audit-cards: exempt (the reason) */`. A card whose colors change with a state sets `--app-card-bg`, `--app-card-border` and
 `--app-card-shadow` on itself instead of redrawing the surface; those properties are not listed.
 """
@@ -70,8 +70,6 @@ def audit(app: Path) -> list[str]:
                     continue
                 base = re.sub(r"(::?[\w-]+(\([^)]*\))?|\[[^\]]*\])+$", "", selector)  # drop a state or an attribute
                 last = last_compound(base)
-                if last.startswith(".editor-") or ".editor-" in base:
-                    continue
                 if SHARED.match(base) or SHARED.match(" ".join(base.split())):
                     problems.append(f"{rel}:{line}: {selector} is shared by Marin UI; remove the app's copy")
                 elif SURFACE.search(match.group(2)) and (last == ".app-card" or last.startswith(".app-card.") or (CARD_CLASS.search(last) and "__" not in last)):
