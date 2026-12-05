@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.20.0";
-  const MARIN_UI_VERSION = "1.53.0";
+  const SHELL_VERSION = "2.22.2";
+  const MARIN_UI_VERSION = "1.55.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -32,7 +32,7 @@
   const MARINOS_STATUS_LABELS = Object.freeze({ alpha: "Alpha", beta: "Beta", live: "Live" });
 
   // Generated from the hash-locked vendor/icons/lucide/*.svg at build time.
-  const LUCIDE_ICONS = Object.freeze({"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "chevrons-left": "<path d=\"m11 17-5-5 5-5\"/><path d=\"m18 17-5-5 5-5\"/>", "chevrons-right": "<path d=\"m6 17 5-5-5-5\"/><path d=\"m13 17 5-5-5-5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>", "external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "file-archive": "<path d=\"M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 12v-1\"/><path d=\"M8 18v-2\"/><path d=\"M8 7V6\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>", "file-braces": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>", "file-code": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>", "file-image": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><path d=\"m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>", "panel-right-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "presentation": "<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "rss": "<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>", "signpost": "<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\"/>", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "sticky-note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"});
+  const LUCIDE_ICONS = Object.freeze({"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-down-a-z": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"M20 8h-5\"/><path d=\"M15 10V6.5a2.5 2.5 0 0 1 5 0V10\"/><path d=\"M15 14h5l-5 6h5\"/>", "arrow-down-wide-narrow": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"M11 4h10\"/><path d=\"M11 8h7\"/><path d=\"M11 12h4\"/>", "arrow-down-z-a": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 4v16\"/><path d=\"M15 4h5l-5 6h5\"/><path d=\"M15 20v-3.5a2.5 2.5 0 0 1 5 0V20\"/><path d=\"M20 18h-5\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "arrow-up-narrow-wide": "<path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/><path d=\"M11 12h4\"/><path d=\"M11 16h7\"/><path d=\"M11 20h10\"/>", "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>", "calendar-arrow-down": "<path d=\"m15 18 3 3v-6\"/><path d=\"M16 2v3\"/><path d=\"m18 21 3-3\"/><path d=\"M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.37\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "calendar-arrow-up": "<path d=\"m15 18 3-3 3 3\"/><path d=\"M16 2v3\"/><path d=\"M18 21v-6\"/><path d=\"M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "chevrons-left": "<path d=\"m11 17-5-5 5-5\"/><path d=\"m18 17-5-5 5-5\"/>", "chevrons-right": "<path d=\"m6 17 5-5-5-5\"/><path d=\"m13 17 5-5-5-5\"/>", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>", "external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "file-archive": "<path d=\"M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 12v-1\"/><path d=\"M8 18v-2\"/><path d=\"M8 7V6\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>", "file-braces": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>", "file-code": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>", "file-image": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><path d=\"m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "list-ordered": "<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>", "panel-right-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "presentation": "<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "rss": "<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "signpost": "<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\"/>", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "sticky-note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"});
   const LUCIDE_ATTRIBUTES = Object.freeze({
     viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
     "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
@@ -980,8 +980,41 @@
       panel.hidden = !open;
     });
 
+    // Focus leaving the menu (Tab past its last item, Shift+Tab before its button) closes it, so the open panel never
+    // covers what gets focus next (WCAG 2.4.12). A click on the page is handled below.
+    menu.addEventListener("focusout", (event) => {
+      if (toggle.getAttribute("aria-expanded") === "true" && event.relatedTarget && !menu.contains(event.relatedTarget)) closeMenuPanel();
+    });
+
     panel.addEventListener("click", (event) => {
-      if (event.target.closest("a, button")) closeMenuPanel();
+      if (!event.target.closest("a, button")) return;
+      // The item is about to be hidden: keep focus on the menu's button, not lost on the page.
+      const hadFocus = panel.contains(document.activeElement);
+      closeMenuPanel();
+      if (hadFocus) toggle.focus();
+    });
+
+    // Arrow keys, Home and End move between the items of an open menu; Down (or Up) on the button opens it and moves to
+    // the first (or last) item. Tab leaves the menu as usual. A menu never opens on hover.
+    const menuItems = () => [...panel.querySelectorAll("a[href], button:not([disabled])")].filter((item) => !item.hidden);
+    toggle.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+      event.preventDefault();
+      if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+      const items = menuItems();
+      (event.key === "ArrowDown" ? items[0] : items[items.length - 1])?.focus();
+    });
+    panel.addEventListener("keydown", (event) => {
+      const items = menuItems();
+      const index = items.indexOf(document.activeElement);
+      let next;
+      if (event.key === "ArrowDown") next = items[(index + 1) % items.length];
+      else if (event.key === "ArrowUp") next = items[(index - 1 + items.length) % items.length];
+      else if (event.key === "Home") next = items[0];
+      else if (event.key === "End") next = items[items.length - 1];
+      else return;
+      event.preventDefault();
+      next?.focus();
     });
 
     document.addEventListener("click", (event) => {
@@ -2145,40 +2178,6 @@
     }));
   }).observe(document.body, { childList: true, subtree: true });
 
-  // Sortable table columns: a <thead> button[data-sort-key="foo"] sorts the
-  // tbody's rows by their data-sort-foo attribute. Rows don't need any JS
-  // registration — this reads whatever data-sort-* attributes are present.
-  document.querySelectorAll("table").forEach((table) => {
-    const sortButtons = table.querySelectorAll("thead button[data-sort-key]");
-    const tbody = table.querySelector(":scope > tbody");
-    if (!sortButtons.length || !tbody) return;
-
-    let activeKey = null;
-    let direction = "ascending";
-
-    function applySort(key) {
-      direction = activeKey === key && direction === "ascending" ? "descending" : "ascending";
-      activeKey = key;
-
-      const rows = Array.from(tbody.children);
-      rows.sort((a, b) => {
-        const valueA = a.getAttribute(`data-sort-${key}`) ?? "";
-        const valueB = b.getAttribute(`data-sort-${key}`) ?? "";
-        const result = valueA.localeCompare(valueB, undefined, { numeric: true, sensitivity: "base" });
-        return direction === "ascending" ? result : -result;
-      });
-      tbody.append(...rows);
-
-      sortButtons.forEach((button) => {
-        button.closest("th")?.setAttribute("aria-sort", button.dataset.sortKey === key ? direction : "none");
-      });
-    }
-
-    sortButtons.forEach((button) => {
-      button.addEventListener("click", () => applySort(button.dataset.sortKey));
-    });
-  });
-
   // ---- Shared copy, download, file reading and text cleaning ----------------------------------
   // Apps call these instead of writing their own, so the same fixes (no page styles in a copied
   // heading, a byte-order mark in a CSV, Windows-1252 files read correctly) reach every app.
@@ -2250,6 +2249,7 @@
   const DOWNLOAD_TYPES = Object.freeze({
     csv: "text/csv", tsv: "text/tab-separated-values", txt: "text/plain", html: "text/html",
     md: "text/markdown", json: "application/json", svg: "image/svg+xml", png: "image/png",
+    ics: "text/calendar", geojson: "application/geo+json",
   });
 
   /** Save a file. `content` is a string, Blob or typed array; `type` defaults from the file name.
@@ -2439,10 +2439,10 @@
   // of ordinary headings, paragraphs, lists, tables and links, marinContentFormats(root) reads them from the page. The
   // output is clean (no classes, styles or scripts), so it pastes into a CMS or Word without the page's look. A page whose
   // content is data (a note, a report) builds its own three strings and passes them to marinFormatMenus.
-  const FORMAT_SKIP = ".doc-actions, .doc-updated, .heading-anchor, script, style, nav, [data-no-copy]";
+  const FORMAT_SKIP = "marin-actions, .doc-actions, .doc-updated, .heading-anchor, script, style, nav, [data-no-copy]";
 
   /** { text, html, markdown } of `root`. `extraSkip` is a selector for parts to leave out (the shell already leaves out
-   * .doc-actions, .doc-updated, .heading-anchor, nav, script, style and [data-no-copy]). */
+   * <marin-actions>, .doc-actions, .doc-updated, .heading-anchor, nav, script, style and [data-no-copy]). */
   function contentFormats(root, extraSkip) {
     const SKIP = extraSkip ? `${FORMAT_SKIP}, ${extraSkip}` : FORMAT_SKIP;
     const BLOCKS = new Set(["H1", "H2", "H3", "H4", "H5", "H6", "P", "UL", "OL", "TABLE", "DL", "BLOCKQUOTE", "PRE", "DIV", "SECTION", "ASIDE"]);
@@ -2666,6 +2666,944 @@
 
   window.marinContentFormats = contentFormats;
   window.marinFormatMenus = formatMenus;
+
+  // ---- Action buttons: <marin-actions> -------------------------------------------------------------------------------
+  // One component draws every Copy, Download, Share, Bookmark, Print, RSS and Expand button, in one order, with one set
+  // of words, messages, sizes and keyboard behavior. An app says what it wants and what it acts on:
+  //   <marin-actions context="page" for="article.content" file-name="road-maintenance"></marin-actions>
+  // Script that builds cards calls marinActions(container, { context: "card", for: card, item, url }). The rules are
+  // "Action buttons" in docs/components.md. Every page has a page group: the shell adds one when the app has none.
+  const ACTION_ORDER = Object.freeze(["copy", "download", "share", "bookmark", "print", "rss", "expand"]);
+  const ACTION_CONTEXTS = Object.freeze({
+    page: { actions: ACTION_ORDER, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown"] },
+    results: { actions: ["copy", "download", "share", "bookmark", "rss", "expand"], label: "List actions", copy: ["text", "html", "markdown"], download: ["csv", "json"] },
+    card: { actions: ["copy", "share"], label: "Actions", copy: ["text", "html", "markdown"], download: [] },
+    table: { actions: ["copy", "download", "expand"], label: "Table actions", copy: ["tsv", "html", "markdown"], download: ["csv", "json"] },
+    chart: { actions: ["copy", "download", "expand"], label: "Chart actions", copy: ["image", "text"], download: ["png", "svg", "csv"] },
+    image: { actions: ["copy", "download", "expand"], label: "Image actions", copy: ["image"], download: ["original"] },
+    presentation: { actions: ["copy", "download", "print", "expand"], label: "Presentation actions", copy: ["text", "markdown"], download: ["html"] },
+    map: { actions: ["copy", "download", "expand"], label: "Map actions", copy: ["text"], download: ["csv", "geojson"] },
+    section: { actions: ["copy", "share"], label: "Section actions", copy: ["text", "html", "markdown"], download: [] },
+    event: { actions: ["copy", "download"], label: "Event actions", copy: ["text"], download: ["ics"] },
+  });
+  const ACTION_FORMATS = Object.freeze({
+    text: { label: "Text", ext: "txt" }, html: { label: "HTML", ext: "html" }, markdown: { label: "Markdown", ext: "md" },
+    tsv: { label: "Text", ext: "tsv" }, csv: { label: "CSV", ext: "csv" }, json: { label: "JSON", ext: "json" },
+    image: { label: "Image", ext: "png" }, png: { label: "PNG", ext: "png" }, svg: { label: "SVG", ext: "svg" },
+    original: { label: "Original file", ext: "" }, citation: { label: "Citation", ext: "txt" },
+    ics: { label: "Calendar file", ext: "ics" }, geojson: { label: "GeoJSON", ext: "geojson" },
+  });
+  // Format names read as words in a sentence ("Copy image"), except names that are written as they are.
+  const formatWord = (format) => {
+    const label = (ACTION_FORMATS[format] || { label: format }).label;
+    return ["text", "tsv", "image", "original", "citation", "ics"].includes(format) ? label.toLowerCase() : label;
+  };
+
+  // Every word an action says, in one place. A success is short; a failure says what went wrong and what to do.
+  const ACTION_MESSAGES = Object.freeze({
+    copied: (format, item) => {
+      if (format === "image") return item ? `Image of ${item} copied.` : "Image copied.";
+      if (["text", "html", "markdown", "tsv"].includes(format)) return `Copied ${item ? `${item} ` : ""}as ${formatWord(format)}.`;
+      return `${(ACTION_FORMATS[format] || { label: format }).label}${item ? ` of ${item}` : ""} copied.`;
+    },
+    copyFailed: "Couldn't copy. Select the text below and copy it yourself.",
+    imageCopyFailed: "Couldn't copy the image. Download it instead.",
+    downloaded: (format) => (format === "original" ? "File downloaded." : `${(ACTION_FORMATS[format] || { label: format }).label} file downloaded.`),
+    downloadFailed: (canCopy) => (canCopy ? "Couldn't download the file. Try again, or use Copy instead." : "Couldn't download the file. Try again."),
+    linkCopied: (item) => (item ? `Link to ${item} copied.` : "Link copied."),
+    linkCopyFailed: "Couldn't copy the link. Select it below and copy it yourself.",
+    email: "Opening your email app. If nothing opened, use Copy link.",
+    shareFailed: "Couldn't open sharing. Link copied instead.",
+    printFailed: "Couldn't open printing. Use your browser's Print command.",
+    expanded: "Fullscreen. Press Escape to exit.",
+    collapsed: "Exited fullscreen.",
+  });
+
+  /** The steps to bookmark this page in the browser the person is using. No browser lets a page add a bookmark itself. */
+  function bookmarkSteps() {
+    const agent = navigator.userAgent || "";
+    const platform = navigator.userAgentData?.platform || navigator.platform || "";
+    const touchMac = /Mac/i.test(platform) && navigator.maxTouchPoints > 1;
+    if (/iPhone|iPad|iPod/i.test(agent) || touchMac) return "Tap Share, then Add Bookmark.";
+    if (/Android/i.test(agent)) return "Tap the menu, then the star.";
+    if (/Mac/i.test(platform)) return "Press Command and D to bookmark this page.";
+    if (/Win|Linux|CrOS|X11/i.test(platform) || /Windows|Linux|CrOS/i.test(agent)) return "Press Control and D to bookmark this page.";
+    return "Use your browser's menu to bookmark this page.";
+  }
+
+  // Expand: one element at a time opens at the size of the screen, with its own action buttons still in it. The browser's
+  // fullscreen is used where there is one; otherwise the element covers the page and looks the same. It is a modal dialog
+  // while open: Tab goes round inside it, Escape closes it, and focus goes back to the button that opened it.
+  const EXPAND_FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+  let expandedElement = null;
+  let expandOpener = null;
+
+  function expandName(element) {
+    const caption = element.querySelector("caption, figcaption, h2, h3");
+    const heading = document.querySelector("main h1");
+    return `Fullscreen: ${(caption && caption.textContent.trim()) || (heading && heading.textContent.trim()) || document.title}`;
+  }
+
+  function drawExpandButton(button, open) {
+    const word = open ? "Exit fullscreen" : "Fullscreen";
+    button.replaceChildren(createLucideIcon(open ? "minimize" : "maximize"));
+    button.setAttribute("aria-label", word);
+    button.title = word;
+  }
+
+  function syncExpandButtons() {
+    document.querySelectorAll('[data-marin-action="expand"]').forEach((button) => {
+      drawExpandButton(button, expandedElement !== null && button.marinExpandTarget === expandedElement);
+    });
+  }
+
+  function closeExpanded(say) {
+    if (!expandedElement) return;
+    const element = expandedElement;
+    if (document.fullscreenElement === element && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+    element.classList.remove("is-expanded");
+    ["role", "aria-modal", "aria-label"].forEach((name) => element.removeAttribute(name));
+    if (element.dataset.marinExpandTabindex !== "kept") element.removeAttribute("tabindex");
+    delete element.dataset.marinExpandTabindex;
+    document.documentElement.classList.remove("has-expanded");
+    const back = expandOpener;
+    expandedElement = null;
+    expandOpener = null;
+    syncExpandButtons();
+    if (back && back.isConnected) {
+      back.focus();
+      (say || back.marinSay)?.(ACTION_MESSAGES.collapsed);
+    }
+  }
+
+  function openExpanded(element, button) {
+    if (expandedElement) closeExpanded();
+    expandedElement = element;
+    expandOpener = button;
+    element.setAttribute("role", "dialog");
+    element.setAttribute("aria-modal", "true");
+    element.setAttribute("aria-label", expandName(element));
+    element.dataset.marinExpandTabindex = element.hasAttribute("tabindex") ? "kept" : "added";
+    if (!element.hasAttribute("tabindex")) element.setAttribute("tabindex", "-1");
+    element.classList.add("is-expanded");
+    document.documentElement.classList.add("has-expanded");
+    if (element.requestFullscreen) {
+      element.requestFullscreen()
+        // Closed before the browser finished going fullscreen: leave it again, so the page and the browser agree.
+        .then(() => {
+          if (expandedElement !== element && document.fullscreenElement === element) document.exitFullscreen().catch(() => {});
+        })
+        .catch(() => {}); // refused: it still covers the page
+    }
+    syncExpandButtons();
+    button.focus();
+    button.marinSay?.(ACTION_MESSAGES.expanded);
+  }
+
+  document.addEventListener("fullscreenchange", () => {
+    if (expandedElement && document.fullscreenElement !== expandedElement) closeExpanded();
+  });
+  document.addEventListener("keydown", (event) => {
+    if (!expandedElement) return;
+    if (event.key === "Escape") {
+      // A menu open inside closes first; the next Escape closes the fullscreen.
+      if (expandedElement.querySelector(".menu-toggle[aria-expanded='true']")) return;
+      closeExpanded();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const items = [...expandedElement.querySelectorAll(EXPAND_FOCUSABLE)].filter((el) => !el.closest("[hidden]") && el.getClientRects().length > 0);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!expandedElement.contains(document.activeElement)) { event.preventDefault(); first.focus(); }
+    else if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+
+  // Built-in formats read from the element the group acts on. An app adds or replaces any format with `formats`.
+  function tableOf(root) {
+    return root ? (root.matches("table") ? root : root.querySelector("table")) : null;
+  }
+  function tableRows(table) {
+    return [...table.rows].map((row) => [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, " ").trim()));
+  }
+  const csvCell = (value) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+  function canvasOf(root) {
+    return root ? (root.matches("canvas") ? root : root.querySelector("canvas")) : null;
+  }
+  function imageOf(root) {
+    return root ? (root.matches("img") ? root : root.querySelector("img")) : null;
+  }
+  function svgOf(root) {
+    return root ? (root.matches("svg") ? root : root.querySelector(":scope svg:not(.link-context-icon):not([data-shell-icon])")) : null;
+  }
+  function pngOf(root) {
+    const canvas = canvasOf(root);
+    if (canvas) return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob)));
+    const img = imageOf(root);
+    if (!img) return Promise.resolve(null);
+    const draw = document.createElement("canvas");
+    draw.width = img.naturalWidth;
+    draw.height = img.naturalHeight;
+    try {
+      draw.getContext("2d").drawImage(img, 0, 0);
+      return new Promise((resolve) => draw.toBlob((blob) => resolve(blob)));
+    } catch {
+      return Promise.resolve(null);
+    }
+  }
+  const BUILT_IN_FORMATS = Object.freeze({
+    text: { has: (root) => Boolean(root), make: (root, skip) => contentFormats(root, skip).text },
+    html: { has: (root) => Boolean(root), make: (root, skip) => contentFormats(root, skip).html },
+    markdown: { has: (root) => Boolean(root), make: (root, skip) => contentFormats(root, skip).markdown },
+    tsv: { has: (root) => Boolean(tableOf(root)), make: (root) => tableRows(tableOf(root)).map((row) => row.join("\t")).join("\n") },
+    csv: { has: (root) => Boolean(tableOf(root)), make: (root) => tableRows(tableOf(root)).map((row) => row.map(csvCell).join(",")).join("\r\n") },
+    json: {
+      has: (root) => Boolean(tableOf(root)),
+      make: (root) => {
+        const [head = [], ...rows] = tableRows(tableOf(root));
+        return JSON.stringify(rows.map((row) => Object.fromEntries(head.map((name, i) => [name || `Column ${i + 1}`, row[i] ?? ""]))), null, 2);
+      },
+    },
+    image: { has: (root) => Boolean(canvasOf(root) || imageOf(root)), make: (root) => pngOf(root) },
+    png: { has: (root) => Boolean(canvasOf(root) || imageOf(root)), make: (root) => pngOf(root) },
+    svg: { has: (root) => Boolean(svgOf(root)), make: (root) => new XMLSerializer().serializeToString(svgOf(root)) },
+    original: {
+      has: (root) => Boolean(imageOf(root)?.currentSrc || imageOf(root)?.src),
+      make: async (root) => {
+        const response = await fetch(imageOf(root).currentSrc || imageOf(root).src);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.blob();
+      },
+    },
+  });
+
+  let actionCount = 0;
+
+  class MarinActions extends HTMLElement {
+    static get observedAttributes() {
+      return ["context", "actions", "for", "copy", "download", "feed", "expand", "item", "url", "share-title", "file-name", "label", "skip"];
+    }
+
+    constructor() {
+      super();
+      this.marinOptions = {};
+    }
+
+    connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected && this.dataset.rendered) this.render();
+    }
+
+    /** Extra or replacement formats: { csv: () => string|Blob|Promise, citation: "…" }. */
+    set formats(value) {
+      this.marinOptions.formats = value || {};
+      if (this.isConnected) this.render();
+    }
+
+    get formats() {
+      return this.marinOptions.formats || {};
+    }
+
+    option(name, attribute = name) {
+      return this.marinOptions[name] ?? this.getAttribute(attribute);
+    }
+
+    get context() {
+      const value = this.option("context");
+      if (value && !ACTION_CONTEXTS[value]) componentWarning(this, `Unknown context "${value}"; using "page".`);
+      return ACTION_CONTEXTS[value] ? value : "page";
+    }
+
+    resolve(value) {
+      if (!value) return null;
+      if (value instanceof Element) return value;
+      try {
+        return this.closest(value) || document.querySelector(value);
+      } catch {
+        componentWarning(this, `"${value}" is not a selector.`);
+        return null;
+      }
+    }
+
+    get target() {
+      const given = this.resolve(this.option("for"));
+      if (given) return given;
+      if (this.context === "card") return this.closest(".app-card, .mm-card, li, article");
+      if (this.context === "section") return this.closest("section");
+      return null;
+    }
+
+    get item() {
+      return this.option("item") || "";
+    }
+
+    get shareUrl() {
+      const given = this.option("url");
+      // A page with no real address (about:blank, a test) cannot resolve a relative link: keep it as written.
+      if (given) { try { return new URL(given, document.baseURI).href; } catch { return given; } }
+      if (this.context === "section" && this.target?.id) return `${location.href.split("#")[0]}#${this.target.id}`;
+      return location.href;
+    }
+
+    get shareTitle() {
+      return this.option("shareTitle", "share-title") || this.item || document.title;
+    }
+
+    get fileName() {
+      const name = this.option("fileName", "file-name");
+      if (name) return name;
+      const words = (this.item || document.querySelector("main h1")?.textContent || document.title || "page").toLowerCase();
+      return words.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "page";
+    }
+
+    formatList(kind) {
+      const given = this.marinOptions[kind] ?? this.getAttribute(kind);
+      const list = Array.isArray(given) ? given : given != null ? String(given).split(/\s+/).filter(Boolean) : [...ACTION_CONTEXTS[this.context][kind]];
+      if (given == null) {
+        // An app's own extra format (Citation) joins the end of the menu it belongs to.
+        const extras = this.formats[`${kind}:extra`] || [];
+        extras.forEach((format) => { if (!list.includes(format)) list.push(format); });
+      }
+      const root = this.target;
+      return list.filter((format) => format in this.formats || BUILT_IN_FORMATS[format]?.has(root));
+    }
+
+    /** An app's own format can be described: { label, as, fileName, make }. `label` is its words in the menu ("CSV, Programs"),
+     * `as` the kind it is (csv, json…) for its file extension and message, `fileName` its file's name without the extension. */
+    described(format) {
+      const own = this.formats[format];
+      return own && typeof own === "object" && !(own instanceof Blob) && typeof own.make === "function" ? own : null;
+    }
+
+    kindOf(format) {
+      return this.described(format)?.as || format;
+    }
+
+    labelOf(format) {
+      return this.described(format)?.label || ACTION_FORMATS[format]?.label || format;
+    }
+
+    async produce(format) {
+      const described = this.described(format);
+      if (described) return described.make(format);
+      const own = this.formats[format];
+      if (own !== undefined) return typeof own === "function" ? own(format) : own;
+      return BUILT_IN_FORMATS[format].make(this.target, this.option("skip"));
+    }
+
+    /** Where this group's messages go: its own status line, or for a card, the status line of its list (or page). A card in a
+     * dialog keeps its own: a screen reader cannot reach the list behind a modal dialog. */
+    messageGroup() {
+      if (this.context !== "card" || this.closest("dialog")) return this;
+      const list = this.closest(".search-results, main")?.querySelector('marin-actions[context="results"]');
+      return list || document.querySelector('main marin-actions:not([context]), main marin-actions[context="page"]') || this;
+    }
+
+    clearMessages() {
+      const group = this.messageGroup();
+      group.querySelectorAll(":scope > .action-messages > p").forEach((line) => { line.replaceChildren(); });
+      group.querySelector(":scope > .action-copy-box")?.remove();
+    }
+
+    say(message) {
+      const group = this.messageGroup();
+      this.clearMessages();
+      const line = group.querySelector(":scope > .action-messages > .action-status");
+      if (line) line.textContent = message;
+      else { const status = document.querySelector("#app-status-message"); if (status) status.textContent = message; }
+    }
+
+    fail(message, textToCopy, boxLabel = "Text to copy") {
+      const group = this.messageGroup();
+      this.clearMessages();
+      const line = group.querySelector(":scope > .action-messages > .action-status--alert");
+      if (!line) {
+        const status = document.querySelector("#app-status-message");
+        revealInsertedStatus(status);
+        if (status) status.textContent = message;
+        return;
+      }
+      line.append(createLucideIcon("circle-alert"), Object.assign(document.createElement("span"), { textContent: message }));
+      if (textToCopy == null) return;
+      const box = document.createElement("div");
+      box.className = "action-copy-box";
+      const id = `action-copy-box-${++actionCount}`;
+      const label = Object.assign(document.createElement("label"), { htmlFor: id, textContent: boxLabel });
+      const area = Object.assign(document.createElement("textarea"), { id, readOnly: true, rows: 4, value: String(textToCopy) });
+      box.append(label, area);
+      group.append(box);
+      area.focus();
+      area.select();
+    }
+
+    render() {
+      const context = this.context;
+      const settings = ACTION_CONTEXTS[context];
+      const wanted = this.marinOptions.actions ?? this.getAttribute("actions");
+      const asked = wanted ? (Array.isArray(wanted) ? wanted : String(wanted).split(/\s+/).filter(Boolean)) : settings.actions;
+      asked.filter((name) => !ACTION_ORDER.includes(name)).forEach((name) => componentWarning(this, `Unknown action "${name}".`));
+      const copyFormats = this.formatList("copy");
+      const downloadFormats = this.formatList("download");
+      const feed = this.option("feed");
+      const expandTarget = this.hasAttribute("expand") || this.marinOptions.expand
+        ? this.resolve(this.option("expand")) || this.parentElement
+        : null;
+      const works = {
+        copy: copyFormats.length > 0,
+        download: downloadFormats.length > 0,
+        share: true,
+        bookmark: context !== "card" && context !== "section",
+        print: true,
+        rss: Boolean(feed),
+        expand: Boolean(expandTarget),
+      };
+      const actions = ACTION_ORDER.filter((name) => asked.includes(name) && works[name]);
+      const item = this.item;
+      const named = (verb, rest = "") => (item ? `${verb} ${item}${rest}` : `${verb}${rest}`);
+      // One format: a plain button named for it ("Copy image", "Download PNG"; on a card "Copy Road maintenance as text").
+      const word = (format) => (this.described(format) ? this.labelOf(format) : formatWord(format));
+      const single = (verb, format) => (item ? `${verb} ${item} as ${word(format)}` : `${verb} ${word(format)}`);
+
+      const group = document.createElement("div");
+      group.className = "action-group";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", this.option("label") || (item ? `Actions for ${item}` : settings.label));
+
+      const button = (action, name, icon) => {
+        const element = document.createElement("button");
+        element.type = "button";
+        element.className = "action-button";
+        element.dataset.marinAction = action;
+        element.setAttribute("aria-label", name);
+        element.title = name;
+        element.append(createLucideIcon(icon));
+        element.marinSay = (message) => this.say(message);
+        return element;
+      };
+
+      const menu = (action, name, icon, items) => {
+        const holder = document.createElement("div");
+        holder.className = "menu";
+        const toggle = button(action, name, icon);
+        toggle.classList.add("menu-toggle");
+        const panelId = `${action}-actions-${++actionCount}`;
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", panelId);
+        toggle.append(createLucideIcon("chevron-down", "menu-toggle__caret"));
+        const panel = document.createElement("div");
+        panel.id = panelId;
+        panel.className = "menu-panel";
+        panel.hidden = true;
+        panel.append(...items);
+        holder.append(toggle, panel);
+        return holder;
+      };
+
+      const menuItem = (words, run, attributes = {}) => {
+        const element = document.createElement("button");
+        element.type = "button";
+        element.dataset.buttonKind = "menu-item";
+        Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+        element.textContent = words;
+        element.addEventListener("click", run);
+        return element;
+      };
+
+      actions.forEach((action) => {
+        if (action === "copy") {
+          const run = (format) => () => this.copy(format);
+          if (copyFormats.length === 1) {
+            const only = button("copy", single("Copy", copyFormats[0]), "copy");
+            only.dataset.format = copyFormats[0];
+            only.addEventListener("click", run(copyFormats[0]));
+            group.append(only);
+          } else {
+            group.append(menu("copy", named("Copy", ", choose a format"), "copy",
+              copyFormats.map((format) => menuItem(this.labelOf(format), run(format), { "data-format": format }))));
+          }
+        } else if (action === "download") {
+          const run = (format) => () => this.download(format, copyFormats.length > 0);
+          if (downloadFormats.length === 1) {
+            const only = button("download", single("Download", downloadFormats[0]), "download");
+            only.dataset.format = downloadFormats[0];
+            only.addEventListener("click", run(downloadFormats[0]));
+            group.append(only);
+          } else {
+            group.append(menu("download", named("Download", ", choose a format"), "download",
+              downloadFormats.map((format) => menuItem(this.labelOf(format), run(format), { "data-format": format }))));
+          }
+        } else if (action === "share") {
+          const items = [menuItem("Copy link", () => this.copyLink(), { "data-share": "link" })];
+          const email = document.createElement("a");
+          email.dataset.share = "email";
+          email.href = `mailto:?subject=${encodeURIComponent(this.shareTitle)}&body=${encodeURIComponent(this.shareUrl)}`;
+          // The words say what the link does on their own (WCAG 2.4.9), not just "Email".
+          email.textContent = item ? `Email a link to ${item}` : "Email a link to this page";
+          email.addEventListener("click", () => {
+            email.href = `mailto:?subject=${encodeURIComponent(this.shareTitle)}&body=${encodeURIComponent(this.shareUrl)}`;
+            this.say(ACTION_MESSAGES.email);
+          });
+          items.push(email);
+          if (typeof navigator.share === "function" && window.matchMedia?.("(pointer: coarse)").matches) {
+            items.push(menuItem("More ways to share", () => this.nativeShare(), { "data-share": "more" }));
+          }
+          group.append(menu("share", named("Share", ", choose how"), "share-2", items));
+        } else if (action === "bookmark") {
+          const bookmark = button("bookmark", "Bookmark this page", "bookmark");
+          bookmark.addEventListener("click", () => this.say(bookmarkSteps()));
+          group.append(bookmark);
+        } else if (action === "print") {
+          const print = button("print", "Print or save as PDF", "printer");
+          print.addEventListener("click", () => {
+            this.clearMessages();
+            try {
+              window.print();
+            } catch (error) {
+              console.error("[Marin App Shell] Print:", error);
+              this.fail(ACTION_MESSAGES.printFailed);
+            }
+          });
+          group.append(print);
+        } else if (action === "rss") {
+          const link = document.createElement("a");
+          link.className = "action-button";
+          link.dataset.marinAction = "rss";
+          link.href = feed;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.type = "application/rss+xml";
+          link.setAttribute("aria-label", "RSS feed (opens in a new tab)");
+          link.title = "RSS feed";
+          link.append(createLucideIcon("rss"));
+          group.append(link);
+        } else if (action === "expand") {
+          const expand = button("expand", "Fullscreen", "maximize");
+          expand.marinExpandTarget = expandTarget;
+          expand.addEventListener("click", () => {
+            this.clearMessages();
+            if (expandedElement === expandTarget) closeExpanded((message) => this.say(message));
+            else openExpanded(expandTarget, expand);
+          });
+          drawExpandButton(expand, expandedElement === expandTarget);
+          group.append(expand);
+        }
+      });
+
+      const messages = document.createElement("div");
+      messages.className = "action-messages";
+      const status = document.createElement("p");
+      status.className = "action-status";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      const alert = document.createElement("p");
+      alert.className = "action-status action-status--alert";
+      alert.setAttribute("role", "alert");
+      messages.append(status, alert);
+
+      this.replaceChildren(...(actions.length ? [group] : []), messages);
+      this.dataset.rendered = "true";
+      group.querySelectorAll(".menu").forEach(wireMenu);
+    }
+
+    async copy(name) {
+      this.clearMessages();
+      const item = this.item;
+      const format = this.kindOf(name);
+      let content;
+      try {
+        content = await this.produce(name);
+      } catch (error) {
+        // A format that cannot be made yet says what to do ("Select a row first.") through error.marinMessage.
+        if (error?.marinMessage) { this.fail(error.marinMessage); return; }
+        console.error(`[Marin App Shell] Copy ${name}:`, error);
+        content = null;
+      }
+      if (format === "image") {
+        let copied = false;
+        if (content instanceof Blob && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ [content.type || "image/png"]: content })]);
+            copied = true;
+          } catch (error) {
+            console.error("[Marin App Shell] Copy image:", error);
+          }
+        }
+        if (copied) this.say(ACTION_MESSAGES.copied(format, item));
+        else this.fail(ACTION_MESSAGES.imageCopyFailed);
+        return;
+      }
+      if (content == null) {
+        this.fail(ACTION_MESSAGES.copyFailed, "");
+        return;
+      }
+      const text = String(content);
+      let copied;
+      if (format === "text" && name === "text") {
+        const own = this.formats.html;
+        const html = own !== undefined ? String(typeof own === "function" ? await own("html") : own) : this.target ? contentFormats(this.target, this.option("skip")).html : text;
+        copied = await copyRich(text, html);
+      } else {
+        copied = await copyText(text);
+      }
+      if (copied) this.say(ACTION_MESSAGES.copied(format, item));
+      else this.fail(ACTION_MESSAGES.copyFailed, text);
+    }
+
+    async download(given, canCopy) {
+      this.clearMessages();
+      const format = this.kindOf(given);
+      try {
+        const content = await this.produce(given);
+        if (content == null) throw new Error("Nothing to download.");
+        let name = `${this.described(given)?.fileName || this.fileName}.${ACTION_FORMATS[format]?.ext || format}`;
+        if (format === "original") {
+          const source = imageOf(this.target);
+          name = decodeURIComponent((source?.currentSrc || source?.src || "").split(/[?#]/)[0].split("/").pop() || "") || this.fileName;
+        }
+        downloadFile({ content, name, type: content instanceof Blob ? content.type || undefined : undefined });
+        this.say(ACTION_MESSAGES.downloaded(format));
+      } catch (error) {
+        if (error?.marinMessage) { this.fail(error.marinMessage); return; }
+        console.error(`[Marin App Shell] Download ${given}:`, error);
+        this.fail(ACTION_MESSAGES.downloadFailed(canCopy));
+      }
+    }
+
+    async copyLink() {
+      this.clearMessages();
+      const url = this.shareUrl;
+      if (await copyText(url)) this.say(ACTION_MESSAGES.linkCopied(this.item));
+      else this.fail(ACTION_MESSAGES.linkCopyFailed, url, "Link to copy");
+    }
+
+    async nativeShare() {
+      this.clearMessages();
+      try {
+        await navigator.share({ title: this.shareTitle, url: this.shareUrl });
+      } catch (error) {
+        if (error?.name === "AbortError") return; // the person closed the share sheet: nothing to say
+        console.error("[Marin App Shell] Share:", error);
+        const url = this.shareUrl;
+        if (await copyText(url)) this.say(ACTION_MESSAGES.shareFailed);
+        else this.fail(ACTION_MESSAGES.linkCopyFailed, url, "Link to copy");
+      }
+    }
+  }
+
+  if (!customElements.get("marin-actions")) customElements.define("marin-actions", MarinActions);
+  componentDefinitions.push(["marin-actions", MarinActions]);
+
+  /** Draw or update a group of action buttons from script. `container` is a <marin-actions> to update, or the element
+   * to add one to. Options: context, for (element or selector), item, url, shareTitle, fileName, feed, expand (element
+   * or selector), label, actions, copy, download (lists), formats ({ csv: () => …, "copy:extra": ["citation"] }; a format may be
+   * described as { label, as, fileName, make }). */
+  function marinActions(container, options = {}) {
+    const element = container instanceof MarinActions ? container : document.createElement("marin-actions");
+    element.marinOptions = { ...element.marinOptions, ...options };
+    if (options.context) element.setAttribute("context", options.context);
+    if (element === container) element.render();
+    else container.append(element);
+    return element;
+  }
+  window.marinActions = marinActions;
+
+  // ---- Sort ------------------------------------------------------------------------------------------------------------
+  // <marin-sort> draws the Sort group of a list's toolbar: icon buttons, one pressed. It keeps the choice in the address
+  // (?sort=), says "Sorted by Name, A to Z." to screen readers, sends a `marin-sort` event and, when the list's items carry
+  // the values (data-sort-name, data-sort-value, data-sort-date or data-sort-{key}), sorts them itself. See "Sort" in
+  // docs/components.md.
+  const SORT_CHOICES = Object.freeze({
+    newest: { icon: "calendar-arrow-down", label: () => "Newest first", by: "date", order: -1 },
+    oldest: { icon: "calendar-arrow-up", label: () => "Oldest first", by: "date", order: 1 },
+    high: { icon: "arrow-down-wide-narrow", label: (field) => `${field}, high to low`, by: "value", order: -1 },
+    low: { icon: "arrow-up-narrow-wide", label: (field) => `${field}, low to high`, by: "value", order: 1 },
+    az: { icon: "arrow-down-a-z", label: () => "Name, A to Z", by: "name", order: 1 },
+    za: { icon: "arrow-down-z-a", label: () => "Name, Z to A", by: "name", order: -1 },
+  });
+  // "Sorted by name, A to Z." and "Sorted newest first." The first word goes lower case unless it is an acronym ("CSV").
+  const sortMessage = (label) => {
+    const words = /^[A-Z][a-z]/.test(label) ? label.charAt(0).toLowerCase() + label.slice(1) : label;
+    return /^\S+ first$/.test(words) ? `Sorted ${words}.` : `Sorted by ${words}.`;
+  };
+  const compareSortValues = (a, b) => {
+    const numberA = Number(a);
+    const numberB = Number(b);
+    if (a !== "" && b !== "" && Number.isFinite(numberA) && Number.isFinite(numberB)) return numberA - numberB;
+    return a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+  };
+
+  /** Keep `value` as `name` in the address (left out when it is `fallback`), leaving every other parameter and the hash. */
+  function rememberInAddress(name, value, fallback) {
+    const params = new URLSearchParams(location.search);
+    if (!value || value === fallback) params.delete(name);
+    else params.set(name, value);
+    const query = params.toString();
+    history.replaceState(history.state, "", `${location.pathname}${query ? `?${query}` : ""}${location.hash}`);
+  }
+
+  class MarinSort extends HTMLElement {
+    static get observedAttributes() {
+      return ["choices", "for", "field", "label", "default", "param"];
+    }
+
+    constructor() {
+      super();
+      this.marinOptions = {};
+    }
+
+    connectedCallback() {
+      if (!this.dataset.rendered) this.marinValue = this.fromAddress();
+      this.render();
+      if (this.marinValue !== this.defaultKey) this.sortTarget();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected && this.dataset.rendered) this.render();
+    }
+
+    option(name, attribute = name) {
+      return this.marinOptions[name] ?? this.getAttribute(attribute);
+    }
+
+    get param() {
+      return this.option("param") || "sort";
+    }
+
+    /** The choices as { key, label, icon, by, order }, in the order given. An app's own: { key, label, icon, by?, order? }. */
+    get choices() {
+      const given = this.option("choices");
+      const list = Array.isArray(given) ? given : String(given || "").split(/\s+/).filter(Boolean);
+      const field = this.option("field") || "Value";
+      return list.map((choice) => {
+        if (choice && typeof choice === "object") {
+          if (!choice.key || !choice.label) { componentWarning(this, "A choice needs a key and a label."); return null; }
+          return { by: choice.key, order: 1, icon: "list-ordered", ...choice };
+        }
+        const preset = SORT_CHOICES[choice];
+        if (!preset) { componentWarning(this, `Unknown sort choice "${choice}".`); return null; }
+        return { key: choice, label: preset.label(field), icon: preset.icon, by: preset.by, order: preset.order };
+      }).filter(Boolean);
+    }
+
+    get defaultKey() {
+      const choices = this.choices;
+      const given = this.option("default");
+      return choices.some((choice) => choice.key === given) ? given : choices[0]?.key || "";
+    }
+
+    fromAddress() {
+      const asked = new URLSearchParams(location.search).get(this.param);
+      return this.choices.some((choice) => choice.key === asked) ? asked : this.defaultKey;
+    }
+
+    /** The pressed choice's key. Setting it presses that choice and keeps it in the address, without a message or event. */
+    get value() {
+      return this.marinValue || this.defaultKey;
+    }
+
+    set value(key) {
+      if (!this.choices.some((choice) => choice.key === key)) return;
+      this.marinValue = key;
+      this.press();
+      rememberInAddress(this.param, key, this.defaultKey);
+      this.sortTarget();
+    }
+
+    labelOf(key = this.value) {
+      return this.choices.find((choice) => choice.key === key)?.label || "";
+    }
+
+    press() {
+      this.querySelectorAll(":scope > .action-group > [data-sort]").forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.sort === this.value));
+      });
+    }
+
+    /** Sort the list the group is for, when its items carry the values. Otherwise the app sorts on `marin-sort`. */
+    sortTarget() {
+      const target = this.option("for");
+      let list = null;
+      try { list = target instanceof Element ? target : target ? document.querySelector(target) : null; } catch { componentWarning(this, `"${target}" is not a selector.`); }
+      const choice = this.choices.find((one) => one.key === this.value);
+      if (!list || !choice) return;
+      const items = [...list.children];
+      const attribute = `data-sort-${choice.by}`;
+      if (!items.length || !items.every((item) => item.hasAttribute(attribute))) return;
+      items.sort((a, b) => choice.order * compareSortValues(a.getAttribute(attribute), b.getAttribute(attribute)));
+      list.append(...items);
+    }
+
+    choose(key) {
+      if (key === this.value) return;
+      this.marinValue = key;
+      this.press();
+      rememberInAddress(this.param, key, this.defaultKey);
+      this.sortTarget();
+      const status = this.querySelector(":scope > .sort-status");
+      if (status) status.textContent = sortMessage(this.labelOf(key));
+      this.dispatchEvent(new CustomEvent("marin-sort", { bubbles: true, detail: { key, label: this.labelOf(key) } }));
+    }
+
+    render() {
+      const choices = this.choices;
+      if (!choices.some((choice) => choice.key === this.marinValue)) this.marinValue = this.defaultKey;
+      const group = document.createElement("div");
+      group.className = "action-group";
+      group.setAttribute("role", "group");
+      group.setAttribute("aria-label", this.option("label") || "Sort");
+      choices.forEach((choice) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "action-button";
+        button.dataset.sort = choice.key;
+        button.setAttribute("aria-label", choice.label);
+        button.title = choice.label;
+        button.setAttribute("aria-pressed", String(choice.key === this.value));
+        button.append(createLucideIcon(choice.icon));
+        button.addEventListener("click", () => this.choose(choice.key));
+        group.append(button);
+      });
+      // The list itself shows the new order; the words are for screen readers.
+      const status = document.createElement("p");
+      status.className = "sort-status visually-hidden";
+      status.setAttribute("role", "status");
+      status.setAttribute("aria-live", "polite");
+      this.replaceChildren(...(choices.length ? [group] : []), status);
+      this.dataset.rendered = "true";
+    }
+  }
+
+  if (!customElements.get("marin-sort")) customElements.define("marin-sort", MarinSort);
+  componentDefinitions.push(["marin-sort", MarinSort]);
+
+  /** Draw or update a Sort group from script. `container` is a <marin-sort> to update, or the element to add one to.
+   * Options: choices (keys of the shell's set, or { key, label, icon, by, order } for an app's own), for, field, label,
+   * default, param. */
+  function marinSort(container, options = {}) {
+    const element = container instanceof MarinSort ? container : document.createElement("marin-sort");
+    element.marinOptions = { ...element.marinOptions, ...options };
+    if (element === container) {
+      if (!element.choices.some((choice) => choice.key === element.marinValue) || options.choices) element.marinValue = element.fromAddress();
+      element.render();
+      if (element.marinValue !== element.defaultKey) element.sortTarget();
+    } else container.append(element);
+    return element;
+  }
+  window.marinSort = marinSort;
+
+  // Sortable table columns: a <thead> button.sort-button[data-sort-key="foo"] sorts the tbody's rows by their
+  // data-sort-foo attribute. The first press sorts A to Z (low to high, oldest first), the next the other way. The
+  // header's aria-sort follows, screen readers hear "Sorted by name, A to Z.", the table sends `marin-sort`
+  // ({ key, direction }), and on a page with one sortable table and no <marin-sort> the address keeps it (?sort=name-desc).
+  // A table whose rows carry no values (an app that draws them from its data) is sorted by the app on `marin-sort`.
+  function tableSortWords(button, values, ascending) {
+    const filled = values.filter((value) => value !== "");
+    const type = button?.dataset.sortType
+      || (filled.length && filled.every((value) => /^\d{4}-\d{2}(-\d{2})?/.test(value)) ? "date"
+        : filled.length && filled.every((value) => Number.isFinite(Number(value))) ? "number" : "text");
+    if (type === "date") return ascending ? "oldest first" : "newest first";
+    if (type === "number") return ascending ? "low to high" : "high to low";
+    return ascending ? "A to Z" : "Z to A";
+  }
+
+  const tableSortButtons = (table) => [...table.querySelectorAll("thead button[data-sort-key]")];
+  // The address keeps a table's column only for the one sortable table of a page with no <marin-sort>, so two never share ?sort=.
+  const soleSortableTable = (table) => tableSortButtons(table).length > 0 && !document.querySelector("marin-sort")
+    && [...document.querySelectorAll("table")].filter((one) => tableSortButtons(one).length).length === 1;
+
+  function sortTableRows(table, announce) {
+    const state = table.marinSortState;
+    const buttons = tableSortButtons(table);
+    const tbody = table.querySelector(":scope > tbody");
+    buttons.forEach((button) => button.closest("th")?.setAttribute("aria-sort", button.dataset.sortKey === state.key ? state.direction : "none"));
+    const rows = tbody ? [...tbody.children] : [];
+    const attribute = `data-sort-${state.key}`;
+    const values = rows.length && rows.every((row) => row.hasAttribute(attribute)) ? rows.map((row) => row.getAttribute(attribute)) : null;
+    if (values) {
+      rows.sort((a, b) => {
+        const result = compareSortValues(a.getAttribute(attribute), b.getAttribute(attribute));
+        return state.direction === "ascending" ? result : -result;
+      });
+      tbody.append(...rows);
+    }
+    if (soleSortableTable(table)) rememberInAddress("sort", state.direction === "descending" ? `${state.key}-desc` : state.key, "");
+    // The event goes out on load too (an order from the address), so a table that sorts its own data can follow it.
+    table.dispatchEvent(new CustomEvent("marin-sort", { bubbles: true, detail: { key: state.key, direction: state.direction } }));
+    if (!announce) return;
+    const button = buttons.find((one) => one.dataset.sortKey === state.key);
+    let line = table.marinSortStatus;
+    if (!line?.isConnected) {
+      line = document.createElement("p");
+      line.className = "sort-status visually-hidden";
+      line.setAttribute("role", "status");
+      line.setAttribute("aria-live", "polite");
+      (table.closest(".table-scroll") || table).after(line);
+      table.marinSortStatus = line;
+    }
+    line.textContent = sortMessage(`${(button?.textContent || state.key).trim()}, ${tableSortWords(button, values || [], state.direction === "ascending")}`);
+  }
+
+  /** Wire a table's sort headers (the shell does every table on the page when it loads; call this for one drawn later, or
+   * after drawing its header again: it keeps the column and the direction). `{ reset: true }` forgets them, for a table
+   * drawn again with other data. A table that sorts its own data listens for `marin-sort` before calling this. */
+  function marinSortTable(table, options = {}) {
+    const buttons = tableSortButtons(table);
+    if (!buttons.length) return;
+    if (options.reset && table.marinSortState?.key) {
+      Object.assign(table.marinSortState, { key: null, direction: "ascending" });
+      if (soleSortableTable(table)) rememberInAddress("sort", "", "");
+      buttons.forEach((button) => button.closest("th")?.setAttribute("aria-sort", "none"));
+    }
+    const first = !table.marinSortState;
+    const state = table.marinSortState || (table.marinSortState = { key: null, direction: "ascending" });
+    if (first) {
+      const marked = buttons.find((button) => /^(ascending|descending)$/.test(button.closest("th")?.getAttribute("aria-sort") || ""));
+      if (marked) Object.assign(state, { key: marked.dataset.sortKey, direction: marked.closest("th").getAttribute("aria-sort") });
+      const asked = soleSortableTable(table) ? new URLSearchParams(location.search).get("sort") || "" : "";
+      const key = asked.replace(/-desc$/, "");
+      if (buttons.some((button) => button.dataset.sortKey === key)) {
+        Object.assign(state, { key, direction: asked.endsWith("-desc") ? "descending" : "ascending" });
+        sortTableRows(table, false);
+      }
+      table.addEventListener("click", (event) => {
+        const button = event.target.closest("thead button[data-sort-key]");
+        if (!button || !table.contains(button)) return;
+        const pressed = button.dataset.sortKey;
+        Object.assign(state, { direction: state.key === pressed && state.direction === "ascending" ? "descending" : "ascending", key: pressed });
+        sortTableRows(table, true);
+      });
+    }
+    if (state.key) tableSortButtons(table).forEach((button) => button.closest("th")?.setAttribute("aria-sort", button.dataset.sortKey === state.key ? state.direction : "none"));
+  }
+  window.marinSortTable = marinSortTable;
+  document.querySelectorAll("table").forEach(marinSortTable);
+
+  // Every page has actions. A page whose app placed no page group (and has none of the older hand-built ones) gets one
+  // below its H1 with Share, Bookmark and Print. An app that draws its page group with script marks <main
+  // data-page-actions="script">. audit-actions.py lists pages that rely on this, so each app places its own.
+  function ensurePageActions() {
+    const main = document.querySelector("main#main");
+    if (!main || main.dataset.pageActions === "script") return;
+    if (main.querySelector('marin-actions:not([context]), marin-actions[context="page"], .doc-actions, [data-action="share"]')) return;
+    const group = document.createElement("marin-actions");
+    group.setAttribute("context", "page");
+    group.dataset.marinInserted = "";
+    const heading = main.querySelector("h1");
+    if (heading) {
+      const after = heading.nextElementSibling?.matches(".doc-updated, .doc-description, .app-description") ? heading.nextElementSibling : heading;
+      after.after(group);
+    } else {
+      const status = main.querySelector(":scope > #app-status-message");
+      if (status) status.after(group);
+      else main.prepend(group);
+    }
+  }
+  ensurePageActions();
 
   // ---- Reports: the report model and what is made from it (window.marinReports) ------------------------------------------
   // The core is src/reports-core.js, inlined here by scripts/build.py. It has no DOM access. See docs/reports.md.
@@ -2923,7 +3861,7 @@
     if (!hit || hit.path !== location.pathname || !Array.isArray(hit.terms) || !hit.terms.length || Date.now() - hit.at > 120000) return;
     const root = document.querySelector("[data-search-highlight]") || document.getElementById("start") || document.getElementById("main");
     if (!root) return;
-    const skip = "script, style, nav, aside, .doc-actions, .doc-pager, mark, [data-no-copy], search, template";
+    const skip = "script, style, nav, aside, marin-actions, .doc-actions, .doc-pager, mark, [data-no-copy], search, template";
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.parentElement && !n.parentElement.closest(skip) && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
     });
