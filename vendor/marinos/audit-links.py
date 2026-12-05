@@ -28,7 +28,7 @@ LINK = re.compile(r"<a\b([^>]*)>(.*?)</a>", re.I | re.S)
 GOOD_TEL = re.compile(r"^\+1\d{10}$")
 NEW_TAB_WORDS = re.compile(r"new (?:tab|window)", re.I)
 BLANK_CODE = re.compile(r"""target\s*[=:,]\s*\(?\s*[\\"'`]*_blank|["']target["']\s*,\s*["']_blank""", re.I)
-BUTTON = re.compile(r"""role\s*=\s*["']button|class\s*=\s*["'][^"']*\b(?:action-button|copy-button|primary|secondary|app-link|feedback-link)\b""", re.I)
+BUTTON = re.compile(r"""role\s*=\s*["']button|class\s*=\s*["'][^"']*\b(?:action-button|primary|secondary|app-link|feedback-link)\b""", re.I)
 FILE = re.compile(r"\.(?:pdf|docx?|odt|rtf|txt|xlsx?|ods|csv|tsv|pptx?|odp|json|geojson|xml|kml|md|zip|ics)(?:[?#]|$)", re.I)
 FEED_OR_MAP = re.compile(r"(?:\.rss|\.atom|/rss(?:\.xml)?|/feed|/atom(?:\.xml)?)(?:[?#]|$)|maps\.google\.|maps\.apple\.com|google\.[a-z.]+/maps|bing\.com/maps|openstreetmap\.org|^geo:", re.I)
 

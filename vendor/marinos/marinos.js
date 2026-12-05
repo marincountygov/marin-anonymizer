@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.22.2";
-  const MARIN_UI_VERSION = "1.55.0";
+  const SHELL_VERSION = "2.23.1";
+  const MARIN_UI_VERSION = "1.56.1";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -955,8 +955,7 @@
   }
 
   // Each .menu (a toggle button and its panel) opens and closes with no per-page script. An app that builds a menu after the page
-  // loads (Marin Learn's notes) calls window.marinWireMenus(container) once the menu is in the page; marinFormatMenus does it for
-  // the menus inside the container it wires.
+  // loads (Marin Learn's notes) calls window.marinWireMenus(container) once the menu is in the page.
   function wireMenu(menu) {
     const toggle = menu.querySelector(":scope > .menu-toggle");
     const panel = menu.querySelector(":scope > .menu-panel");
@@ -2434,15 +2433,15 @@
   window.marinReadText = readText;
   window.marinCleanText = cleanText;
 
-  // ---- The text, HTML and Markdown of a page or a part of one, and the menus that copy and save them -----
+  // ---- The text, HTML and Markdown of a page or a part of one -----
   // Every Copy and Download button offers the same three formats, in the same order: Text, HTML, Markdown. For a page made
   // of ordinary headings, paragraphs, lists, tables and links, marinContentFormats(root) reads them from the page. The
   // output is clean (no classes, styles or scripts), so it pastes into a CMS or Word without the page's look. A page whose
-  // content is data (a note, a report) builds its own three strings and passes them to marinFormatMenus.
-  const FORMAT_SKIP = "marin-actions, .doc-actions, .doc-updated, .heading-anchor, script, style, nav, [data-no-copy]";
+  // content is data (a note, a report) builds its own three strings and gives them to <marin-actions> as `formats`.
+  const FORMAT_SKIP = "marin-actions, .doc-updated, .heading-anchor, script, style, nav, [data-no-copy]";
 
   /** { text, html, markdown } of `root`. `extraSkip` is a selector for parts to leave out (the shell already leaves out
-   * <marin-actions>, .doc-actions, .doc-updated, .heading-anchor, nav, script, style and [data-no-copy]). */
+   * <marin-actions>, .doc-updated, .heading-anchor, nav, script, style and [data-no-copy]). */
   function contentFormats(root, extraSkip) {
     const SKIP = extraSkip ? `${FORMAT_SKIP}, ${extraSkip}` : FORMAT_SKIP;
     const BLOCKS = new Set(["H1", "H2", "H3", "H4", "H5", "H6", "P", "UL", "OL", "TABLE", "DL", "BLOCKQUOTE", "PRE", "DIV", "SECTION", "ASIDE"]);
@@ -2626,46 +2625,7 @@
     return { text: toText(), html: toHtml(), markdown: toMarkdown() };
   }
 
-  /** Wire the buttons inside `container`: [data-copy-format="text|html|markdown"] copies and [data-download-format=
-   * "text|html|markdown"] saves. `provider` is { text, html, markdown } or a function that returns it. The result goes to
-   * the nearest .doc-action-status (or `status`). When a copy fails, `onFail(text)` is called with that format's text so the app can show it in a box to copy by hand. Other formats (a JSON download, for example) are left to the app. */
-  function formatMenus(container, provider, { fileName = "page", status, onFail } = {}) {
-    const say = (message) => {
-      const target = status || container.querySelector(".doc-action-status") || document.querySelector("#app-status-message");
-      if (target) target.textContent = message;
-    };
-    // A page whose content changes (tabs) sets data-file-name as it does, so the file is named for what it holds.
-    const nameNow = () => container.dataset.fileName || fileName;
-    wireMenus(container);
-    container.addEventListener("click", async (event) => {
-      const button = event.target instanceof Element ? event.target.closest("[data-copy-format], [data-download-format]") : null;
-      if (!button || !container.contains(button)) return;
-      const formats = typeof provider === "function" ? provider() : provider;
-      const copy = button.dataset.copyFormat;
-      const save = button.dataset.downloadFormat;
-      const failed = (text) => {
-        revealInsertedStatus(container.querySelector(".doc-action-status") ? null : document.querySelector("#app-status-message"));
-        say("Could not copy.");
-        if (typeof onFail === "function") onFail(text);
-      };
-      if (copy === "text") (await copyRich(formats.text, formats.html)) ? say("Copied rich text.") : failed(formats.text);
-      else if (copy === "html") (await copyText(formats.html)) ? say("Copied HTML.") : failed(formats.html);
-      else if (copy === "markdown") (await copyText(formats.markdown)) ? say("Copied Markdown.") : failed(formats.markdown);
-      else if (save === "text") { downloadFile({ content: formats.text, name: `${nameNow()}.txt` }); say("Text file downloaded."); }
-      else if (save === "html") { downloadFile({ content: formats.html, name: `${nameNow()}.html` }); say("HTML file downloaded."); }
-      else if (save === "markdown") { downloadFile({ content: formats.markdown, name: `${nameNow()}.md` }); say("Markdown file downloaded."); }
-    });
-  }
-
-  // Declarative: <div class="doc-actions" data-formats-for="article.content" data-file-name="my-page"> ... buttons ... </div>
-  document.querySelectorAll("[data-formats-for]").forEach((container) => {
-    formatMenus(container, () => contentFormats(document.querySelector(container.dataset.formatsFor) || document.body, container.dataset.formatsSkip), {
-      fileName: container.dataset.fileName || "page",
-    });
-  });
-
   window.marinContentFormats = contentFormats;
-  window.marinFormatMenus = formatMenus;
 
   // ---- Action buttons: <marin-actions> -------------------------------------------------------------------------------
   // One component draws every Copy, Download, Share, Bookmark, Print, RSS and Expand button, in one order, with one set
@@ -3583,13 +3543,13 @@
   window.marinSortTable = marinSortTable;
   document.querySelectorAll("table").forEach(marinSortTable);
 
-  // Every page has actions. A page whose app placed no page group (and has none of the older hand-built ones) gets one
+  // Every page has actions. A page whose app placed no page group gets one
   // below its H1 with Share, Bookmark and Print. An app that draws its page group with script marks <main
   // data-page-actions="script">. audit-actions.py lists pages that rely on this, so each app places its own.
   function ensurePageActions() {
     const main = document.querySelector("main#main");
     if (!main || main.dataset.pageActions === "script") return;
-    if (main.querySelector('marin-actions:not([context]), marin-actions[context="page"], .doc-actions, [data-action="share"]')) return;
+    if (main.querySelector('marin-actions:not([context]), marin-actions[context="page"]')) return;
     const group = document.createElement("marin-actions");
     group.setAttribute("context", "page");
     group.dataset.marinInserted = "";
@@ -3861,7 +3821,7 @@
     if (!hit || hit.path !== location.pathname || !Array.isArray(hit.terms) || !hit.terms.length || Date.now() - hit.at > 120000) return;
     const root = document.querySelector("[data-search-highlight]") || document.getElementById("start") || document.getElementById("main");
     if (!root) return;
-    const skip = "script, style, nav, aside, marin-actions, .doc-actions, .doc-pager, mark, [data-no-copy], search, template";
+    const skip = "script, style, nav, aside, marin-actions, .doc-pager, mark, [data-no-copy], search, template";
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
       acceptNode: (n) => (n.parentElement && !n.parentElement.closest(skip) && n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
     });
@@ -3900,52 +3860,6 @@
   window.marinSearchHighlight = marinSearchHighlight;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", marinSearchHighlight);
   else marinSearchHighlight();
-
-  // Copy-to-clipboard: any button[data-copy-value] copies that value and
-  // shows brief feedback. Announces through #app-status-message if present
-  // (the standard app-shell live region), otherwise a page-supplied
-  // [data-copy-status] live region, if either exists. A button that also
-  // carries [data-copy-html] copies that richer formatting instead (falling
-  // back to the plain data-copy-value text if the rich copy fails).
-  document.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-copy-value]");
-    if (!button) return;
-    const value = button.dataset.copyValue;
-    const html = button.dataset.copyHtml;
-    const status = document.querySelector("#app-status-message, [data-copy-status]");
-
-    const onCopied = () => {
-      button.classList.add("is-copied");
-      clearTimeout(button.copyResetTimeout);
-      button.copyResetTimeout = setTimeout(() => button.classList.remove("is-copied"), 1500);
-      if (status) status.textContent = button.dataset.copyAnnounce || `Copied ${value}`;
-    };
-    const onFailed = () => {
-      revealInsertedStatus(status);
-      if (status) status.textContent = `Couldn't copy ${value} — copy it manually`;
-    };
-
-    if (html) {
-      copyRich(value, html).then((copied) => {
-        if (copied) onCopied();
-        else copyText(value).then((plain) => (plain ? onCopied() : onFailed()));
-      });
-      return;
-    }
-
-    copyText(value).then((copied) => (copied ? onCopied() : onFailed()));
-  });
-
-  // Share: any button[data-action="share"] copies the current page URL and
-  // reports through a sibling .doc-action-status inside the same
-  // .doc-actions group, if present.
-  document.querySelectorAll('[data-action="share"]').forEach((button) => {
-    button.addEventListener("click", async () => {
-      const status = button.closest(".doc-actions")?.querySelector(".doc-action-status") ?? null;
-      const copied = await copyText(window.location.href);
-      if (status) status.textContent = copied ? "Link copied" : "Couldn't copy — copy the address bar link instead";
-    });
-  });
 
   // Tabs: every [role="tablist"] gets the ARIA tabs keyboard pattern with no
   // per-page JavaScript — one tab in the Tab order at a time (the selected
@@ -4144,6 +4058,7 @@
         }
         loaded = true;
         if (status) status.textContent = loadedText;
+        const copies = [];
         list.innerHTML = commits
           .slice(0, 10)
           .map((commit) => {
@@ -4246,20 +4161,21 @@
               (visitText
                 ? `${bodyItems.length ? "" : "<br>"}${POINT_RIGHT_EMOJI} <b><a href="${escapeHtml(siteUrl)}">Visit ${escapeHtml(appName)}</a></b>`
                 : "");
+            copies.push({ title, url, text: copyText, html: copyHtml });
             return (
               `<article class="app-card">` +
               `<h3><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h3>` +
               `<p class="app-help-text">${escapeHtml(date)}</p>` +
               body +
-              `<button type="button" class="copy-button" data-copy-value="${escapeHtml(copyText)}" data-copy-html="${escapeHtml(copyHtml)}" data-copy-announce="Update copied" aria-label="Copy this update">` +
-              lucideMarkup("copy", "copy-icon") +
-              lucideMarkup("check", "copy-check-icon") +
-              `Copy` +
-              `</button>` +
               `</article>`
             );
           })
           .join("");
+        // Each card's Copy carries the app's name, the date and a link back to the app, so a pasted update says what it is about.
+        list.querySelectorAll(":scope > article.app-card").forEach((card, index) => {
+          const { title, url, text, html } = copies[index];
+          marinActions(card, { context: "card", item: title, url, copy: ["text", "html"], formats: { text, html } });
+        });
       } catch (error) {
         console.error(error);
         if (status) status.textContent = "Could not load updates right now.";
@@ -5425,7 +5341,7 @@
   // Preserve older initial-page icons that relied on CSS for presentation.
   // New app-owned icons must include the full canonical Lucide attributes.
   document.querySelectorAll(
-    ".app-icon svg, .app-card__icon svg, .copy-button svg, .menu-toggle__caret"
+    ".app-icon svg, .app-card__icon svg, .menu-toggle__caret"
   ).forEach(addLucideDefaults);
 
   // Declarative icons: an element with data-icon="name" gets that bundled Lucide icon before its content, and
@@ -5493,8 +5409,8 @@
     map: ["signpost", "map"],
     calendar: ["calendar-plus", "calendar"],
   });
-  const LINK_SKIP_INSIDE = "[data-link-context='off'], header, footer, nav, [role='tablist'], [role='menu'], .menu, .doc-actions";
-  const LINK_SKIP_SELF = "[role='button'], [role='tab'], [role='menuitem'], .action-button, .copy-button, .primary, .secondary, .skip-link, .feedback-link, .app-link";
+  const LINK_SKIP_INSIDE = "[data-link-context='off'], header, footer, nav, [role='tablist'], [role='menu'], .menu";
+  const LINK_SKIP_SELF = "[role='button'], [role='tab'], [role='menuitem'], .action-button, .primary, .secondary, .skip-link, .feedback-link, .app-link";
 
   function linkIsOurHost(host) {
     const name = String(host || "").toLowerCase();

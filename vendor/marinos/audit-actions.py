@@ -9,15 +9,17 @@ every page has a page group below its H1. This lists:
 
 - a page that loads the shell (`marinos.js`) with no `<marin-actions>` page group (the shell adds Share, Bookmark and
   Print to it, but the app should place its own; a page that draws it with script marks `<main data-page-actions="script">`)
-- the older hand-built pieces: `data-action="share"`, `.copy-button`, a Copy or Download menu (`data-copy-format`,
-  `data-download-format`, `data-formats-for`), `data-fullscreen-target`, and app code that calls `window.print`,
-  `navigator.share` or `requestFullscreen`
+- the older hand-built pieces: `data-action="share"`, `.copy-button`, `[data-copy-value]`, `.doc-actions`, a Copy or Download menu (`data-copy-format`,
+  `data-download-format`, `data-formats-for`, a `.menu-toggle` with the copy or download icon, or a button named
+  "Copy, choose a format"), a Copy button of the app's own (`data-icon="copy"`), `data-fullscreen-target`, and app code
+  that calls `window.print`, `navigator.share` or `requestFullscreen`
 - "Print or save as PDF" written by the app (Print is its own button, never a Download menu item)
 - `action-group--spaced` (every group is spaced now) and app CSS that changes the size, spacing, border or corners of
   `.action-button` or `.action-group`
 - a bookmark the browser will not allow (`AddFavorite`, `sidebar.addPanel`) or the app's own bookmark storage
 - an RSS link that greys out (`aria-disabled`) instead of being left out
-- a message the shell writes for these actions ("Link copied", "Couldn't copy", "CSV file downloaded") written by the app
+- a message the shell writes for these actions ("Link copied", "Copied.", "Couldn't copy", "Copy did not work", "CSV file
+  downloaded") written by the app
 - a `<marin-actions>` with an unknown context or action
 - Sort written by hand (App Shell 2.22.0): a Sort group (`aria-label="Sort…"`; use `<marin-sort>`), app code that sets
   `aria-sort` (the shell's `marinSortTable` sorts table headers), and an inline Lucide sort icon
@@ -43,7 +45,15 @@ HAND_BUILT = [
     (re.compile(r"""(?<![\w-])copy-button\b"""), "a hand-built copy button (.copy-button; use <marin-actions>)"),
     (re.compile(r"""data-(?:copy|download)-format|data-formats-for|marinFormatMenus\s*\("""),
      "a hand-built Copy or Download menu (use <marin-actions>)"),
+    (re.compile(r"""menu-toggle[^>\n]*data-icon\s*=\s*\\?["'](?:copy|download)["']|data-icon\s*=\s*\\?["'](?:copy|download)["'][^>\n]*menu-toggle"""
+                r"""|aria-label\s*=\s*\\?["'](?:Copy|Download)[^"'\n]*choose a format"""),
+     "a hand-built Copy or Download menu (use <marin-actions>)"),
+    (re.compile(r"""data-icon\s*=\s*\\?["']copy["']|dataset\.icon\s*=\s*["']copy["']|["']data-icon["']\s*,\s*["']copy["']"""),
+     "a hand-built Copy button (use <marin-actions>)"),
     (re.compile(r"""data-fullscreen-target|fullscreenTarget"""), "a hand-built Fullscreen button (use Expand in <marin-actions>)"),
+    (re.compile(r"""data-copy-(?:value|html|announce)|dataset\.copy(?:Value|Html|Announce)\b"""),
+     "a hand-built Copy button ([data-copy-value] no longer copies anything; use <marin-actions>)"),
+    (re.compile(r"""(?<![\w/-])doc-actions(?![\w-]|\.js\b)"""), "the older .doc-actions group (it has no styles; use <marin-actions>)"),
     (re.compile(r"""\bwindow\.print\s*\(|(?<![\w.])print\s*\(\s*\)"""), "app code opens printing (use Print in <marin-actions>)"),
     (re.compile(r"""navigator\.share\s*\("""), "app code opens sharing (use Share in <marin-actions>)"),
     (re.compile(r"""\.requestFullscreen\s*[?(]"""), "app code opens fullscreen (use Expand in <marin-actions>)"),
@@ -56,7 +66,7 @@ HAND_BUILT = [
     (re.compile(r"""d\s*=\s*\\?["'](?:m3 16 4 4 4-4|m3 8 4-4 4 4|m14 18 4 4 4-4|m14 18 4-4 4 4|m15 18 3 3v-6|m15 18 3-3 3 3)"""),
      "an inline sort icon (use <marin-sort>, which draws the Lucide sort icons)"),
 ]
-MESSAGE = re.compile(r"""["'`](Link copied\.?|Copied [^"'`]{0,40}|[^"'`]{0,30}\bcopied\.|Couldn'?t copy[^"'`]*|Could not copy[^"'`]*|[A-Z][A-Za-z]* file downloaded\.?)["'`]""")
+MESSAGE = re.compile(r"""["'`](Link copied\.?|Copied\.[^"'`]{0,60}|Copied [^"'`]{0,40}|Copy (?:did not|didn'?t) work[^"'`]*|[^"'`]{0,30}\bcopied\.|Couldn'?t copy[^"'`]*|Could not copy[^"'`]*|[A-Z][A-Za-z]* file downloaded\.?)["'`]""")
 RSS_TAG = re.compile(r"<a\b[^>]*>", re.S)
 MARIN_ACTIONS = re.compile(r"<marin-actions\b([^>]*)>", re.S)
 CSS_RULE = re.compile(r"([^{}]+)\{([^{}]*)\}")
@@ -107,10 +117,17 @@ def audit(root: Path) -> list[tuple[str, int, str]]:
                     add(rule.start(1), "action-group--spaced (every action group is spaced now; remove the class)")
             continue
 
+        # One line is listed once for each kind of problem; a Copy menu's toggle is not listed again as a Copy button.
+        listed: set[tuple[int, str]] = set()
         for pattern, problem in HAND_BUILT:
             if path.suffix == ".py" and pattern.pattern.startswith(r"\bwindow"):
                 continue
             for match in pattern.finditer(text):
+                line = line_of(text, match.start())
+                if (line, problem) in listed or (problem.startswith("a hand-built Copy button")
+                                                 and (line, "a hand-built Copy or Download menu (use <marin-actions>)") in listed):
+                    continue
+                listed.add((line, problem))
                 add(match.start(), problem)
 
         if path.suffix in {".js", ".mjs"}:

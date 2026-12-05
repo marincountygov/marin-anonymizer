@@ -1166,51 +1166,6 @@ th[aria-sort="descending"] .sort-button::after {
   color: var(--app-accent);
 }
 
-.copy-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  padding: 0;
-  border: 1px solid transparent;
-  border-radius: var(--pico-border-radius);
-  background: none;
-  color: var(--app-muted);
-  cursor: pointer;
-}
-
-.copy-button:hover {
-  border-color: var(--app-border);
-  color: var(--app-accent);
-}
-
-.copy-button:focus-visible {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 1px;
-}
-
-.copy-button svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.copy-button .copy-check-icon {
-  display: none;
-}
-
-.copy-button.is-copied {
-  color: var(--app-success);
-}
-
-.copy-button.is-copied .copy-icon {
-  display: none;
-}
-
-.copy-button.is-copied .copy-check-icon {
-  display: block;
-}
-
 /* Filter layout and the collapsible filter panel. A filter column beside a list of results (the pattern in
    marin-docs' search/shared/search-layout.css; this owns the layout shell, the fields and the filter groups). A button[data-filter-toggle] at the top of the column hides and shows the panel
    (app-shell.js sets data-filters on .search-layout and data-open on the panel). Open, the button sits at the
@@ -1479,44 +1434,6 @@ mark.search-hit {
   .search-layout[data-filters="open"] .filter-toggle {
     margin-left: 0;
   }
-}
-
-/* The Updates feature (app-shell.js's loadUpdates()) renders its
-   per-entry copy button with a visible "Copy" label, which doesn't fit
-   the plain .copy-button class above — a fixed-size, icon-only 24x24
-   box by design, per this bundle's own docs (components.md never shows
-   it with visible text). Scoped to #updates so every other, genuinely
-   icon-only use of .copy-button elsewhere on a page is unaffected. Only
-   this bundle's own --app-* and --pico-border-radius tokens are used here
-   (not a consumer's own theme variables like --pico-secondary-*, which
-   not every consumer's vendored base stylesheet defines), so this
-   renders consistently across every app regardless of which base
-   stylesheet it vendors. */
-#updates .copy-button {
-  width: auto;
-  height: auto;
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--app-border);
-  border-radius: var(--pico-border-radius);
-  background: var(--app-surface);
-  color: var(--app-text);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  font-weight: 600;
-  font-size: 1rem;
-  margin-top: 0.75rem;
-}
-
-#updates .copy-button:hover {
-  border-color: var(--app-accent);
-  color: var(--app-accent-on-tint);
-  background: var(--app-tint-soft);
-}
-
-#updates .copy-button svg {
-  width: 1rem;
-  height: 1rem;
 }
 
 .app-footer {
@@ -1971,33 +1888,6 @@ mark.search-hit {
   font-size: 1.125rem;
 }
 
-.doc-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin: 1.25rem 0;
-}
-
-.doc-action {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.4rem 0.85rem;
-  border: 1px solid var(--app-border);
-  border-radius: 999px;
-  background: var(--app-surface);
-  color: var(--app-text);
-  font-family: inherit;
-  font-size: 0.875rem;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.doc-action:hover {
-  border-color: var(--app-accent);
-  color: var(--app-accent);
-}
-
 .doc-action-status {
   color: var(--app-muted);
   font-size: 0.875rem;
@@ -2339,7 +2229,6 @@ mark.search-hit {
   .app-out-link,
   .app-footer,
   .toc,
-  .doc-actions,
   marin-actions,
   marin-sort,
   .action-toolbar,
@@ -2612,13 +2501,6 @@ mark.search-hit {
   margin: 1.5rem 0 0;
 }
 
-.steps-pager .action-button,
-.steps-pager .action-button:has(> svg:only-child) {
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  margin: 0;
-}
-
 .steps-pager .primary {
   margin: 0;
 }
@@ -2680,17 +2562,17 @@ mark.search-hit {
 /* Compatibility for 1.0.x app-owned icons inserted after shell initialization.
    These rules supply only MISSING attributes; canonical Lucide SVG attributes
    remain authoritative. Do not add unconditional paint/stroke overrides. */
-:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([fill]),
+:is(.app-icon, .app-card__icon, .marinos-menu__icon, .marinos-banner__icon) svg:not([fill]),
 .menu-toggle__caret:not([fill]) {
   fill: none;
 }
 
-:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke]),
+:is(.app-icon, .app-card__icon, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke]),
 .menu-toggle__caret:not([stroke]) {
   stroke: currentColor;
 }
 
-:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-width]),
+:is(.app-icon, .app-card__icon, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-width]),
 .menu-toggle__caret:not([stroke-width]) {
   stroke-width: 2;
 }
@@ -2698,22 +2580,22 @@ mark.search-hit {
 /* CSS-only fallback for app-owned icons inserted after shell initialization.
    Use the canonical viewBox spelling here, or author an explicit stroke-width
    in late-inserted SVGs. Never override an explicit width, including 2 or 0. */
-:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg[viewBox="0 0 48 48"]:not([stroke-width]),
+:is(.app-icon, .app-card__icon, .marinos-menu__icon, .marinos-banner__icon) svg[viewBox="0 0 48 48"]:not([stroke-width]),
 .menu-toggle__caret[viewBox="0 0 48 48"]:not([stroke-width]) {
   stroke-width: 4;
 }
 
-:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linecap]),
+:is(.app-icon, .app-card__icon, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linecap]),
 .menu-toggle__caret:not([stroke-linecap]) {
   stroke-linecap: round;
 }
 
-:is(.app-icon, .app-card__icon, .copy-button, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linejoin]),
+:is(.app-icon, .app-card__icon, .marinos-menu__icon, .marinos-banner__icon) svg:not([stroke-linejoin]),
 .menu-toggle__caret:not([stroke-linejoin]) {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.22.2: component integration only.
+/* Marin App Shell 2.23.1: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2997,8 +2879,7 @@ marin-app-footer {
   margin: 0;
 }
 
-.action-group[role="group"] > .action-button,
-.action-group[role="group"] > .copy-button {
+.action-group[role="group"] > .action-button {
   border-radius: var(--pico-border-radius);
 }
 
@@ -3101,36 +2982,6 @@ a.action-button[role="button"][hidden] {
 .action-group > .action-button:hover {
   background: var(--app-tint-soft);
   color: var(--app-accent-on-tint);
-}
-
-/* The older icon buttons under a listing (.copy-button: Copy, Show on map, Directions) take the same size and spacing
-   inside a group, until every app draws them with <marin-actions>. */
-.action-group > .copy-button {
-  width: var(--action-size);
-  height: var(--action-size);
-  border: 1px solid var(--app-border);
-  border-radius: var(--pico-border-radius);
-  background: none;
-  color: var(--app-muted);
-}
-
-.action-group > .copy-button svg {
-  width: 1rem;
-  height: 1rem;
-}
-
-.action-group > .copy-button:hover {
-  border-color: var(--app-accent);
-  background: var(--app-tint-soft);
-  color: var(--app-accent-on-tint);
-}
-
-.action-group > .copy-button:focus-visible {
-  outline-offset: 2px;
-}
-
-.action-group > .copy-button.is-copied {
-  color: var(--app-success);
 }
 
 /* A select that belongs to the group (a format picker beside Copy) is as tall as the buttons. */
@@ -3505,8 +3356,7 @@ html.has-expanded {
 }
 
 @media (forced-colors: active) {
-  .action-button,
-  .action-group > .copy-button {
+  .action-button {
     border-color: ButtonText;
   }
 
