@@ -19,9 +19,9 @@ from pathlib import Path
 
 SKIP = {"vendor", "node_modules", "tests", "archive", "learning", "packages", "docs", ".git", "build", "dist",
         "feeds", "data", "examples"}
-OK_CLASSES = {"action-button", "copy-button", "filter-toggle", "tab-button", "chip-button", "sort-button",
+OK_CLASSES = {"action-button", "filter-toggle", "tab-button", "chip-button", "sort-button",
               "menu-toggle", "marinos-menu__toggle"}
-LEGACY_CLASSES = {"secondary", "outline", "contrast", "link-button", "mm-tab", "doc-action"}
+LEGACY_CLASSES = {"secondary", "outline", "contrast", "link-button", "mm-tab", "doc-action", "copy-button"}
 # A button made in script: `const x = document.createElement("button")`, then x.className = "..." or x.classList.add(...).
 CREATED = re.compile(r"(?:const|let|var)\s+(\w+)\s*=\s*[\w.]*createElement\(\s*[\"']button[\"']\s*\)")
 PATTERN = re.compile(
