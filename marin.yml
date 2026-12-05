@@ -9,7 +9,7 @@ project:
   status: beta
 
 platform:
-  shell: 2.20.0
+  shell: 2.22.2
 
 deployment:
   target: github-pages
