@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.23.1";
-  const MARIN_UI_VERSION = "1.56.1";
+  const SHELL_VERSION = "2.24.0";
+  const MARIN_UI_VERSION = "1.57.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -2632,7 +2632,7 @@
   // of words, messages, sizes and keyboard behavior. An app says what it wants and what it acts on:
   //   <marin-actions context="page" for="article.content" file-name="road-maintenance"></marin-actions>
   // Script that builds cards calls marinActions(container, { context: "card", for: card, item, url }). The rules are
-  // "Action buttons" in docs/components.md. Every page has a page group: the shell adds one when the app has none.
+  // "Action buttons" in docs/components.md. A page has one page group (a search home page has none): the shell adds one when the app has none.
   const ACTION_ORDER = Object.freeze(["copy", "download", "share", "bookmark", "print", "rss", "expand"]);
   const ACTION_CONTEXTS = Object.freeze({
     page: { actions: ACTION_ORDER, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown"] },
@@ -3543,16 +3543,31 @@
   window.marinSortTable = marinSortTable;
   document.querySelectorAll("table").forEach(marinSortTable);
 
-  // Every page has actions. A page whose app placed no page group gets one
-  // below its H1 with Share, Bookmark and Print. An app that draws its page group with script marks <main
-  // data-page-actions="script">. audit-actions.py lists pages that rely on this, so each app places its own.
+  // A page whose app placed no page group gets one with Share, Bookmark and Print: on a results page, in the toolbar
+  // above the results; otherwise below its H1. A home page with a search box gets none. An app that draws its page group
+  // with script marks <main data-page-actions="script">. audit-actions.py lists pages that rely on this.
   function ensurePageActions() {
     const main = document.querySelector("main#main");
     if (!main || main.dataset.pageActions === "script") return;
     if (main.querySelector('marin-actions:not([context]), marin-actions[context="page"]')) return;
+    // A home page with a search box has no page actions (search.html's list of every result, data-all, is not one).
+    if (main.querySelector(".home-search:not([data-all])")) return;
     const group = document.createElement("marin-actions");
     group.setAttribute("context", "page");
     group.dataset.marinInserted = "";
+    // A results page: a .search-layout whose results have a count line. Its buttons share the toolbar with Sort.
+    const countLine = main.querySelector(".search-layout .search-results :is(.mm-results-summary, [data-filter-results])");
+    if (countLine) {
+      const results = countLine.closest(".search-results");
+      let toolbar = results.querySelector(".action-toolbar");
+      if (!toolbar) {
+        toolbar = document.createElement("div");
+        toolbar.className = "action-toolbar";
+        (countLine.closest(".mm-results-summary") || countLine).after(toolbar);
+      }
+      toolbar.append(group);
+      return;
+    }
     const heading = main.querySelector("h1");
     if (heading) {
       const after = heading.nextElementSibling?.matches(".doc-updated, .doc-description, .app-description") ? heading.nextElementSibling : heading;
