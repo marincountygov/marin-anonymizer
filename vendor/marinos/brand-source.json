@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "marinUiVersion": "1.56.1",
+  "marinUiVersion": "1.57.0",
   "upstream": "https://github.com/marincountygov/marin-ui",
   "provenance": {
     "source": "Explicitly imported local marin-ui checkout",
-    "gitCommit": "a8d392736f0416942c8f22119cff8771bceb0907"
+    "gitCommit": "4199a43990d342aa1f52f9eddd1488a996be1b1a"
   },
   "files": {
     "vendor/icons/lucide/LICENSE": {

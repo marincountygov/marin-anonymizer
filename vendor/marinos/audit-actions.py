@@ -4,9 +4,13 @@
     python3 vendor/marinos/audit-actions.py .            # report
     python3 vendor/marinos/audit-actions.py . --fail     # exit 1 when anything is listed
 
-Every Copy, Download, Share, Bookmark, Print, RSS and Expand button comes from <marin-actions> (App Shell 2.21.0), and
-every page has a page group below its H1. This lists:
+Every Copy, Download, Share, Bookmark, Print, RSS and Expand button comes from <marin-actions> (App Shell 2.21.0). A page
+has one page group: on a results page (a `.search-layout` with a count line) in the results toolbar with Sort, on a home
+page with a search box not at all, and otherwise below its H1 (App Shell 2.24.0). This lists:
 
+- on a results page: a page group outside `.action-toolbar`, a `context="results"` group, Sort in another toolbar than
+  the page group, and a Sort dropdown of the app's own
+- a page group on a home page with a search box
 - a page that loads the shell (`marinos.js`) with no `<marin-actions>` page group (the shell adds Share, Bookmark and
   Print to it, but the app should place its own; a page that draws it with script marks `<main data-page-actions="script">`)
 - the older hand-built pieces: `data-action="share"`, `.copy-button`, `[data-copy-value]`, `.doc-actions`, a Copy or Download menu (`data-copy-format`,
@@ -31,6 +35,7 @@ from __future__ import annotations
 import argparse
 import re
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 
 SKIP = {"vendor", "node_modules", "tests", "archive", "learning", "packages", "docs", ".git", "build", "dist",
@@ -98,6 +103,80 @@ def attribute(attrs: str, name: str) -> str | None:
     return match.group(1) if match else None
 
 
+VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
+
+
+class Layout(HTMLParser):
+    """What places a page's buttons: the kind of page it is, and the toolbar that holds each group and Sort."""
+
+    def __init__(self, text: str):
+        super().__init__()
+        self.starts = [0] + [m.end() for m in re.finditer("\n", text)]
+        self.stack: list[tuple[str, int | None]] = []
+        self.classes: set[str] = set()
+        self.count_line = self.search_home = False
+        self.groups: list[tuple[int, str, int | None]] = []  # (index, context, toolbar)
+        self.sorts: list[tuple[int, int | None]] = []
+        self.sort_selects: list[int] = []
+        self.toolbars = 0
+        self.feed(text)
+
+    def handle_starttag(self, tag, attrs):
+        attrs = {name: value or "" for name, value in attrs}
+        line, column = self.getpos()
+        index = self.starts[line - 1] + column
+        classes = set(attrs.get("class", "").split())
+        self.classes |= classes
+        self.count_line |= "mm-results-summary" in classes or "data-filter-results" in attrs
+        self.search_home |= "home-search" in classes and "data-all" not in attrs
+        toolbar = self.stack[-1][1] if self.stack else None
+        if "action-toolbar" in classes:
+            self.toolbars += 1
+            toolbar = self.toolbars
+        if tag == "marin-actions":
+            self.groups.append((index, attrs.get("context", "page"), toolbar))
+        elif tag == "marin-sort":
+            self.sorts.append((index, toolbar))
+        elif tag == "select" and re.search(r"(?<![a-z])sort", f'{attrs.get("id", "")} {attrs.get("name", "")}', re.I):
+            self.sort_selects.append(index)
+        if tag not in VOID:
+            self.stack.append((tag, toolbar))
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+        if tag not in VOID:
+            self.handle_endtag(tag)
+
+    def handle_endtag(self, tag):
+        for depth in range(len(self.stack) - 1, -1, -1):
+            if self.stack[depth][0] == tag:
+                del self.stack[depth:]
+                return
+
+    @property
+    def results_page(self) -> bool:
+        return {"search-layout", "search-results"} <= self.classes and self.count_line
+
+    def problems(self):
+        pages = [group for group in self.groups if group[1] == "page"]
+        if self.search_home:
+            for index, _, _ in pages:
+                yield index, "action buttons on a home page with a search box (remove the page group)"
+        if not self.results_page:
+            return
+        for index, context, toolbar in self.groups:
+            if context == "page" and toolbar is None:
+                yield index, "results page: the buttons are on their own line (put the page group in the results toolbar, with Sort)"
+            elif context == "results":
+                yield index, 'results page: a second group for the results (use the one context="page" group in the toolbar)'
+        bars = {toolbar for _, _, toolbar in pages if toolbar is not None}
+        for index, toolbar in self.sorts:
+            if bars and toolbar not in bars:
+                yield index, "results page: Sort is not in the same toolbar as the action buttons"
+        for index in self.sort_selects:
+            yield index, "results page: a Sort dropdown of the app's own (use <marin-sort> in the toolbar)"
+
+
 def audit(root: Path) -> list[tuple[str, int, str]]:
     found: list[tuple[str, int, str]] = []
     for path in sorted(root.rglob("*")):
@@ -153,12 +232,18 @@ def audit(root: Path) -> list[tuple[str, int, str]]:
                 if action not in ACTIONS and "${" not in action:
                     add(match.start(), f'<marin-actions> has an unknown action "{action}"')
 
-        if path.suffix == ".html" and "marinos.js" in text and re.search(r"<main\b", text):
+        layout = Layout(text) if path.suffix == ".html" else None
+        if layout:
+            for index, problem in layout.problems():
+                add(index, problem)
+
+        if layout and not layout.search_home and "marinos.js" in text and re.search(r"<main\b", text):
             main = re.search(r"<main\b[^>]*>", text)
             by_script = main and re.search(r"""data-page-actions\s*=\s*["']script["']""", main.group(0))
             has_page = any((attribute(m.group(1), "context") or "page") == "page" for m in groups)
             if not has_page and not by_script:
-                add(main.start(), "no page actions: put <marin-actions context=\"page\"> below the H1 (the shell adds Share, Bookmark and Print until then)")
+                where = "in the results toolbar" if layout.results_page else "below the H1"
+                add(main.start(), f"no page actions: put <marin-actions context=\"page\"> {where} (the shell adds Share, Bookmark and Print until then)")
     return found
 
 
