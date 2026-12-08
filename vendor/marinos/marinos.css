@@ -2595,7 +2595,7 @@ mark.search-hit {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 2.24.1: component integration only.
+/* Marin App Shell 2.25.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2838,7 +2838,7 @@ marin-app-footer {
 
 /* Action buttons: secondary buttons that do something other than submit a form (Copy, Download, Share, Reset).
    No fill, muted text, a border of their own. Only a button that submits a form is the solid blue or dark one. A row
-   of them is a .action-toolbar made of .action-group clusters; the .action-search field can sit at the end of the row.
+   of them is a .action-toolbar made of .action-group clusters and nothing else.
    Spacing: every button stands on its own, at least 44 by 44 pixels (WCAG 2.5.5), at least 8 pixels from the next one
    side to side and between rows when a group wraps, 16 pixels between groups, so a person with a tremor, a stylus or
    a wide finger presses the one they mean and a focus ring is never covered by the next button. The sizes grow with
@@ -2995,29 +2995,6 @@ a.action-button[role="button"][hidden] {
   color: var(--app-muted);
   font-size: 0.875rem;
   font-weight: 600;
-}
-
-/* The always-visible text filter at the end of a toolbar row. Its label is visually hidden and its wrapper is a
-   search landmark, so it keeps a name without a stacked label. */
-.action-search {
-  flex: 1 1 12rem;
-  min-width: 10rem;
-  max-width: 20rem;
-  margin: 0;
-}
-
-.action-search input[type="search"] {
-  width: 100%;
-  height: var(--action-size);
-  margin: 0;
-  padding-block: 0;
-}
-
-@media (max-width: 600px) {
-  .action-search {
-    flex-basis: 100%;
-    max-width: none;
-  }
 }
 
 /* Danger: an action that deletes or discards. Quiet until pointed at, then red, so it is never mistaken for the safe choice. */
