@@ -6,7 +6,7 @@
     return;
   }
 
-  const SHELL_VERSION = "2.24.0";
+  const SHELL_VERSION = "2.24.1";
   const MARIN_UI_VERSION = "1.57.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
@@ -1458,6 +1458,19 @@
       heading.scrollIntoView({ block: "start" });
     }
 
+    // A link to a part of a step ("On this page", or any link to something inside a step) scrolls to the part and
+    // moves focus to its heading. A part that is not shown, in a waiting step, leaves the person at the step heading.
+    function focusPart(step, part) {
+      if (!part.getClientRects().length) {
+        focusHeading(step);
+        return;
+      }
+      const target = part.querySelector(":scope > h3") || part;
+      if (!target.matches("a[href], button, input, select, textarea, summary, [tabindex]")) target.tabIndex = -1;
+      target.focus({ preventScroll: true });
+      part.scrollIntoView({ block: "start" });
+    }
+
     // On a narrow screen the open list sits above the step, so choosing a step closes it and the step is what shows.
     const narrowScreen = window.matchMedia("(max-width: 850px)");
     function closeListOnNarrow() {
@@ -1483,16 +1496,17 @@
     document.querySelectorAll("[data-next-step], [data-prev-step]").forEach((button) => {
       button.addEventListener("click", () => go(button.dataset.nextStep || button.dataset.prevStep));
     });
-    // Back and Forward between steps move focus to the heading, like Next and Previous. A hash that names another tab
-    // (About, Updates) leaves the step alone.
+    // Back and Forward between steps move focus to the heading, like Next and Previous. A link to a part of a step also
+    // comes through here, and goes to the part. A hash that names another tab (About, Updates) leaves the step alone.
     window.addEventListener("popstate", () => {
       const hash = window.location.hash.slice(1);
       const target = hash ? document.getElementById(decodeURIComponent(hash)) : null;
-      if (hash && indexOf(hash) < 0 && !(target && target.closest(".step"))) return;
-      // The browser clears focus right after a history event, so the heading takes it a moment later.
+      const part = target && indexOf(target.id) < 0 && target.closest(".step") ? target : null;
+      if (hash && indexOf(hash) < 0 && !part) return;
+      // The browser clears focus right after a history event, so the heading or part takes it a moment later.
       show(stepOfHash(hash), false);
       const step = currentStep;
-      window.setTimeout(() => focusHeading(step), 0);
+      window.setTimeout(() => (part ? focusPart(step, part) : focusHeading(step)), 0);
     });
     // The title follows the tab: it is the step's while the steps are shown and the page's own when another tab is.
     if (host) new MutationObserver(syncTitle).observe(host, { attributes: true, attributeFilter: ["hidden"] });
