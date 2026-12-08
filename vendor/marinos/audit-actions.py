@@ -10,6 +10,8 @@ page with a search box not at all, and otherwise below its H1 (App Shell 2.24.0)
 
 - on a results page: a page group outside `.action-toolbar`, a `context="results"` group, Sort in another toolbar than
   the page group, and a Sort dropdown of the app's own
+- anything in a `.action-toolbar` that is not a button: a dropdown, checkbox, field or text (App Shell 2.25.0; a button's
+  own hidden file input is fine)
 - a page group on a home page with a search box
 - a page that loads the shell (`marinos.js`) with no `<marin-actions>` page group (the shell adds Share, Bookmark and
   Print to it, but the app should place its own; a page that draws it with script marks `<main data-page-actions="script">`)
@@ -118,6 +120,7 @@ class Layout(HTMLParser):
         self.groups: list[tuple[int, str, int | None]] = []  # (index, context, toolbar)
         self.sorts: list[tuple[int, int | None]] = []
         self.sort_selects: list[int] = []
+        self.extras: list[tuple[int, str]] = []  # (index, what) in a toolbar that is not a button
         self.toolbars = 0
         self.feed(text)
 
@@ -130,6 +133,9 @@ class Layout(HTMLParser):
         self.count_line |= "mm-results-summary" in classes or "data-filter-results" in attrs
         self.search_home |= "home-search" in classes and "data-all" not in attrs
         toolbar = self.stack[-1][1] if self.stack else None
+        if toolbar is not None and (tag in {"select", "textarea", "p", "h2", "h3", "h4"}
+                                    or (tag == "input" and attrs.get("type") not in {"file", "hidden"})):
+            self.extras.append((index, {"select": "dropdown", "textarea": "field", "input": "checkbox" if attrs.get("type") == "checkbox" else "field"}.get(tag, "text")))
         if "action-toolbar" in classes:
             self.toolbars += 1
             toolbar = self.toolbars
@@ -158,6 +164,8 @@ class Layout(HTMLParser):
         return {"search-layout", "search-results"} <= self.classes and self.count_line
 
     def problems(self):
+        for index, what in self.extras:
+            yield index, f"a {what} among the action buttons (a toolbar holds only Sort, layout and action buttons; put it on its own line below)".replace("a text ", "text ")
         pages = [group for group in self.groups if group[1] == "page"]
         if self.search_home:
             for index, _, _ in pages:
