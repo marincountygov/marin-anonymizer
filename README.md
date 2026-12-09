@@ -1,5 +1,7 @@
 # Marin Anonymizer
 
+Hide personal data in CSV, JSON and Excel files
+
 Marin Anonymizer is a browser-only MarinOS utility for replacing values in CSV, JSON, and XLSX files. Files are read, transformed, and downloaded locally. The page does not upload selected data.
 
 ## Run locally

@@ -2746,7 +2746,7 @@ marin-search {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.4.0: component integration only.
+/* Marin App Shell 3.7.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -3294,6 +3294,43 @@ marin-actions:not(:has(> .action-group)) {
    lower than the Sort and layout groups beside it. */
 .action-toolbar > marin-actions {
   margin: 0;
+}
+
+/* <marin-results>: the line above a list of results. "Last updated" when the app gives a time, then the count and the
+   choices that narrow it. Regular weight throughout, nothing bold or italic; the count in the text color, the rest muted.
+   1rem above and 0.5rem below, close to the toolbar or the first card. See "Results line" in docs/components.md. */
+marin-results {
+  display: block;
+  margin: 1rem 0 0.5rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1.5;
+  color: var(--app-muted);
+}
+
+marin-results[hidden] {
+  display: none;
+}
+
+marin-results[hidden] + .action-toolbar {
+  margin-top: 1rem;
+}
+
+marin-results p {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  font-style: normal;
+  color: inherit;
+}
+
+marin-results .results-line:focus {
+  outline-offset: 2px;
+}
+
+marin-results .results-count {
+  color: var(--app-text);
 }
 
 /* <marin-sort>: the Sort group of a list's toolbar. Its group sits in the toolbar's row as the first cluster; the words

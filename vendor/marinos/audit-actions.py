@@ -45,6 +45,23 @@ SKIP = {"vendor", "node_modules", "tests", "archive", "learning", "packages", "d
 CONTEXTS = {"page", "results", "card", "table", "chart", "image", "presentation", "map", "section", "event"}
 ACTIONS = {"compare", "copy", "download", "share", "bookmark", "print", "rss", "expand"}
 ALLOW = "audit-actions: allow"
+# The formats each context offers (ACTION_CONTEXTS in src/marinos.js). A `copy` or `download` list may add formats, and may
+# leave out one the thing has no form of (a code sample has no HTML) only on a line marked `audit-actions: allow`.
+# A page of data may download CSV and JSON in place of Text, HTML and Markdown. A list of only the app's own formats
+# (copy="prompt") replaces them.
+STANDARD = {
+    "page": ({"text", "html", "markdown"}, {"text", "html", "markdown"}),
+    "results": ({"text", "html", "markdown", "json"}, {"csv", "json"}),
+    "card": ({"text", "html", "markdown"}, set()),
+    "table": ({"tsv", "html", "markdown", "json"}, {"csv", "json"}),
+    "chart": ({"image", "text", "markdown", "json"}, {"png", "csv", "json"}),
+    "image": ({"image"}, set()),
+    "presentation": ({"text", "markdown"}, {"html"}),
+    "map": ({"text", "markdown", "json"}, {"csv", "geojson"}),
+    "section": ({"text", "html", "markdown"}, set()),
+    "event": ({"text", "markdown"}, {"ics"}),
+}
+SCRIPT_GROUP = re.compile(r"\bmarinActions\(")
 
 HAND_BUILT = [
     (re.compile(r"""data-action\s*=\s*\\?["']share|dataset\.action\s*=\s*["']share|["']data-action["']\s*,\s*["']share"""),
@@ -97,7 +114,28 @@ def line_of(text: str, index: int) -> int:
 
 def allowed(original: str, index: int) -> bool:
     end = original.find("\n", index)
-    return original[original.rfind("\n", 0, index) + 1:end if end != -1 else None].rstrip().endswith(ALLOW)
+    line = original[original.rfind("\n", 0, index) + 1:end if end != -1 else None].rstrip()
+    return line.endswith(ALLOW) or line.endswith(f"{ALLOW} -->")
+
+
+def missing_formats(context: str, kind: str, given: list[str]) -> list[str]:
+    """The context's standard formats a `copy` or `download` list leaves out."""
+    if context not in STANDARD or any("$" in name for name in given):
+        return []
+    copy, download = STANDARD[context]
+    standard = copy if kind == "copy" else download
+    if kind == "download" and context == "page" and {"csv", "json"} <= set(given):
+        return []
+    order = ["image", "text", "tsv", "html", "markdown", "png", "svg", "csv", "json", "geojson", "ics"]
+    # A list of only the app's own formats (a prompt, a set of links) replaces the standard ones; it leaves none out.
+    if not set(given) & set(order):
+        return []
+    return [name for name in order if name in standard and name not in given]
+
+
+def format_problem(context: str, kind: str, missing: list[str]) -> str:
+    return (f'<marin-actions context="{context}"> {kind} leaves out {", ".join(missing)} (drop the list for the standard '
+            f"formats, or end the line with `{ALLOW}` when the thing has no such form)")
 
 
 def attribute(attrs: str, name: str) -> str | None:
@@ -130,7 +168,7 @@ class Layout(HTMLParser):
         index = self.starts[line - 1] + column
         classes = set(attrs.get("class", "").split())
         self.classes |= classes
-        self.count_line |= "mm-results-summary" in classes or "data-filter-results" in attrs
+        self.count_line |= tag == "marin-results" or "mm-results-summary" in classes or "data-filter-results" in attrs
         self.search_home |= tag == "marin-search" and attrs.get("mode", "home") in {"home", "page"}
         toolbar = self.stack[-1][1] if self.stack else None
         if toolbar is not None and (tag in {"select", "textarea", "p", "h2", "h3", "h4"}
@@ -239,6 +277,30 @@ def audit(root: Path) -> list[tuple[str, int, str]]:
             for action in (attribute(attrs, "actions") or "").split():
                 if action not in ACTIONS and "${" not in action:
                     add(match.start(), f'<marin-actions> has an unknown action "{action}"')
+            wanted = (attribute(attrs, "actions") or "copy download").split()
+            for kind in ("copy", "download"):
+                given = attribute(attrs, kind)
+                missing = missing_formats(context or "page", kind, given.split()) if given is not None and kind in wanted else []
+                if missing:
+                    add(match.start(), format_problem(context or "page", kind, missing))
+
+        if path.suffix in {".js", ".mjs"}:
+            for match in SCRIPT_GROUP.finditer(text):
+                # The options up to the app's own formats (or the call's closing line): context, actions, copy, download.
+                body = text[match.end():match.end() + 800]
+                body = re.split(r"\bformats\s*:|\bmarinActions\(|\n\s*\}\)", body)[0]
+                context = re.search(r"""\bcontext\s*:\s*["'](\w+)["']""", body)
+                if not context:
+                    continue
+                actions = re.search(r"""\bactions\s*:\s*\[([^\]]*)\]""", body)
+                wanted = re.findall(r"""["'](\w+)["']""", actions.group(1)) if actions else ["copy", "download"]
+                for kind in ("copy", "download"):
+                    given = re.search(rf"""(?<![\w"':-]){kind}\s*:\s*\[([^\]]*)\]""", body)
+                    if not given or kind not in wanted:
+                        continue
+                    missing = missing_formats(context.group(1), kind, re.findall(r"""["']([\w:-]+)["']""", given.group(1)))
+                    if missing:
+                        add(match.end() + body.find(given.group(0)), format_problem(context.group(1), kind, missing))
 
         layout = Layout(text) if path.suffix == ".html" else None
         if layout:
