@@ -5,13 +5,15 @@
     python3 vendor/marinos/audit-footer.py . --fail    # exit 1 when anything is found
 
 Every page of an app that loads the shell (`marinos.js`), the home page and each page below it (generated pages too), draws the shared footer:
-`<marin-app-footer app-name="...">`, which holds the MarinOS links, the app's links and the feedback link
+`<marin-app-footer app-name="...">`, which holds the app's links, one MarinOS link and the feedback link
 (App Shell 2.14.0 and later). This reads the app's HTML (vendored code, tests, docs and data are skipped) and lists a page that
   - has a `<main>` and the shell but no `<marin-app-footer>`;
   - draws its own footer or feedback link (`<footer role="contentinfo">`, `class="site-footer"` or `app-footer`, `class="app-feedback"`; a plain `<footer>` in an article or dialog is fine) or still has the retired `<marin-app-feedback>` tag;
   - sits below the app's home page, has no `<marin-app-info>` of its own and gives its footer no `app-url`, so About, Security and
     the other footer links would point at sections that are not on the page (set `app-url="../"`, or `../../`);
   - gives its footer a `feedback-url` that is not a full `https://` address (the link would be left out).
+  - gives its footer `platform-name` (ignored since App Shell 3.4.0: the MarinOS link always says MarinOS), or
+    `hide-platform-link` when the app is not MarinOS (only MarinOS leaves out the link back to MarinOS).
 It also reads the app's own code (generators in `scripts/`, its JavaScript, Python and CSS; not vendored copies or tests) and lists a line that still names a retired footer name:
 `marin-app-feedback`, `site-footer`, `footer-inner`, `class="app-feedback"` or `role="contentinfo"`. A line that must name one
 (a check that the tag is gone) ends with `audit-footer: allow`.
@@ -73,6 +75,10 @@ def audit(app: Path) -> list[str]:
             feedback = (attribute(attrs, "feedback-url") or "").strip()
             if feedback and not feedback.startswith("https://"):
                 problems.append(f"{rel}: feedback-url must be a full https:// address: {feedback}")
+            if attribute(attrs, "platform-name") is not None:
+                problems.append(f"{rel}: platform-name is ignored; remove it (the MarinOS link always says MarinOS)")
+            if re.search(r"(?:^|\s)hide-platform-link\b", attrs) and (attribute(attrs, "app-name") or "").strip() != "MarinOS":
+                problems.append(f"{rel}: hide-platform-link leaves out the link back to MarinOS; only MarinOS itself sets it")
     # The app's own code (generators in scripts/, its JavaScript, Python and style sheets), not vendored copies or tests.
     for path in sorted(app.rglob("*")):
         if path.suffix not in CODE_TYPES or not path.is_file() or SKIP & set(path.relative_to(app).parts[:-1]):

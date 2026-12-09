@@ -1554,52 +1554,95 @@ mark.search-hit {
   font-family: var(--app-font-heading);
 }
 
-.app-footer__local {
+/* The footer: the app's links on one row (About first, Data last), then one MarinOS link on the row below.
+   Links are always underlined, so they never rely on color alone, and each is 44px tall. */
+.app-footer__group {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 2rem;
-  font-weight: 400;
 }
 
 .app-footer__app-name {
   flex: 0 0 auto;
-  font-weight: 400;
+  min-width: 6.5rem;
+  font-weight: 600;
 }
 
 .app-footer__nav {
+  margin: 0;
+}
+
+/* Pico gives a nav list a negative margin and its links side padding; the footer's links line up with the app name. */
+.app-footer__nav .app-footer__list {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 0 2rem;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.app-footer__nav a,
-.app-footer__platform a {
+.app-footer__list li {
+  margin: 0;
+  padding: 0;
+}
+
+.app-footer .app-footer__list a,
+.app-footer .app-footer__platform a {
   display: inline-flex;
-  min-height: 40px;
+  min-height: 44px;
+  margin: 0;
+  padding-inline: 0;
   align-items: center;
   color: inherit;
-  text-decoration: none;
-}
-
-.app-footer__nav a {
   font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
-.app-footer__nav a:hover,
-.app-footer__platform a:hover {
+.app-footer .app-footer__list a:hover,
+.app-footer .app-footer__platform a:hover {
   color: var(--app-accent);
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* The link for the section that is open. */
+.app-footer .app-footer__list a[aria-current] {
+  color: var(--app-text);
+  font-weight: 600;
 }
 
 .app-footer__platform {
-  margin-top: 0.125rem;
+  margin: 0.25rem 0 0;
 }
 
-.app-footer__platform a {
-  font-weight: 600;
+@media (max-width: 720px) {
+  .app-footer__group {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .app-footer__nav .app-footer__list {
+    gap: 0 1.25rem;
+  }
+
+  .app-footer__app-name {
+    padding-top: 0.5rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .app-footer .app-footer__list a,
+  .app-footer .app-footer__platform a {
+    color: LinkText;
+  }
+
+  .app-footer a:focus-visible {
+    outline-color: Highlight;
+  }
 }
 
 /* The feedback link: a bordered box in the page flow, above the footer's top border. Not fixed or sticky.
@@ -2199,20 +2242,6 @@ marin-search {
 }
 
 @media (max-width: 720px) {
-  .app-footer__local {
-    align-items: flex-start;
-    gap: 0 1.25rem;
-  }
-
-  .app-footer__app-name {
-    flex-basis: 100%;
-    padding-top: 0.5rem;
-  }
-
-  .app-footer__nav {
-    gap: 0 1.25rem;
-  }
-
   .app-header__inner {
     align-items: stretch;
     flex-direction: column;
@@ -2717,7 +2746,7 @@ marin-search {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.3.0: component integration only.
+/* Marin App Shell 3.4.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2795,106 +2824,10 @@ marin-app-footer {
   font-weight: 400;
 }
 
-.app-footer__nav {
-  margin: 0;
-}
-
-.app-footer__nav a,
-.app-footer__platform a {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: inherit;
-  text-decoration: none;
-}
-
-.app-footer__nav a {
-  font-weight: 400;
-}
-
-.app-footer__nav a:hover,
-.app-footer__platform a:hover {
-  color: var(--app-accent);
-  text-decoration: underline;
-}
-
 @media (max-width: 720px) {
   /* The component uses a boolean attribute, not data-open="true". */
   .app-nav[data-open] {
     display: flex;
-  }
-}
-
-/* Footer groups: MarinOS, then the app. Each is a name and a list of links on one wrapping row. */
-.app-footer__group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 2rem;
-}
-
-.app-footer__group + .app-footer__group {
-  margin-top: 0.25rem;
-}
-
-.app-footer__list {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.app-footer__list li {
-  margin: 0;
-  padding: 0;
-}
-
-/* Pico gives a nav list a negative margin and its links side padding; the footer's links line up with the group name. */
-.app-footer__nav .app-footer__list {
-  margin: 0;
-}
-
-.app-footer__nav .app-footer__list a {
-  margin: 0;
-  padding-inline: 0;
-}
-
-/* Tech and Updates sit together, set apart from the links before them. */
-.app-footer__gap {
-  margin-inline-start: 1rem;
-}
-
-.app-footer__platform a {
-  font-weight: 400;
-}
-
-.app-footer__app-name {
-  font-weight: 600;
-  min-width: 6.5rem;
-}
-
-.app-footer__nav a,
-.app-footer__platform a {
-  min-height: 44px;
-}
-
-@media (max-width: 720px) {
-  .app-footer__group {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 0;
-  }
-  .app-footer__list {
-    gap: 0 1.25rem;
-  }
-  .app-footer__app-name {
-    padding-top: 0.5rem;
-  }
-  .app-footer__gap {
-    margin-inline-start: 0;
   }
 }
 

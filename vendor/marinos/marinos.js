@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "3.3.0";
-  const MARIN_UI_VERSION = "2.2.0";
+  const SHELL_VERSION = "3.4.0";
+  const MARIN_UI_VERSION = "2.3.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -728,18 +728,6 @@
     }
   }
 
-  // The MarinOS links, in this order, with Tech and Updates set apart after Accessibility.
-  const MARINOS_FOOTER_LINKS = Object.freeze([
-    ["About", `${MARINOS_URL}#about`],
-    ["Status", MARINOS_STATUS_URL],
-    ["Projects", `${MARINOS_URL}#projects`],
-    ["Quality", `${MARINOS_URL}#quality`],
-    ["Security", `${MARINOS_URL}#security`],
-    ["Accessibility", `${MARINOS_URL}#accessibility`],
-    ["Tech", `${MARINOS_URL}#tech`],
-    ["Updates", `${MARINOS_URL}#updates`],
-  ]);
-
   // The feedback address: the app's own `feedback-url` when it has one, else the MarinOS form.
   // A value that is filled in but is not an https address is a mistake to fix, not a reason to
   // quietly use another form, so it returns null and the link is left out.
@@ -759,20 +747,27 @@
     return url.href;
   }
 
-  function footerGroup(className, heading, navLabel, links) {
+  let footerCount = 0;
+
+  // The app's footer links: a visible app name that also names the <nav>, then one list. The list has role="list"
+  // because Safari stops calling a list a list once its bullets are hidden.
+  function footerAppLinks(appName, links) {
+    footerCount += 1;
+    const nameId = `app-footer-name-${footerCount}`;
     const group = document.createElement("div");
-    group.className = `app-footer__group ${className}`;
+    group.className = "app-footer__group";
     const name = document.createElement("span");
     name.className = "app-footer__app-name";
-    name.textContent = heading;
+    name.id = nameId;
+    name.textContent = appName;
     const navigation = document.createElement("nav");
     navigation.className = "app-footer__nav";
-    navigation.setAttribute("aria-label", navLabel);
+    navigation.setAttribute("aria-labelledby", nameId);
     const list = document.createElement("ul");
     list.className = "app-footer__list";
-    links.forEach(({ href, label, gap }) => {
+    list.setAttribute("role", "list");
+    links.forEach(({ href, label }) => {
       const item = document.createElement("li");
-      if (gap) item.className = "app-footer__gap";
       const link = document.createElement("a");
       link.setAttribute("href", href);
       link.textContent = label;
@@ -782,6 +777,21 @@
     navigation.append(list);
     group.append(name, navigation);
     return group;
+  }
+
+  // Which standard sections the app has: the `sections` of the page's marin-app-info (its default is all five),
+  // plus any the page builds by hand with that id (MarinOS lists only Updates and draws the rest itself).
+  // A page with no marin-app-info (a page below the home page) links to all five on the home page.
+  function footerSections() {
+    const standard = Object.keys(STANDARD_LINKS);
+    const info = document.querySelector("marin-app-info");
+    if (!info) return standard;
+    const listed = parseTokenList(info.getAttribute("sections"), standard.join(" "));
+    return standard.filter((key) => listed.includes(key) || document.getElementById(key));
+  }
+
+  function isDataLink({ href, label }) {
+    return label.toLowerCase() === "data" || /#data$/i.test(href);
   }
 
   class MarinAppFooter extends HTMLElement {
@@ -794,7 +804,6 @@
       // and the links stay in the page.
       const appUrl = normalizedAttribute(this, "app-url");
       const extraLinksTemplate = this.querySelector("template[data-footer-links]");
-      const platformName = normalizedAttribute(this, "platform-name", "MarinOS");
 
       if (!this.hasAttribute("app-name")) componentWarning(this, 'missing required "app-name" attribute');
 
@@ -821,24 +830,12 @@
       const inner = document.createElement("div");
       inner.className = "app-footer__inner";
 
-      if (!this.hasAttribute("hide-platform-link")) {
-        inner.append(
-          footerGroup(
-            "app-footer__platform",
-            platformName,
-            `${platformName} footer`,
-            MARINOS_FOOTER_LINKS.map(([label, href]) => ({ href, label, gap: label === "Tech" }))
-          )
-        );
-      }
-
       // App-owned footer links are intentionally narrow: only top-level anchors
-      // with an href and visible label are accepted, and they are prepended to
-      // the required standard links. Rebuild rather than clone arbitrary markup.
-      const standard = Object.keys(STANDARD_LINKS);
-      const requiredDestinations = new Set(standard.map((key) => `#${key}`));
+      // with an href and visible label are accepted. Rebuild rather than clone arbitrary markup.
+      const sections = footerSections();
+      const requiredDestinations = new Set(Object.keys(STANDARD_LINKS).map((key) => `#${key}`));
       const seenExtraDestinations = new Set();
-      const appLinks = [];
+      const extraLinks = [];
       if (extraLinksTemplate instanceof HTMLTemplateElement) {
         Array.from(extraLinksTemplate.content.children).forEach((source) => {
           if (!(source instanceof HTMLAnchorElement)) return;
@@ -862,16 +859,73 @@
           if (requiredDestinations.has(destinationKey) || seenExtraDestinations.has(destinationKey)) return;
 
           seenExtraDestinations.add(destinationKey);
-          appLinks.push({ href, label });
+          extraLinks.push({ href, label });
         });
       }
-      // About, Security, Accessibility, Tech and Updates, always in this order.
-      standard.forEach((key) => appLinks.push({ href: `${appUrl}#${key}`, label: STANDARD_LINKS[key] }));
-      inner.append(footerGroup("app-footer__local", appName, `${appName} footer`, appLinks));
+      // About first, then the app's own links in the order written, then Security, Accessibility, Tech and Updates,
+      // then Data last. A standard link is shown only when the app has that section.
+      const standardLink = (key) => ({ href: `${appUrl}#${key}`, label: STANDARD_LINKS[key] });
+      const appLinks = [
+        ...sections.filter((key) => key === "about").map(standardLink),
+        ...extraLinks.filter((link) => !isDataLink(link)),
+        ...sections.filter((key) => key !== "about").map(standardLink),
+        ...extraLinks.filter(isDataLink),
+      ];
+      inner.append(footerAppLinks(appName, appLinks));
+
+      // One link back to the MarinOS homepage, on the row below. MarinOS itself sets hide-platform-link.
+      if (!this.hasAttribute("hide-platform-link")) {
+        const platform = document.createElement("p");
+        platform.className = "app-footer__platform";
+        const link = document.createElement("a");
+        link.setAttribute("href", MARINOS_URL);
+        link.textContent = "MarinOS";
+        platform.append(link);
+        inner.append(platform);
+      }
 
       footer.append(inner);
       this.replaceChildren(feedback, footer);
       this.dataset.rendered = "true";
+
+      // On the home page the links open sections in the page: mark the open one, and after a click move focus to the
+      // section's heading so keyboard and screen reader users land where the link took them.
+      if (!appUrl) {
+        const inPage = Array.from(footer.querySelectorAll('.app-footer__list a[href^="#"]'));
+        const markCurrent = () => {
+          const hash = window.location.hash.slice(1);
+          const target = hash ? document.getElementById(hash) : null;
+          const owner = target?.closest("[data-tab-section]")?.dataset.tabSection || hash;
+          inPage.forEach((link) => {
+            if (owner && link.getAttribute("href") === `#${owner}`) link.setAttribute("aria-current", "location");
+            else link.removeAttribute("aria-current");
+          });
+        };
+        // The section opens on the hash change, after the click, so focus waits for it.
+        const focusSection = (id) => {
+          const section = document.getElementById(id);
+          if (!section || section.hidden) return;
+          const heading = section.querySelector("h1, h2, h3") || section;
+          if (!heading.hasAttribute("tabindex")) heading.setAttribute("tabindex", "-1");
+          heading.focus();
+        };
+        let pendingFocus = null;
+        inPage.forEach((link) => {
+          link.addEventListener("click", () => {
+            const id = link.getAttribute("href").slice(1);
+            if (window.location.hash === `#${id}`) focusSection(id);
+            else pendingFocus = id;
+          });
+        });
+        markCurrent();
+        window.addEventListener("hashchange", () => {
+          markCurrent();
+          if (!pendingFocus) return;
+          const id = pendingFocus;
+          pendingFocus = null;
+          setTimeout(() => focusSection(id), 0);
+        });
+      }
     }
   }
 
