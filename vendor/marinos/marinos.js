@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "2.25.0";
-  const MARIN_UI_VERSION = "1.57.0";
+  const SHELL_VERSION = "3.3.0";
+  const MARIN_UI_VERSION = "2.2.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -32,7 +32,7 @@
   const MARINOS_STATUS_LABELS = Object.freeze({ alpha: "Alpha", beta: "Beta", live: "Live" });
 
   // Generated from the hash-locked vendor/icons/lucide/*.svg at build time.
-  const LUCIDE_ICONS = Object.freeze({"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-down-a-z": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"M20 8h-5\"/><path d=\"M15 10V6.5a2.5 2.5 0 0 1 5 0V10\"/><path d=\"M15 14h5l-5 6h5\"/>", "arrow-down-wide-narrow": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"M11 4h10\"/><path d=\"M11 8h7\"/><path d=\"M11 12h4\"/>", "arrow-down-z-a": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 4v16\"/><path d=\"M15 4h5l-5 6h5\"/><path d=\"M15 20v-3.5a2.5 2.5 0 0 1 5 0V20\"/><path d=\"M20 18h-5\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "arrow-up-narrow-wide": "<path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/><path d=\"M11 12h4\"/><path d=\"M11 16h7\"/><path d=\"M11 20h10\"/>", "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>", "calendar-arrow-down": "<path d=\"m15 18 3 3v-6\"/><path d=\"M16 2v3\"/><path d=\"m18 21 3-3\"/><path d=\"M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.37\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "calendar-arrow-up": "<path d=\"m15 18 3-3 3 3\"/><path d=\"M16 2v3\"/><path d=\"M18 21v-6\"/><path d=\"M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "chevrons-left": "<path d=\"m11 17-5-5 5-5\"/><path d=\"m18 17-5-5 5-5\"/>", "chevrons-right": "<path d=\"m6 17 5-5-5-5\"/><path d=\"m13 17 5-5-5-5\"/>", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>", "external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "file-archive": "<path d=\"M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 12v-1\"/><path d=\"M8 18v-2\"/><path d=\"M8 7V6\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>", "file-braces": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>", "file-code": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>", "file-image": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><path d=\"m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "list-ordered": "<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>", "panel-right-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "presentation": "<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "rss": "<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "signpost": "<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\"/>", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "sticky-note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"});
+  const LUCIDE_ICONS = Object.freeze({"arrow-down": "<path d=\"M12 5v14\"/><path d=\"m19 12-7 7-7-7\"/>", "arrow-down-a-z": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"M20 8h-5\"/><path d=\"M15 10V6.5a2.5 2.5 0 0 1 5 0V10\"/><path d=\"M15 14h5l-5 6h5\"/>", "arrow-down-wide-narrow": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 20V4\"/><path d=\"M11 4h10\"/><path d=\"M11 8h7\"/><path d=\"M11 12h4\"/>", "arrow-down-z-a": "<path d=\"m3 16 4 4 4-4\"/><path d=\"M7 4v16\"/><path d=\"M15 4h5l-5 6h5\"/><path d=\"M15 20v-3.5a2.5 2.5 0 0 1 5 0V20\"/><path d=\"M20 18h-5\"/>", "arrow-left": "<path d=\"m12 19-7-7 7-7\"/><path d=\"M19 12H5\"/>", "arrow-right": "<path d=\"M5 12h14\"/><path d=\"m12 5 7 7-7 7\"/>", "arrow-up": "<path d=\"m5 12 7-7 7 7\"/><path d=\"M12 19V5\"/>", "arrow-up-narrow-wide": "<path d=\"m3 8 4-4 4 4\"/><path d=\"M7 4v16\"/><path d=\"M11 12h4\"/><path d=\"M11 16h7\"/><path d=\"M11 20h10\"/>", "bookmark": "<path d=\"M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z\"/>", "calendar-arrow-down": "<path d=\"m15 18 3 3v-6\"/><path d=\"M16 2v3\"/><path d=\"m18 21 3-3\"/><path d=\"M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7.37\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "calendar-arrow-up": "<path d=\"m15 18 3-3 3 3\"/><path d=\"M16 2v3\"/><path d=\"M18 21v-6\"/><path d=\"M21 12.343V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "calendar-plus": "<path d=\"M16 18h6\"/><path d=\"M16 2v3\"/><path d=\"M19 15v6\"/><path d=\"M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3\"/><path d=\"M3 9h18\"/><path d=\"M8 2v3\"/>", "check": "<path d=\"M20 6 9 17l-5-5\"/>", "chevron-down": "<path d=\"m6 9 6 6 6-6\"/>", "chevron-left": "<path d=\"m15 18-6-6 6-6\"/>", "chevron-right": "<path d=\"m9 18 6-6-6-6\"/>", "chevrons-left": "<path d=\"m11 17-5-5 5-5\"/><path d=\"m18 17-5-5 5-5\"/>", "chevrons-right": "<path d=\"m6 17 5-5-5-5\"/><path d=\"m13 17 5-5-5-5\"/>", "circle-alert": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><line x1=\"12\" x2=\"12\" y1=\"8\" y2=\"12\"/><line x1=\"12\" x2=\"12.01\" y1=\"16\" y2=\"16\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"M12 6v6l4 2\"/>", "compass": "<circle cx=\"12\" cy=\"12\" r=\"10\"/><path d=\"m16.24 7.76-1.804 5.411a2 2 0 0 1-1.265 1.265L7.76 16.24l1.804-5.411a2 2 0 0 1 1.265-1.265z\"/>", "copy": "<rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"/><path d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"/>", "download": "<path d=\"M12 15V3\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/><path d=\"m7 10 5 5 5-5\"/>", "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/><circle cx=\"5\" cy=\"12\" r=\"1\"/>", "external-link": "<path d=\"M15 3h6v6\"/><path d=\"M10 14 21 3\"/><path d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"/>", "eye": "<path d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "eye-off": "<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49\"/><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\"/><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\"/><path d=\"m2 2 20 20\"/>", "file-archive": "<path d=\"M13.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v11.5\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 12v-1\"/><path d=\"M8 18v-2\"/><path d=\"M8 7V6\"/><circle cx=\"8\" cy=\"20\" r=\"2\"/>", "file-braces": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12a1 1 0 0 0-1 1v1a1 1 0 0 1-1 1 1 1 0 0 1 1 1v1a1 1 0 0 0 1 1\"/><path d=\"M14 18a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1 1 1 0 0 1-1-1v-1a1 1 0 0 0-1-1\"/>", "file-code": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 12.5 8 15l2 2.5\"/><path d=\"m14 12.5 2 2.5-2 2.5\"/>", "file-image": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><circle cx=\"10\" cy=\"12\" r=\"2\"/><path d=\"m20 17-1.296-1.296a2.41 2.41 0 0 0-3.408 0L9 22\"/>", "file-spreadsheet": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M8 13h2\"/><path d=\"M14 13h2\"/><path d=\"M8 17h2\"/><path d=\"M14 17h2\"/>", "file-text": "<path d=\"M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z\"/><path d=\"M14 2v5a1 1 0 0 0 1 1h5\"/><path d=\"M10 9H8\"/><path d=\"M16 13H8\"/><path d=\"M16 17H8\"/>", "folder-open": "<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\"/>", "funnel": "<path d=\"M10 20a1 1 0 0 0 .553.895l2 1A1 1 0 0 0 14 21v-7a2 2 0 0 1 .517-1.341L21.74 4.67A1 1 0 0 0 21 3H3a1 1 0 0 0-.742 1.67l7.225 7.989A2 2 0 0 1 10 14z\"/>", "grip-vertical": "<circle cx=\"9\" cy=\"12\" r=\"1\"/><circle cx=\"9\" cy=\"5\" r=\"1\"/><circle cx=\"9\" cy=\"19\" r=\"1\"/><circle cx=\"15\" cy=\"12\" r=\"1\"/><circle cx=\"15\" cy=\"5\" r=\"1\"/><circle cx=\"15\" cy=\"19\" r=\"1\"/>", "image": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\"/><circle cx=\"9\" cy=\"9\" r=\"2\"/><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\"/>", "layout-grid": "<rect width=\"7\" height=\"7\" x=\"3\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"3\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"14\" y=\"14\" rx=\"1\"/><rect width=\"7\" height=\"7\" x=\"3\" y=\"14\" rx=\"1\"/>", "link": "<path d=\"M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71\"/><path d=\"M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71\"/>", "list-ordered": "<path d=\"M11 5h10\"/><path d=\"M11 12h10\"/><path d=\"M11 19h10\"/><path d=\"M4 4h1v5\"/><path d=\"M4 9h2\"/><path d=\"M6.5 20H3.4c0-1 2.6-1.925 2.6-3.5a1.5 1.5 0 0 0-2.6-1.02\"/>", "mail": "<path d=\"m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7\"/><rect x=\"2\" y=\"4\" width=\"20\" height=\"16\" rx=\"2\"/>", "map-pin": "<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\"/><circle cx=\"12\" cy=\"10\" r=\"3\"/>", "maximize": "<path d=\"M8 3H5a2 2 0 0 0-2 2v3\"/><path d=\"M21 8V5a2 2 0 0 0-2-2h-3\"/><path d=\"M3 16v3a2 2 0 0 0 2 2h3\"/><path d=\"M16 21h3a2 2 0 0 0 2-2v-3\"/>", "message-square": "<path d=\"M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z\"/>", "minimize": "<path d=\"M8 3v3a2 2 0 0 1-2 2H3\"/><path d=\"M21 8h-3a2 2 0 0 1-2-2V3\"/><path d=\"M3 16h3a2 2 0 0 1 2 2v3\"/><path d=\"M16 21v-3a2 2 0 0 1 2-2h3\"/>", "monitor": "<rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\"/><line x1=\"8\" x2=\"16\" y1=\"21\" y2=\"21\"/><line x1=\"12\" x2=\"12\" y1=\"17\" y2=\"21\"/>", "panel-left-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M9 3v18\"/><path d=\"m14 9 3 3-3 3\"/>", "panel-right-open": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\"/><path d=\"M15 3v18\"/><path d=\"m10 15-3-3 3-3\"/>", "pencil": "<path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"/><path d=\"m15 5 4 4\"/>", "phone": "<path d=\"M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384\"/>", "plus": "<path d=\"M5 12h14\"/><path d=\"M12 5v14\"/>", "presentation": "<path d=\"M2 3h20\"/><path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"/><path d=\"m7 21 5-5 5 5\"/>", "printer": "<path d=\"M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2\"/><path d=\"M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6\"/><rect x=\"6\" y=\"14\" width=\"12\" height=\"8\" rx=\"1\"/>", "redo-2": "<path d=\"m15 14 5-5-5-5\"/><path d=\"M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13\"/>", "refresh-cw": "<path d=\"M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8\"/><path d=\"M21 3v5h-5\"/><path d=\"M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16\"/><path d=\"M8 16H3v5\"/>", "rotate-ccw": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"/><path d=\"M3 3v5h5\"/>", "rss": "<path d=\"M4 11a9 9 0 0 1 9 9\"/><path d=\"M4 4a16 16 0 0 1 16 16\"/><circle cx=\"5\" cy=\"19\" r=\"1\"/>", "scale": "<path d=\"M12 3v18\"/><path d=\"m19 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1\"/><path d=\"m5 8 3 8a5 5 0 0 1-6 0zV7\"/><path d=\"M7 21h10\"/>", "search": "<path d=\"m21 21-4.34-4.34\"/><circle cx=\"11\" cy=\"11\" r=\"8\"/>", "settings": "<path d=\"M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915\"/><circle cx=\"12\" cy=\"12\" r=\"3\"/>", "share": "<path d=\"M12 2v13\"/><path d=\"m16 6-4-4-4 4\"/><path d=\"M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8\"/>", "share-2": "<circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><line x1=\"8.59\" x2=\"15.42\" y1=\"13.51\" y2=\"17.49\"/><line x1=\"15.41\" x2=\"8.59\" y1=\"6.51\" y2=\"10.49\"/>", "signpost": "<path d=\"M12 13v8\"/><path d=\"M12 3v3\"/><path d=\"M2.354 10.354a1.207 1.207 0 0 1 0-1.708l2.06-2.06A2 2 0 0 1 5.828 6h12.344a2 2 0 0 1 1.414.586l2.06 2.06a1.207 1.207 0 0 1 0 1.708l-2.06 2.06a2 2 0 0 1-1.414.586H5.828a2 2 0 0 1-1.414-.586z\"/>", "smartphone": "<rect x=\"6\" y=\"2\" width=\"12\" height=\"20\" rx=\"2\" ry=\"2\"/><path d=\"M12 18h.01\"/>", "sticky-note": "<path d=\"M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z\"/><path d=\"M15 3v5a1 1 0 0 0 1 1h5\"/>", "trash": "<path d=\"M10 11v6\"/><path d=\"M14 11v6\"/><path d=\"M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6\"/><path d=\"M3 6h18\"/><path d=\"M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2\"/>", "undo-2": "<path d=\"M9 14 4 9l5-5\"/><path d=\"M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11\"/>", "upload": "<path d=\"M12 3v12\"/><path d=\"m17 8-5-5-5 5\"/><path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"/>", "x": "<path d=\"M18 6 6 18\"/><path d=\"m6 6 12 12\"/>"});
   const LUCIDE_ATTRIBUTES = Object.freeze({
     viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
     "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
@@ -1166,6 +1166,8 @@
   documentHeadings.forEach((heading) => {
     // A heading nobody sees (one there to keep the levels in order) gets no link: it would be a tab stop with nothing to show.
     if (heading.classList.contains("visually-hidden")) return;
+    // A card's name is its only link.
+    if (heading.closest("[data-card]")) return;
     if (heading.querySelector(".heading-anchor")) return;
     const targetId = headingTargetId(heading);
 
@@ -2637,16 +2639,16 @@
   window.marinContentFormats = contentFormats;
 
   // ---- Action buttons: <marin-actions> -------------------------------------------------------------------------------
-  // One component draws every Copy, Download, Share, Bookmark, Print, RSS and Expand button, in one order, with one set
+  // One component draws every Compare, Copy, Download, Share, Bookmark, Print, RSS and Expand button, in one order, with one set
   // of words, messages, sizes and keyboard behavior. An app says what it wants and what it acts on:
   //   <marin-actions context="page" for="article.content" file-name="road-maintenance"></marin-actions>
   // Script that builds cards calls marinActions(container, { context: "card", for: card, item, url }). The rules are
   // "Action buttons" in docs/components.md. A page has one page group (a search home page has none): the shell adds one when the app has none.
-  const ACTION_ORDER = Object.freeze(["copy", "download", "share", "bookmark", "print", "rss", "expand"]);
+  const ACTION_ORDER = Object.freeze(["compare", "copy", "download", "share", "bookmark", "print", "rss", "expand"]);
   const ACTION_CONTEXTS = Object.freeze({
     page: { actions: ACTION_ORDER, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown"] },
     results: { actions: ["copy", "download", "share", "bookmark", "rss", "expand"], label: "List actions", copy: ["text", "html", "markdown"], download: ["csv", "json"] },
-    card: { actions: ["copy", "share"], label: "Actions", copy: ["text", "html", "markdown"], download: [] },
+    card: { actions: ["copy", "download", "share"], label: "Actions", copy: ["text", "html", "markdown"], download: [] },
     table: { actions: ["copy", "download", "expand"], label: "Table actions", copy: ["tsv", "html", "markdown"], download: ["csv", "json"] },
     chart: { actions: ["copy", "download", "expand"], label: "Chart actions", copy: ["image", "text"], download: ["png", "svg", "csv"] },
     image: { actions: ["copy", "download", "expand"], label: "Image actions", copy: ["image"], download: ["original"] },
@@ -2668,6 +2670,11 @@
     return ["text", "tsv", "image", "original", "citation", "ics"].includes(format) ? label.toLowerCase() : label;
   };
 
+  // Compare: what marinRecordPage sets when a page lets people compare the things in its list (null otherwise).
+  let comparing = null;
+  // The card whose message shows now.
+  let cardSpoke = null;
+
   // Every word an action says, in one place. A success is short; a failure says what went wrong and what to do.
   const ACTION_MESSAGES = Object.freeze({
     copied: (format, item) => {
@@ -2686,6 +2693,9 @@
     printFailed: "Couldn't open printing. Use your browser's Print command.",
     expanded: "Fullscreen. Press Escape to exit.",
     collapsed: "Exited fullscreen.",
+    picked: (item, count, max) => `${item} added to Compare (${count} of ${max}).`,
+    unpicked: (item) => `${item} removed from Compare.`,
+    pickedMost: (item, max) => `${max} is the most you can compare. Remove one to add ${item}.`,
   });
 
   /** The steps to bookmark this page in the browser the person is using. No browser lets a page add a bookmark itself. */
@@ -2902,7 +2912,7 @@
     get target() {
       const given = this.resolve(this.option("for"));
       if (given) return given;
-      if (this.context === "card") return this.closest(".app-card, .mm-card, li, article");
+      if (this.context === "card") return this.closest(".app-card, li, article");
       if (this.context === "section") return this.closest("section");
       return null;
     }
@@ -2965,32 +2975,33 @@
       return BUILT_IN_FORMATS[format].make(this.target, this.option("skip"));
     }
 
-    /** Where this group's messages go: its own status line, or for a card, the status line of its list (or page). A card in a
-     * dialog keeps its own: a screen reader cannot reach the list behind a modal dialog. */
-    messageGroup() {
-      if (this.context !== "card" || this.closest("dialog")) return this;
-      const list = this.closest(".search-results, main")?.querySelector('marin-actions[context="results"]');
-      return list || document.querySelector('main marin-actions:not([context]), main marin-actions[context="page"]') || this;
-    }
-
+    /** Every message is beside the buttons that were pressed: in a long list, anywhere else can be far out of sight. One card
+     * speaks at a time. */
     clearMessages() {
-      const group = this.messageGroup();
-      group.querySelectorAll(":scope > .action-messages > p").forEach((line) => { line.replaceChildren(); });
-      group.querySelector(":scope > .action-copy-box")?.remove();
+      const before = cardSpoke;
+      cardSpoke = this.context === "card" ? this : null;
+      [this, before].forEach((group) => {
+        group?.querySelectorAll(":scope > .action-messages > p").forEach((line) => { line.replaceChildren(); });
+        group?.querySelector(":scope > .action-copy-box")?.remove();
+      });
     }
 
-    say(message) {
-      const group = this.messageGroup();
+    say(...message) {
       this.clearMessages();
-      const line = group.querySelector(":scope > .action-messages > .action-status");
-      if (line) line.textContent = message;
-      else { const status = document.querySelector("#app-status-message"); if (status) status.textContent = message; }
+      const line = this.querySelector(":scope > .action-messages > .action-status");
+      if (line) line.append(...message);
+      else { const status = document.querySelector("#app-status-message"); if (status) status.replaceChildren(...message); }
+    }
+
+    /** What Compare did, and once two are picked, the way to the comparison. */
+    sayPicked(message) {
+      const link = comparing.picks.length > 1 ? [" ", recordElement("a", { href: comparing.address() }, comparing.label())] : [];
+      this.say(message, ...link);
     }
 
     fail(message, textToCopy, boxLabel = "Text to copy") {
-      const group = this.messageGroup();
       this.clearMessages();
-      const line = group.querySelector(":scope > .action-messages > .action-status--alert");
+      const line = this.querySelector(":scope > .action-messages > .action-status--alert");
       if (!line) {
         const status = document.querySelector("#app-status-message");
         revealInsertedStatus(status);
@@ -3005,7 +3016,7 @@
       const label = Object.assign(document.createElement("label"), { htmlFor: id, textContent: boxLabel });
       const area = Object.assign(document.createElement("textarea"), { id, readOnly: true, rows: 4, value: String(textToCopy) });
       box.append(label, area);
-      group.append(box);
+      this.append(box);
       area.focus();
       area.select();
     }
@@ -3022,16 +3033,21 @@
       const expandTarget = this.hasAttribute("expand") || this.marinOptions.expand
         ? this.resolve(this.option("expand")) || this.parentElement
         : null;
+      // On a card, Compare picks the thing. In the list's own group it opens the comparison, once two are picked.
+      const cardId = context === "card" ? this.closest("[data-card]")?.dataset.card : undefined;
+      const opensCompare = comparing !== null && comparing.group === this && comparing.picks.length > 1;
+      const file = this.option("file");
       const works = {
+        compare: opensCompare || (comparing !== null && cardId !== undefined),
         copy: copyFormats.length > 0,
-        download: downloadFormats.length > 0,
+        download: downloadFormats.length > 0 || Boolean(file),
         share: true,
         bookmark: context !== "card" && context !== "section",
         print: true,
         rss: Boolean(feed),
         expand: Boolean(expandTarget),
       };
-      const actions = ACTION_ORDER.filter((name) => asked.includes(name) && works[name]);
+      const actions = ACTION_ORDER.filter((name) => (asked.includes(name) || (name === "compare" && opensCompare)) && works[name]);
       const item = this.item;
       const named = (verb, rest = "") => (item ? `${verb} ${item}${rest}` : `${verb}${rest}`);
       // One format: a plain button named for it ("Copy image", "Download PNG"; on a card "Copy Road maintenance as text").
@@ -3084,7 +3100,32 @@
       };
 
       actions.forEach((action) => {
-        if (action === "copy") {
+        if (action === "compare" && cardId !== undefined) {
+          const pick = button("compare", named("Compare"), "scale");
+          pick.dataset.compareId = cardId;
+          comparing.show(pick);
+          pick.addEventListener("click", () => comparing.toggle(cardId, item || "Item", (message) => this.sayPicked(message)));
+          group.append(pick);
+        } else if (action === "compare") {
+          const link = document.createElement("a");
+          link.className = "action-button";
+          link.dataset.marinAction = "compare";
+          link.href = comparing.address();
+          link.title = comparing.label();
+          link.setAttribute("aria-label", link.title);
+          link.append(createLucideIcon("scale"));
+          group.append(link);
+        } else if (action === "download" && file) {
+          const link = document.createElement("a");
+          link.className = "action-button";
+          link.dataset.marinAction = "download";
+          link.href = file;
+          link.download = "";
+          link.title = named("Download");
+          link.setAttribute("aria-label", link.title);
+          link.append(createLucideIcon("download"));
+          group.append(link);
+        } else if (action === "copy") {
           const run = (format) => () => this.copy(format);
           if (copyFormats.length === 1) {
             const only = button("copy", single("Copy", copyFormats[0]), "copy");
@@ -3559,8 +3600,8 @@
     const main = document.querySelector("main#main");
     if (!main || main.dataset.pageActions === "script") return;
     if (main.querySelector('marin-actions:not([context]), marin-actions[context="page"]')) return;
-    // A home page with a search box has no page actions (search.html's list of every result, data-all, is not one).
-    if (main.querySelector(".home-search:not([data-all])")) return;
+    // A home page with a search box has no page actions, and a search results page's are drawn by <marin-search>.
+    if (main.querySelector('marin-search:not([mode]), marin-search:is([mode="home"], [mode="page"])')) return;
     const group = document.createElement("marin-actions");
     group.setAttribute("context", "page");
     group.dataset.marinInserted = "";
@@ -3776,6 +3817,393 @@
   return { create, renderHtml, toText, toMarkdown, standaloneHtml, csvRows, toJson, parseJson, formatDate, pacificToday, SCHEMA };
 });
 
+  // ---- Cards: window.marinCard and window.marinCards ----------------------------------------------------------------------
+  // Marin UI's shared/card.js, put here by scripts/build.py. An app's Node build loads the same file as vendor/marinos/card.js.
+  // The MarinOS card. One function draws every card in every app, from plain data, and decides which parts show. No DOM access,
+// so it runs in the browser (window.marinCard, window.marinCards) and in an app's Node build (require("./vendor/marinos/card.js")).
+// What a card may hold is schemas/card.schema.json. The rules are "Cards" in docs/components.md.
+//
+//   marinCard({ id: "0012", name: "Accountant I", href: "?job=0012", detail: "Class code 0012", figures: [["Yearly pay", "$78,000"]] })
+//   marinCards(records, { compare: true })     every card of a list: the list decides about icons and Compare
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) module.exports = factory();
+  else Object.assign(root, factory());
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  // One Lucide icon for each kind of thing, the same in every app.
+  const KINDS = {
+    document: { lucide: "file-text", markup: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>' },
+    event: { lucide: "calendar", markup: '<path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/>' },
+    organization: { lucide: "building-2", markup: '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>' },
+    person: { lucide: "user-round", markup: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>' },
+    place: { lucide: "map-pin", markup: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>' },
+    program: { lucide: "layers", markup: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>' }
+  };
+  const SHAPES = /^(?:<(?:path|circle|rect|line|polyline|polygon|ellipse)(?:\s+[a-z0-9]+="[^"<>]*")*\s*\/>)+$/;
+
+  const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // An address in this app or on the web; anything else (javascript:) is left out, and the name is plain text.
+  const address = (href) => {
+    const value = String(href ?? "").trim();
+    return value && (!/^[a-z][a-z0-9+.-]*:/i.test(value) || /^https?:/i.test(value)) ? value : "";
+  };
+  const shapesOf = (record) => {
+    const markup = record.icon ? record.icon.markup : KINDS[record.kind] && KINDS[record.kind].markup;
+    return markup && SHAPES.test(markup) ? markup : "";
+  };
+
+  // A drawing that is not on Lucide's 24 by 24 grid (an app's own icon) says so.
+  const viewBoxOf = (record) => {
+    const box = record.icon && record.icon.viewBox;
+    return /^0 0 \d+ \d+$/.test(box || "") ? box : "0 0 24 24";
+  };
+
+  /** The HTML of one card. `options`: tag ("li"), level (3, the heading level of the name), icon (false), compare (false),
+   * actions (true; a home page's cards have none). */
+  function marinCard(record, options = {}) {
+    const { tag = "li", level = 3, icon = false, compare = false, actions = true } = options;
+    const href = address(record.href);
+    const name = esc(record.name);
+    const parts = [];
+    const shapes = icon ? shapesOf(record) : "";
+    if (shapes) parts.push(`<span class="app-card__icon" aria-hidden="true"><svg viewBox="${viewBoxOf(record)}">${shapes}</svg></span>`);
+    // A logo. It says nothing the name does not, so it has no words of its own.
+    const image = address(record.image);
+    if (image) parts.push(`<img class="app-card__image" src="${esc(image)}" alt="" loading="lazy">`);
+    const status = record.status && record.status.label
+      ? `<span class="app-status"${record.status.kind ? ` data-status="${esc(record.status.kind)}"` : ""}>${esc(record.status.label)}</span>` : "";
+    parts.push(`<div class="app-card__head"><h${level} class="app-card__title">${href ? `<a href="${esc(href)}">${name}</a>` : name}</h${level}>${status}</div>`);
+    const date = record.date
+      ? `<time datetime="${esc(record.date.datetime)}"${record.date.title ? ` title="${esc(record.date.title)}"` : ""}>${esc(record.date.text)}</time>` : "";
+    const detail = [date, record.detail ? esc(record.detail) : ""].filter(Boolean).join(" — ");
+    if (detail) parts.push(`<p class="app-card__detail">${detail}</p>`);
+    // A description or figures, never both.
+    const figures = record.text ? [] : (record.figures || []).slice(0, 2);
+    if (record.text) parts.push(`<p class="app-card__text">${esc(record.text)}</p>`);
+    if (figures.length) parts.push(`<dl class="app-card__figures">${figures.map(([label, value]) => `<div><dt>${esc(label)}</dt><dd>${esc(value)}</dd></div>`).join("")}</dl>`);
+    if (actions) {
+      // A button shows only when it has something to act on.
+      const shown = [compare && "compare", record.text && "copy", record.file && "download", href && "share"].filter(Boolean);
+      if (shown.length) {
+        parts.push(`<marin-actions context="card" actions="${shown.join(" ")}" item="${name}"${href ? ` url="${esc(href)}"` : ""}${record.file ? ` file="${esc(address(record.file))}"` : ""}></marin-actions>`);
+      }
+    }
+    // Only for a list whose cards are picked out and given a choice (clipping a story in Marin Mentions).
+    if (record.choice) {
+      const id = esc(`card-choice-${record.id}`);
+      parts.push(`<div class="app-card__choice"${record.choice.hidden ? " hidden" : ""}><label for="${id}">${esc(record.choice.label)}</label>`
+        + `<span class="visually-hidden" id="${id}-for">for: ${name}</span><select id="${id}" data-card-choice="${esc(record.id)}" aria-describedby="${id}-for">`
+        + (record.choice.options || []).map((o) => `<option value="${esc(o.value)}"${o.selected ? " selected" : ""}>${esc(o.label)}</option>`).join("") + "</select></div>");
+    }
+    const select = record.select
+      ? `<label class="app-card__select"><input type="checkbox" data-card-select="${esc(record.id)}" aria-label="${esc(record.select.label)}: ${name}"${record.select.checked ? " checked" : ""}></label>` : "";
+    // What <marin-sort> sorts a list by: { name: "Bayside", value: 100, date: "2026-12-08" }.
+    const sort = Object.entries(record.sort || {}).map(([key, value]) => (/^[a-z][a-z-]*$/.test(key) ? ` data-sort-${key}="${esc(value)}"` : "")).join("");
+    return `<${tag} class="app-card" data-card="${esc(record.id)}"${sort}>${select}<div class="app-card__body">${parts.join("")}</div></${tag}>`;
+  }
+
+  /** The HTML of every card in a list. Icons show when every record has one and the records are of more than one kind; `icons: true`
+   * shows them for cards that are ways into a section, and `icons: false` never does. Compare needs two records. */
+  function marinCards(records, options = {}) {
+    const { icons, compare, ...rest } = options;
+    const all = records.length > 0 && records.every((record) => shapesOf(record));
+    const mixed = new Set(records.map((record) => record.kind)).size > 1;
+    const icon = all && icons !== false && (icons === true || mixed);
+    return records.map((record) => marinCard(record, { ...rest, icon, compare: Boolean(compare) && records.length > 1 })).join("");
+  }
+
+  return { marinCard, marinCards };
+});
+
+  // ---- The page of a thing: window.marinRecordPage -------------------------------------------------------------------------
+  // Draws the page a card opens in place of the list (?place=…), and the comparison (?compare=…), in one layout, and runs the
+  // address, the title, focus and Back. The app says what is on the page; the order is the shell's. See "The page of a thing" in
+  // docs/components.md.
+  const COMPARE_MOST = 3;
+
+  function recordElement(tag, attributes = {}, ...children) {
+    const element = document.createElement(tag);
+    Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, value));
+    element.append(...children.flat().filter((child) => child !== null && child !== undefined && child !== ""));
+    return element;
+  }
+
+  // A value on the page: words, an element, { text, href } for a link, or a list of these.
+  function recordValue(value) {
+    if (Array.isArray(value)) return value.flatMap(recordValue);
+    if (value instanceof Node) return [value];
+    if (value && typeof value === "object") return [recordElement("a", { href: value.href }, String(value.text))];
+    return value === null || value === undefined || value === "" ? [] : [String(value)];
+  }
+
+  function recordTable({ caption, head, rows }) {
+    const table = recordElement("table", {},
+      recordElement("caption", { class: "visually-hidden" }, caption),
+      recordElement("thead", {}, recordElement("tr", {}, head.map((cell) => recordElement("th", { scope: "col" }, recordValue(cell))))),
+      recordElement("tbody", {}, rows.map((row) => recordElement("tr", {},
+        row.map((cell, index) => (index ? recordElement("td", {}, recordValue(cell)) : recordElement("th", { scope: "row" }, recordValue(cell))))))));
+    const box = recordElement("div", { class: "record-page__table" }, table);
+    // A box that scrolls sideways can be reached by keyboard (WCAG 2.1.1); one that does not takes no tab stop.
+    new ResizeObserver(() => {
+      if (box.scrollWidth > box.clientWidth) Object.entries({ tabindex: "0", role: "region", "aria-label": caption }).forEach(([name, value]) => box.setAttribute(name, value));
+      else ["tabindex", "role", "aria-label"].forEach((name) => box.removeAttribute(name));
+    }).observe(box);
+    return box;
+  }
+
+  /** options: list, page (elements or selectors), param ("place"), noun (["place", "places"]), find(id) → record, draw(record) →
+   * { name, status, facts, sections, related, source, fileName, formats, copy, download }, compare: { name(record), fields }. */
+  function marinRecordPage(options) {
+    const pick = (value) => (value instanceof Element ? value : document.querySelector(value));
+    const list = pick(options.list);
+    const page = pick(options.page);
+    if (!list || !page) throw new Error("marinRecordPage: the list or the page was not found.");
+    const { param, find } = options;
+    const [one, many] = options.noun;
+    const fields = options.compare?.fields || [];
+    const listTitle = document.title;
+    const appName = document.querySelector("marin-app-header")?.getAttribute("app-name") || listTitle.split(" | ").pop();
+    let listAddress = location.pathname;
+    let shown = null; // the address now drawn: "", "place=…" or "compare=…"
+    let sections = 0;
+    page.classList.add("record-page");
+
+    const compareAddress = (ids) => `${location.pathname}?compare=${ids.map(encodeURIComponent).join(",")}`;
+    // The filter column and Sort rewrite the address, and a comma becomes %2C when they do.
+    const askedIds = () => (fields.length > 1 ? ((/[?&]compare=([^&]*)/.exec(location.search) || [])[1] || "").split(/,|%2C/i).filter(Boolean).map((id) => {
+      try { return decodeURIComponent(id); } catch { return id; }
+    }) : []);
+
+    if (fields.length > 1) {
+      comparing = {
+        picks: askedIds().filter((id) => find(id)).slice(0, COMPARE_MOST),
+        label: () => `Compare ${comparing.picks.length} ${many}`,
+        group: list.querySelector('marin-actions:not([context]), marin-actions[context="page"], marin-actions[context="results"]'),
+        address: () => compareAddress(comparing.picks),
+        // A picked toggle shows a check: its color alone is not enough (WCAG 1.4.1).
+        show(button) {
+          const picked = comparing.picks.includes(button.dataset.compareId);
+          if (button.getAttribute("aria-pressed") === String(picked)) return;
+          button.setAttribute("aria-pressed", String(picked));
+          button.replaceChildren(createLucideIcon(picked ? "check" : "scale"));
+        },
+        sync() {
+          document.querySelectorAll("button[data-compare-id]").forEach(comparing.show);
+          comparing.group?.render?.();
+        },
+        toggle(id, item, say) {
+          const { picks } = comparing;
+          if (picks.includes(id)) {
+            picks.splice(picks.indexOf(id), 1);
+            comparing.sync();
+            say(ACTION_MESSAGES.unpicked(item));
+          } else if (picks.length >= COMPARE_MOST) {
+            say(ACTION_MESSAGES.pickedMost(item, COMPARE_MOST));
+          } else {
+            picks.push(id);
+            comparing.sync();
+            say(ACTION_MESSAGES.picked(item, picks.length, COMPARE_MOST));
+          }
+        },
+      };
+      // Cards drawn before this ran have no Compare yet.
+      document.querySelectorAll('marin-actions[context="card"]').forEach((group) => group.render?.());
+      comparing.sync();
+    }
+
+    // The page has one h1: the thing's name while it shows, the app's name while the list does.
+    function headerIsHeading(yes) {
+      const title = document.querySelector("marin-app-header .app-title");
+      const tag = yes ? "h1" : "p";
+      if (!title || title.localName === tag || (yes && !title.dataset.recordPage)) return;
+      const swapped = recordElement(tag, { class: title.className });
+      if (!yes) swapped.dataset.recordPage = "swapped";
+      swapped.append(...title.childNodes);
+      title.replaceWith(swapped);
+    }
+
+    // Another tab (Reports, About) hides the thing's name with its section, so the app's name is the h1 there.
+    const tab = page.closest("[data-tab-section]");
+    if (tab) {
+      new MutationObserver(() => headerIsHeading(tab.hidden || page.hidden || !page.querySelector("h1")))
+        .observe(tab, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    function section(heading, content) {
+      const id = `record-section-${++sections}`;
+      return recordElement("section", { "aria-labelledby": id }, recordElement("h2", { id }, heading), content);
+    }
+
+    // The name and the buttons, the same on every page.
+    function start(name, status, actions, extra) {
+      const heading = recordElement("h1", { class: "doc-title", tabindex: "-1" }, name);
+      const badge = status?.label ? recordElement("span", { class: "app-status", ...(status.kind ? { "data-status": status.kind } : {}) }, status.label) : null;
+      const bar = recordElement("div", { class: "action-toolbar" }, extra);
+      page.replaceChildren(recordElement("div", { class: "record-page__head" }, heading, badge), bar);
+      const group = document.createElement("marin-actions");
+      marinActions(group, { context: "page", for: page, expand: page, fileName: actions.fileName, ...actions });
+      bar.prepend(group);
+      document.title = `${name} | ${appName}`;
+      headerIsHeading(Boolean(page.closest("[hidden]")));
+      return heading;
+    }
+
+    function drawRecord(record) {
+      const spec = options.draw(record);
+      const { fileName, formats, copy, download } = spec;
+      const actions = Object.fromEntries(Object.entries({ fileName, formats, copy, download }).filter(([, value]) => value !== undefined));
+      const heading = start(spec.name, spec.status, actions);
+      const facts = (spec.facts || []).map(([label, value]) => [label, recordValue(value)]).filter(([, value]) => value.length);
+      if (facts.length) {
+        page.append(recordElement("dl", { class: "details" }, facts.flatMap(([label, value]) => [recordElement("dt", {}, label), recordElement("dd", {}, value)])));
+      }
+      (spec.sections || []).forEach((part) => page.append(section(part.heading,
+        part.table ? recordTable({ caption: `${spec.name}: ${part.heading}`, ...part.table }) : recordValue(part.content).map((value) => (value instanceof Node ? value : recordElement("p", {}, value))))));
+      if (spec.related?.cards?.length) {
+        const cards = recordElement("ul", { class: "search-results-list" });
+        cards.innerHTML = window.marinCards(spec.related.cards);
+        page.append(section(spec.related.heading, cards));
+      }
+      const source = recordValue(spec.source);
+      if (source.length) page.append(section("Source", source.every((value) => value instanceof HTMLElement && value.matches("p, ul, ol, div, dl")) ? source : recordElement("p", {}, source)));
+      return heading;
+    }
+
+    function drawCompare(records, ids) {
+      const name = `Compare ${many}`;
+      const clear = recordElement("button", { type: "button", class: "action-button" }, "Clear comparison");
+      clear.addEventListener("click", () => {
+        comparing.picks.length = 0;
+        cardSpoke?.clearMessages();
+        comparing.sync();
+        history.pushState(null, "", listAddress);
+        route(true);
+      });
+      const heading = start(name, null, { fileName: `compare-${many.replace(/\W+/g, "-")}` }, clear);
+      const title = one.charAt(0).toUpperCase() + one.slice(1);
+      page.append(recordTable({
+        caption: name,
+        head: [title, ...records.map((record, index) => ({ text: options.compare.name(record), href: `${location.pathname}?${param}=${encodeURIComponent(ids[index])}` }))],
+        rows: fields.map(([label, value]) => [label, ...records.map((record) => value(record))]),
+      }));
+      return heading;
+    }
+
+    function missing(title, words) {
+      const alert = recordElement("p", { role: "alert", tabindex: "-1" }, `${words} `, recordElement("a", { href: location.pathname }, `All ${many}`));
+      page.replaceChildren(alert);
+      document.title = `${title} | ${appName}`;
+      headerIsHeading(true);
+      return alert;
+    }
+
+    function route(focus, back) {
+      const id = new URLSearchParams(location.search).get(param);
+      const ids = askedIds();
+      const wanted = ids.length ? `compare=${ids.join(",")}` : id === null ? "" : `${param}=${id}`;
+      if (wanted === shown) return; // only the hash, the filters or the sort changed
+      shown = wanted;
+      list.hidden = wanted !== "";
+      page.hidden = wanted === "";
+      let target = null;
+      if (wanted === "") {
+        page.replaceChildren();
+        document.title = listTitle;
+        headerIsHeading(true);
+        if (back) target = [...list.querySelectorAll("a[href]")].find((link) => link.getAttribute("href") === back.href);
+        if (!target && focus) target = list.querySelector("[data-filter-results], h2, h3");
+        if (target && !target.matches("a")) target.setAttribute("tabindex", "-1");
+      } else if (ids.length) {
+        const found = ids.filter((each) => find(each)).slice(0, COMPARE_MOST);
+        target = found.length > 1 ? drawCompare(found.map(find), found) : missing("Nothing to compare", "There is nothing to compare.");
+      } else {
+        const record = find(id);
+        target = record ? drawRecord(record) : missing(`${one.charAt(0).toUpperCase()}${one.slice(1)} not found`, `This ${one} is not in the list.`);
+      }
+      page.dispatchEvent(new CustomEvent("marin-record-page", { bubbles: true, detail: { id: wanted && !ids.length ? id : null, compare: ids } }));
+      if (!focus) return;
+      // The browser clears focus, and may scroll, right after a history event, so this comes a moment later.
+      setTimeout(() => {
+        window.scrollTo(0, wanted === "" && back ? back.y : 0);
+        target?.focus({ preventScroll: true });
+      }, 0);
+    }
+
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target || link.hasAttribute("download")) return;
+      const url = new URL(link.href, document.baseURI);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || url.hash) return;
+      if (!url.searchParams.has(param) && !(fields.length > 1 && url.searchParams.has("compare"))) return;
+      event.preventDefault();
+      if (!page.hidden && url.search === location.search) return;
+      if (shown === "") listAddress = location.pathname + location.search + location.hash;
+      history.replaceState({ ...history.state, marinRecord: { href: link.getAttribute("href"), y: window.scrollY } }, "");
+      history.pushState(null, "", url.pathname + url.search);
+      route(true);
+    });
+    window.addEventListener("popstate", (event) => route(true, event.state?.marinRecord));
+
+    route(false);
+    return {
+      route,
+      open(id) { history.pushState(null, "", `${location.pathname}?${param}=${encodeURIComponent(id)}`); route(true); },
+      /** Newer data has arrived: draws what is open again. The reader stays where they are. */
+      refresh() {
+        const inside = page.contains(document.activeElement);
+        const y = window.scrollY;
+        shown = null;
+        route(false);
+        if (inside) page.querySelector("h1, [role=alert]")?.focus({ preventScroll: true });
+        window.scrollTo(0, y);
+      },
+    };
+  }
+  window.marinRecordPage = marinRecordPage;
+
+  // ---- Back to the card that was opened --------------------------------------------------------------------------------------
+  // For a card whose page is a file of its own, or that the app draws itself. marinRecordPage does its own. A browser that kept
+  // the page as it was left (the back/forward cache) has focus where it was already.
+  (() => {
+    const CARD_LINKS = "[data-card] .app-card__title a[href]";
+    const cardLink = (kept) => {
+      const links = [...document.querySelectorAll(CARD_LINKS)].filter((link) => link.getAttribute("href") === kept.href && link.checkVisibility?.() !== false);
+      return links.find((link) => link.closest("[data-tab-section]")?.id === kept.tab) || links[0];
+    };
+
+    window.addEventListener("click", (event) => {
+      const link = event.target.closest?.(CARD_LINKS);
+      if (!link || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || (link.target && link.target !== "_self")) return;
+      const tab = link.closest("[data-tab-section]")?.id || "";
+      history.replaceState({ ...history.state, marinCard: { href: link.getAttribute("href"), tab, y: window.scrollY } }, "");
+    }, true);
+
+    // The list may still be loading, so this waits a few seconds for the card, and stops once the reader does something.
+    function returnTo(kept) {
+      let tries = 0;
+      const stop = new AbortController();
+      const timer = setInterval(() => {
+        const link = cardLink(kept);
+        if (link) {
+          window.scrollTo(0, kept.y);
+          link.focus({ preventScroll: true });
+          const box = link.getBoundingClientRect();
+          if (box.bottom < 0 || box.top > innerHeight) link.scrollIntoView({ block: "center" });
+        }
+        if (link || ++tries > 50) stop.abort();
+      }, 100);
+      stop.signal.addEventListener("abort", () => clearInterval(timer));
+      ["keydown", "pointerdown", "wheel", "popstate"].forEach((type) => window.addEventListener(type, () => stop.abort(), { signal: stop.signal, capture: true }));
+    }
+
+    const opened = history.state?.marinCard;
+    if (opened && performance.getEntriesByType("navigation")[0]?.type === "back_forward") returnTo(opened);
+    window.addEventListener("popstate", (event) => {
+      if (event.state?.marinCard && !event.state.marinRecord) returnTo(event.state.marinCard);
+    });
+  })();
+
   // ---- Search results that show where the words are -----------------------------------------------------------------
   // A search of document text shows a line of the text under each result with the matched words marked (marinSearchSnippet),
   // and marks the same words on the page the result opens. The words travel in sessionStorage, never in the address
@@ -3884,6 +4312,419 @@
   window.marinSearchHighlight = marinSearchHighlight;
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", marinSearchHighlight);
   else marinSearchHighlight();
+
+  // ---- Search: <marin-search> ----------------------------------------------------------------------------------------
+  // One search for every app: the box, the count, the results and the matching. The rules are "Search" in Marin UI's
+  // docs/components.md.
+  //   home page      <marin-search for="#cards">                     the best results in place of the cards; Enter opens search.html
+  //   results page   <marin-search mode="page">                      every result, in groups, for the search in the address (?q=)
+  //   document set   <marin-search mode="set" src="search.json" for="#cards">   every result in the set, in place
+  //   left nav       <marin-search mode="nav" src="search.json" for="#groups">  the same, names only
+  // A home page and a results page read what to search from search-sources.json ("sources" names another file).
+  const SEARCH_DRAW_PAUSE = 150;
+  const SEARCH_SAY_PAUSE = 800;
+  const SEARCH_SHORT = 8; // results under a home page's box
+  const SEARCH_FIRST = 10; // results in a group before its button
+  const SEARCH_BATCH = 100; // results a button adds
+  let searchCount = 0;
+
+  async function searchJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`${url}: ${response.status}`);
+    return response.json();
+  }
+
+  /** The whole address of a result, or "" when it is not a web address. */
+  function searchHref(href, base) {
+    try {
+      const url = new URL(href, base);
+      return /^https?:$/.test(url.protocol) ? url.href : "";
+    } catch {
+      return "";
+    }
+  }
+
+  /** An entry of a list, ready to match. `app` is the app it opens. */
+  function searchEntry(raw, app, base) {
+    const alts = [].concat(raw.a || []);
+    let what = raw.w || raw.p || "";
+    let text = raw.t || raw.d || "";
+    // A one-line description that only says what the entry is ("Program of Parks") is not a line of text.
+    if (!what && raw.k && text.startsWith(`${raw.k} of `)) [what, text] = [text, ""];
+    if (text === raw.k) text = "";
+    const entry = { kind: raw.k || "", name: String(raw.n || ""), code: String(raw.c || ""), status: raw.s || "", what, text, app, href: searchHref(raw.h || "", base) };
+    entry.plainName = searchPlain(entry.name).trim();
+    entry.plainCode = searchPlain(entry.code);
+    entry.plainAlts = alts.map(searchPlain);
+    entry.nameWords = marinSearchWords(entry.name);
+    entry.altWords = marinSearchWords([...alts, raw.p || ""].join(" "));
+    entry.textWords = marinSearchWords(`${raw.k || ""} ${what} ${text}`);
+    return entry;
+  }
+
+  /** How well an entry fits: 0 unless every typed word starts a word of its name, other names, code or text. */
+  function searchScore(entry, words, query) {
+    const starts = (list, word) => list.some((one) => one.startsWith(word));
+    let total = 0;
+    for (const word of words) {
+      if (starts(entry.nameWords, word) || (entry.plainCode && entry.plainCode.startsWith(word))) total += 3;
+      else if (starts(entry.altWords, word)) total += 2;
+      else if (starts(entry.textWords, word)) total += 1;
+      else return 0;
+    }
+    if (entry.plainCode && entry.plainCode === query) total += 100;
+    if (entry.plainAlts.some((alt) => alt === query || alt === `marin ${query}` || alt === `marin county ${query}`)) total += 50;
+    if (entry.plainName === query) total += 100;
+    else if (entry.plainName.startsWith(query)) total += 20;
+    else if (entry.plainName.includes(query)) total += 10; // a section number typed alone (24.3)
+    return total;
+  }
+
+  class MarinSearch extends HTMLElement {
+    connectedCallback() {
+      if (this.dataset.rendered) return;
+      this.dataset.rendered = "true";
+      this.render();
+    }
+
+    get mode() {
+      const mode = this.getAttribute("mode") || "home";
+      return ["home", "page", "set", "nav"].includes(mode) ? mode : "home";
+    }
+
+    /** What the results replace while there is text in the box. */
+    get covered() {
+      const selector = this.getAttribute("for");
+      if (!selector) return [];
+      try {
+        return [...document.querySelectorAll(selector)];
+      } catch {
+        componentWarning(this, `"${selector}" is not a selector.`);
+        return [];
+      }
+    }
+
+    get resultsUrl() {
+      return new URL(normalizedAttribute(this, "results", "search.html"), document.baseURI).href;
+    }
+
+    node(tag, attributes = {}, ...children) {
+      const node = document.createElement(tag);
+      Object.entries(attributes).forEach(([key, value]) => {
+        if (key === "text") node.textContent = value;
+        else if (value !== false && value != null) node.setAttribute(key, value === true ? "" : value);
+      });
+      node.append(...children);
+      return node;
+    }
+
+    // ---- what can be found ----
+    /** Reads every list once. A list that fails is counted, and read again by Try again. */
+    load() {
+      this.loading ||= this.read().catch((error) => {
+        console.error("[Marin App Shell] Search:", error);
+        return { entries: [], kinds: [], failed: 1, worked: 0, byApp: false };
+      });
+      return this.loading;
+    }
+
+    async read() {
+      const found = { entries: [], kinds: [], failed: 0, worked: 0, byApp: false };
+      if (this.mode === "set" || this.mode === "nav") {
+        const src = new URL(normalizedAttribute(this, "src", "search.json"), document.baseURI).href;
+        const list = await searchJson(src);
+        found.entries = (Array.isArray(list) ? list : list.entries || []).map((raw) => searchEntry(raw, "", src));
+        found.worked = 1;
+        return found;
+      }
+      const at = new URL(normalizedAttribute(this, "sources", "search-sources.json"), document.baseURI).href;
+      const config = await searchJson(at);
+      this.app = config.app;
+      this.ownFirst = !config.catalog;
+      const lists = config.lists.map((list) => ({ url: new URL(list.src, at).href, app: list.app || config.app, own: !list.app || list.app === config.app }));
+      const attempt = async (work) => {
+        try {
+          const value = await work();
+          found.worked += 1;
+          return value;
+        } catch (error) {
+          console.error("[Marin App Shell] Search:", error);
+          found.failed += 1;
+          return null;
+        }
+      };
+      if (config.catalog) {
+        const catalog = await attempt(() => searchJson(new URL(config.catalog, at).href));
+        (Array.isArray(catalog) ? catalog : []).forEach((app) => {
+          if (app.searchIndex && !app.unlisted) lists.push({ url: new URL(app.searchIndex, at).href, app: app.name, own: false });
+        });
+      }
+      found.byApp = Boolean(config.catalog) || new Set(lists.map((list) => list.app)).size > 1;
+      const read = await Promise.all(lists.map(async (list) => {
+        const doc = await attempt(() => searchJson(list.url));
+        if (!doc) return { entries: [], kinds: [] };
+        const base = list.own || !doc.base ? (list.own ? at : list.url) : doc.base;
+        // A set's own file has every document and section with its text: it is used in place of the list's entries of that kind.
+        const sets = await Promise.all((doc.sets || []).map(async (set) => {
+          const src = new URL(set.src, base).href;
+          const rows = await attempt(() => searchJson(src));
+          return { kind: set.kind, entries: (Array.isArray(rows) ? rows : []).map((raw) => searchEntry({ ...raw, k: set.kind }, list.app, src)) };
+        }));
+        const filled = new Set(sets.filter((set) => set.entries.length).map((set) => set.kind));
+        const rows = (Array.isArray(doc) ? doc : doc.entries || []).filter((raw) => !filled.has(raw.k));
+        return { kinds: doc.kinds || [], entries: [...rows.map((raw) => searchEntry(raw, list.app, base)), ...sets.flatMap((set) => set.entries)] };
+      }));
+      read.forEach((list) => {
+        found.kinds.push(...list.kinds);
+        found.entries.push(...list.entries);
+      });
+      found.entries = found.entries.filter((entry) => entry.name && entry.href);
+      return found;
+    }
+
+    // ---- the box ----
+    render() {
+      searchCount += 1;
+      const id = searchCount === 1 ? "marin-search-input" : `marin-search-input-${searchCount}`;
+      this.input = this.node("input", { type: "search", id, name: "q", autocomplete: "off", enterkeyhint: "search" });
+      const form = this.node("form", { action: this.resultsUrl, method: "get" }, this.node("div", { class: "search-input-field" }, this.node("label", { for: id, text: "Search" }), this.input));
+      this.line = this.node("p", { class: "app-help-text" });
+      this.summary = this.node("div", { class: "mm-results-summary", hidden: true }, this.line);
+      this.status = this.node("p", { class: "visually-hidden", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+      this.results = this.node("div", { class: "app-search__results" });
+      const parts = [form, this.summary];
+      if (this.mode === "page") parts.push(this.node("div", { class: "action-toolbar" }, this.node("marin-actions", { context: "page", actions: "share bookmark print" })));
+      const label = normalizedAttribute(this, "label", "Search");
+      this.replaceChildren(this.node("search", { class: `app-search app-search--${this.mode}`, "aria-label": label }, ...parts, this.status, this.results));
+      this.words = [];
+
+      this.input.addEventListener("focus", () => this.load());
+      this.input.addEventListener("input", () => {
+        window.clearTimeout(this.drawTimer);
+        this.drawTimer = window.setTimeout(() => this.run(), this.input.value.trim() ? SEARCH_DRAW_PAUSE : 0);
+      });
+      form.addEventListener("submit", (event) => this.submit(event));
+      this.input.addEventListener("keydown", (event) => {
+        if (event.isComposing) return;
+        if (event.key === "ArrowDown" && this.links[0]) {
+          event.preventDefault();
+          this.links[0].focus();
+        } else if (event.key === "Escape" && this.input.value) {
+          event.preventDefault();
+          this.input.value = "";
+          this.run();
+        }
+      });
+      this.results.addEventListener("keydown", (event) => {
+        const links = this.links;
+        const at = links.indexOf(document.activeElement);
+        if (event.key === "Escape") this.input.focus();
+        else if (at > -1 && event.key === "ArrowDown" && links[at + 1]) {
+          event.preventDefault();
+          links[at + 1].focus();
+        } else if (at > -1 && event.key === "ArrowUp") {
+          event.preventDefault();
+          (links[at - 1] || this.input).focus();
+        }
+      });
+      this.results.addEventListener("click", (event) => {
+        const link = event.target.closest("a[data-search-result]");
+        if (link) marinSearchRemember(link.href, this.words);
+      });
+
+      if (this.mode === "page") {
+        this.pageTitle = document.title;
+        this.settled = true;
+        const fromAddress = () => {
+          this.input.value = new URLSearchParams(location.search).get("q") || "";
+          this.settled = true;
+          this.run();
+        };
+        window.addEventListener("popstate", fromAddress);
+        fromAddress();
+      } else {
+        // Back to a page whose box still holds a search.
+        window.addEventListener("pageshow", () => {
+          if (this.input.value.trim()) this.run();
+        });
+      }
+    }
+
+    get links() {
+      return [...this.results.querySelectorAll("a[href]")].filter((link) => !link.closest("[hidden]"));
+    }
+
+    async submit(event) {
+      const query = this.input.value.trim();
+      if (this.mode === "home" && query) return; // the form opens the results page
+      event.preventDefault();
+      if (this.mode === "home" || !query) return;
+      window.clearTimeout(this.drawTimer);
+      await this.run();
+      if (this.mode === "page") this.settled = true; // a search that was sent is one that Back returns to
+      else this.links[0]?.focus();
+    }
+
+    address(query) {
+      const url = new URL(location.href);
+      if (query === (url.searchParams.get("q") || "")) return url.href; // however it was written
+      if (query) url.searchParams.set("q", query);
+      else url.searchParams.delete("q");
+      return url.href;
+    }
+
+    // ---- the results ----
+    async run() {
+      const typed = this.input.value.trim().replace(/\s+/g, " ");
+      const words = marinSearchWords(typed);
+      const turn = (this.turn = (this.turn || 0) + 1);
+      if (this.mode === "page") {
+        if (this.address(typed) !== new URL(location.href).href) {
+          // The first change after a search that was sent is a new step back; the typing after it is not.
+          if (this.settled && new URLSearchParams(location.search).get("q")) history.pushState(null, "", this.address(typed));
+          else history.replaceState(history.state, "", this.address(typed));
+          this.settled = false;
+        }
+        document.title = typed ? `${typed} | ${this.pageTitle}` : this.pageTitle;
+      }
+      window.clearTimeout(this.sayTimer);
+      this.words = words;
+      if (!words.length) {
+        this.results.replaceChildren();
+        this.status.textContent = "";
+        this.summary.hidden = true;
+        this.cover(false);
+        return;
+      }
+      const waiting = window.setTimeout(() => {
+        if (turn === this.turn) this.say("Loading results…");
+      }, 300);
+      const data = await this.load();
+      window.clearTimeout(waiting);
+      if (turn !== this.turn) return; // the box has changed since
+      const query = searchPlain(typed);
+      const order = new Map(data.kinds.map((kind, index) => [kind.k, index]));
+      const placed = (entry) => order.get(entry.kind) ?? order.size;
+      const inSet = this.mode === "set" || this.mode === "nav";
+      const found = data.entries
+        .map((entry, index) => ({ entry, index, score: searchScore(entry, words, query) }))
+        .filter((one) => one.score)
+        .sort((a, b) => b.score - a.score || (inSet ? a.index - b.index : placed(a.entry) - placed(b.entry) || a.entry.name.localeCompare(b.entry.name, "en", { sensitivity: "base", numeric: true })));
+      if (!data.worked) {
+        this.results.replaceChildren(this.retry());
+        this.say("Search could not load.");
+        this.cover(false);
+        return;
+      }
+      const parts = [];
+      if (this.mode === "home") parts.push(...this.short(found, data, typed));
+      else if (inSet) {
+        if (found.length) parts.push(...this.list(found, data, "results"));
+      } else parts.push(...this.grouped(found, data));
+      if (!found.length && this.mode === "page") parts.push(this.node("p", {}, this.node("a", { href: new URL("./", this.resultsUrl).href, text: `${this.app} home page` })));
+      if (data.failed) parts.unshift(this.retry("Some results could not load."));
+      this.results.replaceChildren(...parts);
+      this.cover(found.length > 0);
+      const count = `${found.length.toLocaleString("en-US")} ${found.length === 1 ? "result" : "results"}`;
+      this.say(
+        `${count}, matching “${typed}”`,
+        this.node("span", { class: "results-line" }, this.node("span", { class: "results-line__count", text: count }), this.node("span", { class: "results-line__slash", text: " / " }), this.node("span", { class: "results-line__filters", text: `matching “${typed}”` }))
+      );
+    }
+
+    cover(hide) {
+      this.covered.forEach((element) => {
+        element.hidden = hide;
+      });
+    }
+
+    /** The line above the results, and the same words for a screen reader after a pause in typing. */
+    say(words, shown = words) {
+      this.line.replaceChildren(shown);
+      this.summary.hidden = false;
+      window.clearTimeout(this.sayTimer);
+      this.sayTimer = window.setTimeout(() => {
+        this.status.textContent = words;
+      }, SEARCH_SAY_PAUSE);
+    }
+
+    retry(message) {
+      const button = this.node("button", { type: "button", class: "action-button", text: "Try again" });
+      button.addEventListener("click", () => {
+        this.loading = null;
+        this.input.focus();
+        this.run();
+      });
+      return this.node("p", { class: "app-search__more" }, ...(message ? [`${message} `] : []), button);
+    }
+
+    /** A home page's results: the best few, this app's own first (not in MarinOS), each saying which app it opens when there is more than one. */
+    short(found, data, typed) {
+      if (!found.length) return [];
+      const own = ({ entry }) => entry.app === this.app;
+      const best = data.byApp && this.ownFirst ? [...found.filter(own), ...found.filter((one) => !own(one))] : found;
+      const list = this.node("ul", { class: "app-search__list" }, ...best.slice(0, SEARCH_SHORT).map(({ entry }) => this.item(entry, [data.byApp && entry.app, entry.what || entry.kind])));
+      if (found.length <= SEARCH_SHORT) return [list];
+      const url = new URL(this.resultsUrl);
+      url.searchParams.set("q", typed);
+      return [list, this.node("p", { class: "app-search__more" }, this.node("a", { href: url.href, text: `All ${found.length.toLocaleString("en-US")} results` }))];
+    }
+
+    /** Every result, under the name of the app it opens, or under its kind when the search covers one app. */
+    grouped(found, data) {
+      const plural = new Map(data.kinds.map((kind) => [kind.k, kind.plural]));
+      const groups = new Map();
+      found.forEach((one) => {
+        const name = data.byApp ? one.entry.app : plural.get(one.entry.kind) || one.entry.kind || this.app;
+        if (!groups.has(name)) groups.set(name, []);
+        groups.get(name).push(one);
+      });
+      const own = (name) => (data.byApp && this.ownFirst && name === this.app ? 1 : 0);
+      return [...groups]
+        .sort(([aName, a], [bName, b]) => own(bName) - own(aName) || b[0].score - a[0].score || b.length - a.length)
+        .map(([name, rows]) => this.node("section", { class: "app-search__group" }, this.node("h2", { text: `${name} (${rows.length.toLocaleString("en-US")})` }), ...this.list(rows, data, `${name} results`)));
+    }
+
+    /** A list of results: the first few, and a button that adds the rest. */
+    list(rows, data, named) {
+      const draw = ({ entry }) => this.item(entry, this.mode === "nav" ? [entry.what] : [entry.what || (data.byApp ? entry.kind : "")]);
+      const list = this.node("ul", { class: "app-search__list" }, ...rows.slice(0, SEARCH_FIRST).map(draw));
+      if (rows.length <= SEARCH_FIRST) return [list];
+      const button = this.node("button", { type: "button", class: "action-button" });
+      const more = this.node("p", { class: "app-search__more" }, button);
+      const label = () => {
+        const left = rows.length - list.children.length;
+        const words = left <= SEARCH_BATCH ? `Show all ${rows.length.toLocaleString("en-US")}` : `Show more (${SEARCH_BATCH} of ${left.toLocaleString("en-US")} left)`;
+        button.replaceChildren(words, this.node("span", { class: "visually-hidden", text: ` ${named}` }));
+      };
+      button.addEventListener("click", () => {
+        const at = list.children.length;
+        list.append(...rows.slice(at, at + SEARCH_BATCH).map(draw));
+        if (list.children.length >= rows.length) more.remove();
+        else label();
+        list.children[at].querySelector("a").focus();
+      });
+      label();
+      return [list, more];
+    }
+
+    /** One result: its name, what it is, and a line of text with the typed words marked. */
+    item(entry, what) {
+      const li = this.node("li", {}, this.node("a", { href: entry.href, "data-search-result": true, text: entry.name }));
+      if (entry.code) li.append(` (${entry.code})`);
+      if (Object.hasOwn(MARINOS_STATUS_LABELS, entry.status)) li.append(" ", this.node("span", { class: "app-status", "data-status": entry.status, text: MARINOS_STATUS_LABELS[entry.status] }));
+      const line = what.filter(Boolean).join(" · ");
+      if (line) li.append(this.node("span", { class: "app-search__what", text: line }));
+      if (entry.text && this.mode !== "nav") {
+        const start = entry.text.length > 170 ? `${entry.text.slice(0, 169).trimEnd()}…` : entry.text;
+        li.append(marinSearchSnippet(entry.text, this.words) || this.node("span", { class: "search-snippet", text: start }));
+      }
+      return li;
+    }
+  }
+
+  if (!customElements.get("marin-search")) customElements.define("marin-search", MarinSearch);
+  componentDefinitions.push(["marin-search", MarinSearch]);
 
   // Tabs: every [role="tablist"] gets the ARIA tabs keyboard pattern with no
   // per-page JavaScript — one tab in the Tab order at a time (the selected
@@ -4338,8 +5179,7 @@
   //   data-hidden-path  optional. Dot path to a flag; when true nothing is drawn and
   //                  data-hidden-text is shown (a service that hides small counts).
   //   data-text      optional. Field shown as a short description under the byline.
-  //   data-image     optional. Field holding an http(s) address of a picture.
-  //   data-badge     optional. Field shown as a badge above the heading.
+  //   data-card-status optional. Field shown as the card's status.
   //   data-sort      optional. Field to sort by; data-sort-order is "desc" (default) or "asc".
   //   data-limit     optional. Most cards drawn (default 24).
   //   data-empty-text optional. Shown instead of "No {noun} found." when no record is left to draw.
@@ -4366,68 +5206,26 @@
 
     const field = (record, name) => asText(pickPath(record, name));
 
+    // marinCard draws every card; here each record is turned into what it takes. A value that is not set is left out.
     function draw(records) {
-      records.slice(0, limit).forEach((record) => {
-        const card = document.createElement("li");
-        card.className = "app-card mm-card";
-        const imageAddress = list.dataset.image ? field(record, list.dataset.image) : "";
-        if (isWebAddress(imageAddress)) {
-          const image = document.createElement("img");
-          image.className = "mm-card__image";
-          image.src = imageAddress;
-          image.alt = "";
-          image.loading = "lazy";
-          card.append(image);
-        }
-        const body = document.createElement("div");
-        body.className = "mm-card__body";
-        const badge = list.dataset.badge ? field(record, list.dataset.badge) : "";
-        if (badge) {
-          const row = document.createElement("div");
-          row.className = "mm-card__meta";
-          const tag = document.createElement("span");
-          tag.className = "app-badge";
-          tag.textContent = badge.charAt(0).toUpperCase() + badge.slice(1);
-          row.append(tag);
-          body.append(row);
-        }
-        const heading = document.createElement("h3");
-        heading.className = "mm-card__title";
+      cards.innerHTML = window.marinCards(records.slice(0, limit).map((record, index) => {
         // data-link names a field holding the address; data-link-template builds it from fields: "https://x.org/?id={id}".
         const address = list.dataset.linkTemplate
           ? list.dataset.linkTemplate.replace(/\{([^}]+)\}/g, (_, name) => encodeURIComponent(pickPath(record, name) ?? ""))
           : list.dataset.link ? field(record, list.dataset.link) : "";
-        if (isWebAddress(address)) {
-          const anchor = document.createElement("a");
-          anchor.href = address;
-          anchor.textContent = field(record, list.dataset.title);
-          heading.append(anchor);
-        } else {
-          heading.textContent = field(record, list.dataset.title);
-        }
-        body.append(heading);
         // "field:words" adds the words after the value ("redirects:visits" reads "5 visits").
-        const meta = (list.dataset.meta || "").split(",").map((entry) => {
+        const detail = (list.dataset.meta || "").split(",").map((entry) => {
           const [name, words] = entry.trim().split(":");
           const value = field(record, name);
           return value && words ? `${value} ${words}` : value;
         }).filter(Boolean).join(" — ");
-        if (meta) {
-          const byline = document.createElement("p");
-          byline.className = "mm-card__byline";
-          byline.textContent = meta;
-          body.append(byline);
-        }
-        const text = list.dataset.text ? field(record, list.dataset.text) : "";
-        if (text) {
-          const description = document.createElement("p");
-          description.className = "mm-card__text";
-          description.textContent = text;
-          body.append(description);
-        }
-        card.append(body);
-        cards.append(card);
-      });
+        const status = list.dataset.cardStatus ? field(record, list.dataset.cardStatus) : "";
+        return {
+          id: (list.dataset.unique && field(record, list.dataset.unique)) || address || String(index), name: field(record, list.dataset.title), href: isWebAddress(address) ? address : "", detail,
+          text: list.dataset.text ? field(record, list.dataset.text) : "",
+          status: status ? { label: status.charAt(0).toUpperCase() + status.slice(1) } : null,
+        };
+      }));
     }
 
     whenShown(list, async () => {
@@ -4466,30 +5264,14 @@
           };
           const entries = [...groups].map(([value, members]) => ({ value, members, ...span(members) }))
             .sort((a, b) => (b.last || "").localeCompare(a.last || "") || a.value.localeCompare(b.value, "en"));
-          entries.slice(0, limit).forEach((entry) => {
-            const card = document.createElement("li");
-            card.className = "app-card mm-card";
-            const body = document.createElement("div");
-            body.className = "mm-card__body";
-            const heading = document.createElement("h3");
-            heading.className = "mm-card__title";
+          cards.innerHTML = window.marinCards(entries.slice(0, limit).map((entry) => {
             const address = (list.dataset.groupLink || "").replace("{value}", encodeURIComponent(entry.value));
-            if (isWebAddress(address)) {
-              const anchor = document.createElement("a");
-              anchor.href = address;
-              anchor.textContent = entry.value;
-              heading.append(anchor);
-            } else {
-              heading.textContent = entry.value;
-            }
-            const byline = document.createElement("p");
-            byline.className = "mm-card__byline";
             const unit = list.dataset.groupNoun || "records";
-            byline.textContent = [`${entry.members.length} ${entry.members.length === 1 ? unit.replace(/s$/, "") : unit}`, entry.text].filter(Boolean).join(" — ");
-            body.append(heading, byline);
-            card.append(body);
-            cards.append(card);
-          });
+            return {
+              id: entry.value, name: entry.value, href: isWebAddress(address) ? address : "",
+              detail: [`${entry.members.length} ${entry.members.length === 1 ? unit.replace(/s$/, "") : unit}`, entry.text].filter(Boolean).join(" — "),
+            };
+          }));
           // A count of everything drawn says nothing a person cannot see; only a cut-off list says how much is left out.
           status.textContent = entries.length > limit ? `Showing ${limit} of ${entries.length} ${noun}.` : "";
           return;
@@ -5599,8 +6381,15 @@
   function linkContextIcon(name) {
     return createLucideIcon(name, "link-context-icon");
   }
+  // Safari with VoiceOver stops calling a list with no bullets a list, unless its role says so.
+  const CARD_LISTS = "ul.search-results-list:not([role]), ul.directory-grid:not([role])";
+  function cardListRoles(root) {
+    if (root.matches?.(CARD_LISTS)) root.setAttribute("role", "list");
+    root.querySelectorAll(CARD_LISTS).forEach((list) => list.setAttribute("role", "list"));
+  }
   applyDeclarativeIcons(document);
   marinLinkContext(document);
+  cardListRoles(document);
   new MutationObserver((records) => {
     records.forEach((record) => {
       // An app that rewrites a button's words (textContent) removes the icon with them: draw it again.
@@ -5609,6 +6398,7 @@
         if (node.nodeType === 1) {
           applyDeclarativeIcons(node);
           marinLinkContext(node);
+          cardListRoles(node);
         }
       });
       // A link whose words an app rewrote lost its icon and words with them: add them again.

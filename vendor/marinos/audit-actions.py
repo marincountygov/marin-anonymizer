@@ -43,7 +43,7 @@ from pathlib import Path
 SKIP = {"vendor", "node_modules", "tests", "archive", "learning", "packages", "docs", ".git", "build", "dist",
         "feeds", "data", "examples", "plans"}
 CONTEXTS = {"page", "results", "card", "table", "chart", "image", "presentation", "map", "section", "event"}
-ACTIONS = {"copy", "download", "share", "bookmark", "print", "rss", "expand"}
+ACTIONS = {"compare", "copy", "download", "share", "bookmark", "print", "rss", "expand"}
 ALLOW = "audit-actions: allow"
 
 HAND_BUILT = [
@@ -131,7 +131,7 @@ class Layout(HTMLParser):
         classes = set(attrs.get("class", "").split())
         self.classes |= classes
         self.count_line |= "mm-results-summary" in classes or "data-filter-results" in attrs
-        self.search_home |= "home-search" in classes and "data-all" not in attrs
+        self.search_home |= tag == "marin-search" and attrs.get("mode", "home") in {"home", "page"}
         toolbar = self.stack[-1][1] if self.stack else None
         if toolbar is not None and (tag in {"select", "textarea", "p", "h2", "h3", "h4"}
                                     or (tag == "input" and attrs.get("type") not in {"file", "hidden"})):
@@ -169,7 +169,7 @@ class Layout(HTMLParser):
         pages = [group for group in self.groups if group[1] == "page"]
         if self.search_home:
             for index, _, _ in pages:
-                yield index, "action buttons on a home page with a search box (remove the page group)"
+                yield index, "action buttons on a page with a search box (remove the page group; a home page has none, and <marin-search> draws the results page's)"
         if not self.results_page:
             return
         for index, context, toolbar in self.groups:
