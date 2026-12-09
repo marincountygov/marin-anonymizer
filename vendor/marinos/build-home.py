@@ -55,10 +55,12 @@ def problems_in(data: dict) -> list[str]:
 
 def card_html(card: dict, indent: str) -> str:
     esc = lambda s: html.escape(s, quote=True)
-    badge = f'<div class="directory-card__badges"><span class="app-status" data-status="{esc(card["badge"].lower())}">{esc(card["badge"])}</span></div>' if card.get("badge") else ""
-    return (f'{indent}<article class="app-card directory-card"><span class="app-card__icon" aria-hidden="true">'
+    status = f'<span class="app-status" data-status="{esc(card["badge"].lower())}">{esc(card["badge"])}</span>' if card.get("badge") else ""
+    # The same markup marinCard draws (tests/test_build_home.py compares the two).
+    return (f'{indent}<article class="app-card" data-card="{esc(card["id"])}"><div class="app-card__body"><span class="app-card__icon" aria-hidden="true">'
             f'<svg viewBox="0 0 24 24">{card["icon"]["markup"]}</svg></span>'
-            f'<h2><a href="{esc(card["href"])}">{esc(card["label"])}</a></h2><p>{esc(card["description"])}</p>{badge}</article>\n')
+            f'<div class="app-card__head"><h2 class="app-card__title"><a href="{esc(card["href"])}">{esc(card["label"])}</a></h2>{status}</div>'
+            f'<p class="app-card__text">{esc(card["description"])}</p></div></article>\n')
 
 
 def render(page: str, data: dict) -> str:

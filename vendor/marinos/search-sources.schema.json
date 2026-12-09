@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marincountygov.github.io/marin-ui/schemas/search-sources.schema.json",
+  "title": "MarinOS search sources",
+  "description": "What an app's search looks through. An app names its lists in search-sources.json; the shell's <marin-search> draws the box and the results. The words, the layout, the order and the matching are the shell's and cannot be set here.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "app",
+    "lists"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "app": {
+      "description": "This app's name, as its header shows it (Marin Docs).",
+      "type": "string",
+      "minLength": 1
+    },
+    "lists": {
+      "description": "The lists to search, beside this file.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "src"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "src": {
+            "description": "The list's path from this file. No whole addresses.",
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?![a-z]+:|/)"
+          },
+          "app": {
+            "description": "The app the list's results open, when it is not this one. It is the heading of their group.",
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "catalog": {
+      "description": "MarinOS only: the catalog whose apps' own lists (searchIndex) are searched too, each under its app's name.",
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

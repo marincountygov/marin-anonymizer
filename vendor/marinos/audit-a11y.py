@@ -8,7 +8,7 @@ Reads the app's own HTML and CSS (vendored code, tests, docs and generated data 
 
   - a heading that skips a level (an h3 directly under the page's h1). `<marin-app-header>` draws the h1, unless it has
     `title-heading="false"`. A card title takes the level the page needs and looks the same,
-  - a list of cards that script fills (`.search-results-list`, `.catalog-grid`) with no heading above it but the page's title:
+  - a list of cards that script fills (`.search-results-list`) with no heading above it but the page's title:
     its card titles are `h3`, so a visually hidden `h2` goes above the list,
   - a form field with no name: no `<label>`, `aria-label`, `aria-labelledby` or `title`. A field hidden from view with a
     class still needs a name; one with the `hidden` attribute does not,
@@ -32,7 +32,7 @@ SKIP = {"vendor", "node_modules", "tests", "archive", "learning", "packages", "d
         "feeds", "data", "examples", "templates"}
 HEADING = re.compile(r"^h([1-6])$")
 UNNAMED_TYPES = {"hidden", "submit", "button", "reset", "image"}
-CARD_LIST = re.compile(r"(?:^|\s)(?:search-results-list|catalog-grid)(?:\s|$)")
+CARD_LIST = re.compile(r"(?:^|\s)search-results-list(?:\s|$)")
 IMPORT = re.compile(r"@import\s+(?:url\()?\s*['\"]")
 
 
@@ -41,6 +41,7 @@ class Page(HTMLParser):
         super().__init__()
         self.template = 0
         self.label = 0
+        self.empty_list = None  # the card list just opened, until something is found in it
         self.header = False
         self.main = False
         self.previous = 0
@@ -76,8 +77,13 @@ class Page(HTMLParser):
             if self.previous and level > self.previous + 1:
                 self.skips.append((line, f"<{tag}> follows an h{self.previous}"))
             self.previous = level
+        # Cards already in the page are judged by their own headings, above.
+        if self.empty_list and "data-card" in values:
+            self.skips.remove(self.empty_list)
+        self.empty_list = None
         if tag in ("ul", "ol", "div") and CARD_LIST.search(values.get("class") or "") and self.previous <= 1 and self.header:
-            self.skips.append((line, "a card list sits directly under the page title; add a visually hidden <h2> above it"))
+            self.empty_list = (line, "a card list sits directly under the page title; add a visually hidden <h2> above it")
+            self.skips.append(self.empty_list)
         if tag == "label":
             self.label += 1
             if values.get("for"):

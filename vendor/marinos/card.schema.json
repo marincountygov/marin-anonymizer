@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://marincountygov.github.io/marin-ui/schemas/card.schema.json",
+  "title": "MarinOS card",
+  "description": "What one card may hold. An app passes this to marinCard (shared/card.js), which draws the card and decides which parts show. No field holds HTML except an icon's shapes.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "href"
+  ],
+  "additionalProperties": false,
+  "not": {
+    "required": [
+      "text",
+      "figures"
+    ]
+  },
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The thing's permanent id, from its source. Never its place in the list."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The thing's name, a link to its page."
+    },
+    "href": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of the thing's page. A thing with no page is a row in a list or table, not a card."
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The thing's description, plain text, about two lines. Not with figures."
+    },
+    "figures": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "description": "One or two [label, value] pairs, in place of a description."
+    },
+    "detail": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One small line, only when the name cannot tell two cards apart."
+    },
+    "date": {
+      "type": "object",
+      "required": [
+        "datetime",
+        "text"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "datetime": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        }
+      },
+      "description": "A date at the start of the small line."
+    },
+    "status": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "open",
+            "done",
+            "warning",
+            "danger",
+            "alpha",
+            "beta",
+            "live"
+          ]
+        }
+      }
+    },
+    "kind": {
+      "enum": [
+        "document",
+        "event",
+        "organization",
+        "person",
+        "place",
+        "program"
+      ],
+      "description": "What the thing is. It sets the icon in a list that mixes kinds."
+    },
+    "icon": {
+      "type": "object",
+      "required": [
+        "markup"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lucide": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+          "description": "the stock Lucide icon name"
+        },
+        "markup": {
+          "type": "string",
+          "pattern": "^<(path|circle|rect|line|polyline|polygon|ellipse)\\b",
+          "description": "the inside of the Lucide SVG (its path, circle, rect and other shapes), drawn in viewBox"
+        },
+        "viewBox": {
+          "type": "string",
+          "pattern": "^0 0 [0-9]+ [0-9]+$",
+          "description": "the grid the shapes are drawn on, when it is not Lucide's 24 by 24"
+        }
+      },
+      "description": "An icon of the thing's own (an app, a course), in place of its kind's."
+    },
+    "image": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of the thing's logo (a brand), above its name. Not a photo or a decoration."
+    },
+    "file": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The address of the file, when the thing is a file."
+    },
+    "select": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "checked": {
+          "type": "boolean"
+        }
+      },
+      "description": "Marin Mentions only: the checkbox that clips a story."
+    },
+    "choice": {
+      "type": "object",
+      "required": [
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "hidden": {
+          "type": "boolean"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "value",
+              "label"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "selected": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "description": "Marin Mentions only: a clipped story's Release menu."
+    },
+    "sort": {
+      "type": "object",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number"
+        ]
+      },
+      "description": "The values <marin-sort> sorts the list by: name, value, date or a key of the app's own."
+    }
+  }
+}
