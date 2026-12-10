@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Marin App Shell",
-  "shellVersion": "3.7.0",
+  "shellVersion": "3.8.0",
   "marinUiVersion": "2.3.0",
   "installPath": "vendor/marinos",
   "fontPathContract": [
@@ -377,7 +377,7 @@
   "files": {
     "README.md": {
       "bytes": 1604,
-      "sha256": "1e8ce02d36d63a6731a7a2f985cd00e1da3f9cca1819e74161c682dde6df68c4"
+      "sha256": "ab82068f6451894ce5f0760b8a9f5af76ee0ab54f7ba8a5ab2f4a201bb80de4c"
     },
     "audit-a11y.py": {
       "bytes": 7416,
@@ -418,6 +418,10 @@
     "audit-links.py": {
       "bytes": 5232,
       "sha256": "2cfc113e4180f96750583df8b4ec9066c6100b233725dab2bf3a1a7c61b6adf5"
+    },
+    "audit-pr-text.py": {
+      "bytes": 8976,
+      "sha256": "867ab489e8fade43a280c5413f5cc14f6ff076f49108c9fc342663a9b9492f9d"
     },
     "audit-results.py": {
       "bytes": 3632,
@@ -757,11 +761,11 @@
     },
     "marinos.css": {
       "bytes": 165242,
-      "sha256": "295c7efc7e817522862741b257854e3b47e924927f5a1df9ecbb6c155925d87f"
+      "sha256": "26b2932fb3bb411cb7e5b67d77bdb2cbaca7759c912026a43fced0c5019df434"
     },
     "marinos.js": {
-      "bytes": 349671,
-      "sha256": "5d53425fe335a7498986b940675b45d7933df93cd9e4c1ca9f516ac1b45f6527"
+      "bytes": 349225,
+      "sha256": "e970c258fa00db7a5aff50b5121d93a747eebca72d9e313ed2247befab7e45c6"
     },
     "search-sources.schema.json": {
       "bytes": 1748,
