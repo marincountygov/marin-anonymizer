@@ -6,7 +6,7 @@
     return;
   }
 
-  const SHELL_VERSION = "3.7.0";
+  const SHELL_VERSION = "3.8.0";
   const MARIN_UI_VERSION = "2.3.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
@@ -4615,6 +4615,43 @@
   //   results page   <marin-search mode="page">                      every result, in groups, for the search in the address (?q=)
   //   document set   <marin-search mode="set" src="search.json" for="#cards">   every result in the set, in place
   //   left nav       <marin-search mode="nav" src="search.json" for="#groups">  the same, names only
+  // A list that shows its first items and a button that adds more: "Show more (10 of 42 left)", then "Show all 52".
+  // Search and Updates use it. `draw(item)` returns one item's element; the button moves focus to the first one added
+  // (its link, when it has one). Returns the button's paragraph for the caller to place, or null when all items fit.
+  function marinShowMore(list, items, { draw, first, batch, named, className }) {
+    list.append(...items.slice(0, first).map(draw));
+    if (items.length <= first) return null;
+    let shown = first;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "action-button";
+    const more = document.createElement("p");
+    if (className) more.className = className;
+    more.append(button);
+    const label = () => {
+      const left = items.length - shown;
+      const words = left <= batch ? `Show all ${items.length.toLocaleString("en-US")}` : `Show more (${batch} of ${left.toLocaleString("en-US")} left)`;
+      const hidden = document.createElement("span");
+      hidden.className = "visually-hidden";
+      hidden.textContent = ` ${named}`;
+      button.replaceChildren(words, hidden);
+    };
+    button.addEventListener("click", () => {
+      const added = items.slice(shown, shown + batch).map(draw);
+      list.append(...added);
+      shown += added.length;
+      if (shown >= items.length) more.remove();
+      else label();
+      const target = added[0]?.querySelector("a") || added[0];
+      if (target) {
+        if (!target.matches("a, button, [tabindex]")) target.tabIndex = -1;
+        target.focus();
+      }
+    });
+    label();
+    return more;
+  }
+
   // A home page and a results page read what to search from search-sources.json ("sources" names another file).
   const SEARCH_DRAW_PAUSE = 150;
   const SEARCH_SAY_PAUSE = 800;
@@ -4976,24 +5013,9 @@
     /** A list of results: the first few, and a button that adds the rest. */
     list(rows, data, named) {
       const draw = ({ entry }) => this.item(entry, this.mode === "nav" ? [entry.what] : [entry.what || (data.byApp ? entry.kind : "")]);
-      const list = this.node("ul", { class: "app-search__list" }, ...rows.slice(0, SEARCH_FIRST).map(draw));
-      if (rows.length <= SEARCH_FIRST) return [list];
-      const button = this.node("button", { type: "button", class: "action-button" });
-      const more = this.node("p", { class: "app-search__more" }, button);
-      const label = () => {
-        const left = rows.length - list.children.length;
-        const words = left <= SEARCH_BATCH ? `Show all ${rows.length.toLocaleString("en-US")}` : `Show more (${SEARCH_BATCH} of ${left.toLocaleString("en-US")} left)`;
-        button.replaceChildren(words, this.node("span", { class: "visually-hidden", text: ` ${named}` }));
-      };
-      button.addEventListener("click", () => {
-        const at = list.children.length;
-        list.append(...rows.slice(at, at + SEARCH_BATCH).map(draw));
-        if (list.children.length >= rows.length) more.remove();
-        else label();
-        list.children[at].querySelector("a").focus();
-      });
-      label();
-      return [list, more];
+      const list = this.node("ul", { class: "app-search__list" });
+      const more = marinShowMore(list, rows, { draw, first: SEARCH_FIRST, batch: SEARCH_BATCH, named, className: "app-search__more" });
+      return more ? [list, more] : [list];
     }
 
     /** One result: its name, what it is, and a line of text with the typed words marked. */
@@ -5141,33 +5163,114 @@
     window.addEventListener("hashchange", showSubtab);
   });
 
-  // Updates: any [data-updates-repo="repo"] section lazy-loads that repo's
-  // 10 most recent commits from the GitHub API the first time it becomes
-  // visible, and renders them into its own [data-updates-list]. Visibility
-  // is detected by watching the section's `hidden` attribute, so it works
-  // with whatever tab/hash-routing a page already has (or none, if the
-  // section is never hidden) — no per-page JavaScript needed. A bare repo
-  // name is assumed to be marincountygov/<repo>; pass "owner/repo" to
-  // override. Add [data-app-name="App Name"] on the same section so the
-  // status line reads "App Name release notes." once loaded, instead of the
-  // generic "Latest commits loaded." — the single description the section
-  // needs, not a separate static line plus a loading message.
+  // Updates: any [data-updates-repo="repo"] section loads that repo's merged pull requests from the GitHub API the first
+  // time it becomes visible, and draws them into its own [data-updates-list]: newest first, 10 at a time, up to 100.
+  // Each card is the pull request's title, linked to it, the date it merged and its list of updates. Visibility is
+  // watched through the section's `hidden` attribute, so it works with any tab routing and needs no page script. A bare
+  // repo name means marincountygov/<repo>; "owner/repo" overrides it. [data-app-name] on the section sets the status
+  // line ("App Name release notes.") and the kicker on a copied card. The words follow
+  // marin-digital-standards/content-design/release-notes.md, which audit-pr-text.py checks on every pull request.
+  const UPDATES_FIRST = 10;
+  const UPDATES_BATCH = 10;
+  const UPDATES_MAX = 100;
+  const CONVENTIONAL_COMMIT_PREFIX = /^[a-z]+(\([^)]*\))?!?:\s*/i;
+  const CUT_OFF = /(…|\.\.\.)$/;
+  // Lines that are never an update: the unfilled template and attribution lines.
+  const UPDATE_NOISE = /^(describe the change\.?|co-authored-by:.*|signed-off-by:.*|.*generated with .*)$/i;
+
+  /** Markdown to the plain words a reader sees: links keep their text, and backticks, bold and italics go. */
+  function plainMarkdown(text) {
+    return text
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/(\*\*|__)(.+?)\1/g, "$2")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  /**
+   * The text outside HTML comments, found by position rather than a pattern, so no "<!--" is left behind. An unclosed
+   * comment hides the rest, as it does on GitHub. The points are always escaped before they are drawn.
+   */
+  function withoutComments(text) {
+    let kept = "";
+    let at = 0;
+    for (;;) {
+      const open = text.indexOf("<!--", at);
+      if (open < 0) return kept + text.slice(at);
+      kept += text.slice(at, open);
+      const close = text.indexOf("-->", open + 4);
+      if (close < 0) return kept;
+      at = close + 3;
+    }
+  }
+
+  /**
+   * The title and the points of one pull request. The points are, in this order: the bullets under "## Updates"; the
+   * body's own top-level bullets (never the template's checkboxes); the sentences before the first heading.
+   */
+  function marinUpdatePoints(rawTitle, rawBody) {
+    let title = String(rawTitle ?? "").trim();
+    let body = withoutComments(String(rawBody ?? "").replace(/\r\n?/g, "\n"));
+    // GitHub cuts a long title at 72 characters with "…" and starts the body with "…" and the rest: join them again.
+    if (CUT_OFF.test(title) && /^\s*(…|\.\.\.)/.test(body)) {
+      const [first, ...rest] = body.trimStart().split("\n");
+      title = title.replace(CUT_OFF, "") + first.replace(/^(…|\.\.\.)/, "");
+      body = rest.join("\n");
+    }
+    title = plainMarkdown(title.replace(CONVENTIONAL_COMMIT_PREFIX, ""));
+    title = title ? title[0].toUpperCase() + title.slice(1) : "Untitled update";
+    const lines = body.split("\n");
+    const isHeading = (line) => /^#{1,6}\s/.test(line.trim());
+    const bulletsIn = (from, to) => {
+      const found = [];
+      let open = false;
+      for (const line of lines.slice(from, to)) {
+        if (/^[-*+]\s+\[[ xX]\]/.test(line) || isHeading(line) || /^\s+[-*+]\s/.test(line)) open = false;
+        else if (/^[-*+]\s+/.test(line)) {
+          found.push(line.replace(/^[-*+]\s+/, ""));
+          open = true;
+        } else if (!line.trim()) open = false;
+        else if (open) found[found.length - 1] += ` ${line.trim()}`;
+      }
+      return found;
+    };
+    const start = lines.findIndex((line) => /^#{1,6}\s*updates\s*#*$/i.test(line.trim()));
+    let points;
+    if (start >= 0) {
+      const next = lines.findIndex((line, index) => index > start && isHeading(line));
+      points = bulletsIn(start + 1, next < 0 ? lines.length : next);
+    } else {
+      points = bulletsIn(0, lines.length);
+      if (!points.length) {
+        const end = lines.findIndex(isHeading);
+        // Split after ./!/? only before a capital letter, "(" or "`", so "e.g." and "1.17.2" stay whole.
+        points = lines
+          .slice(0, end < 0 ? lines.length : end)
+          .map((line) => line.trim())
+          .filter((line) => line && !/^[-*+]\s/.test(line) && !UPDATE_NOISE.test(line))
+          .join(" ")
+          .split(/(?<=[.!?])\s+(?=[A-Z(`])/);
+      }
+    }
+    return { title, points: points.map(plainMarkdown).filter((point) => point && !UPDATE_NOISE.test(point)) };
+  }
+  window.marinUpdatePoints = marinUpdatePoints;
+
   document.querySelectorAll("[data-updates-repo]").forEach((section) => {
     const repo = section.dataset.updatesRepo;
     const appName = section.dataset.appName;
-    const loadedText = appName ? `${appName} release notes.` : "Latest commits loaded.";
+    const loadedText = appName ? `${appName} release notes.` : "Latest updates loaded.";
     const status = section.querySelector("[data-updates-status]");
     const list = section.querySelector("[data-updates-list]");
     if (!repo || !list) return;
 
     const owner = repo.includes("/") ? repo : `marincountygov/${repo}`;
-    // GitHub Pages project sites always serve at
-    // https://marincountygov.github.io/<repo-name>/, never the org root —
-    // strip the owner off "owner/repo" overrides to get the bare repo name.
+    // GitHub Pages project sites always serve at https://marincountygov.github.io/<repo-name>/, never the org root.
     const repoName = repo.includes("/") ? repo.split("/")[1] : repo;
     const siteUrl = `https://marincountygov.github.io/${repoName}/`;
-    const SPARKLE_EMOJI = "✨"; // ✨
-    const POINT_RIGHT_EMOJI = "\u{1F449}"; // 👉
+    const SPARKLE_EMOJI = "✨";
+    const POINT_RIGHT_EMOJI = "\u{1F449}";
     let loaded = false;
 
     function escapeHtml(value) {
@@ -5178,158 +5281,68 @@
         .replace(/"/g, "&quot;");
     }
 
-    // Strips a leading Conventional Commits-style prefix ("fix:", "feat
-    // (scope):", "chore:", etc.) and capitalizes what's left, so a title
-    // like "fix: stale cache key" reads as "Stale cache key" instead of
-    // exposing commit-message convention to a non-technical reader. This
-    // is text cleanup, not real plain-language rewriting — a static page
-    // has no way to genuinely rewrite arbitrary text at view time.
-    const CONVENTIONAL_COMMIT_PREFIX = /^[a-z]+(\([^)]*\))?!?:\s*/i;
-    function cleanTitle(rawTitle) {
-      const stripped = rawTitle.replace(CONVENTIONAL_COMMIT_PREFIX, "");
-      return stripped ? stripped[0].toUpperCase() + stripped.slice(1) : rawTitle;
+    function draw(pull) {
+      const { title, points } = marinUpdatePoints(pull.title, pull.body);
+      const merged = new Date(pull.merged_at);
+      const date = merged.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+      const kickerDate = merged.toLocaleString([], { year: "numeric", month: "short", day: "numeric" });
+      const url = pull.html_url || `https://github.com/${owner}/pulls?q=is%3Amerged`;
+      const body = points.length ? `<ul>${points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>` : "";
+      // A card copied on its own (pasted into a chat or an email) loses the page that says which app it is about, so the
+      // copy carries the app's name and the date, and a link back to the app. The title is a link only on the page.
+      const kicker = appName ? `${SPARKLE_EMOJI} ${appName} updates — ${kickerDate}` : "";
+      const kickerHtml = appName ? `${SPARKLE_EMOJI} <b>${escapeHtml(appName)} updates — <i>${escapeHtml(kickerDate)}</i></b>` : "";
+      const visitText = appName ? `${POINT_RIGHT_EMOJI} Visit ${appName}` : "";
+      const updateBlock = [title, ...points, visitText && `${visitText}: ${siteUrl}`].filter(Boolean).join("\n");
+      const text = [kicker, updateBlock].filter(Boolean).join("\n\n");
+      const html =
+        (kickerHtml ? `${kickerHtml}<br><br>` : "") +
+        `<b>${escapeHtml(title)}</b>` +
+        body +
+        (visitText ? `${points.length ? "" : "<br>"}${POINT_RIGHT_EMOJI} <b><a href="${escapeHtml(siteUrl)}">Visit ${escapeHtml(appName)}</a></b>` : "");
+      const card = document.createElement("article");
+      card.className = "app-card";
+      card.innerHTML =
+        `<h3><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h3>` +
+        `<p class="app-help-text">${escapeHtml(date)}</p>` +
+        body;
+      const markdown = () => contentFormats(new DOMParser().parseFromString(html, "text/html").body).markdown;
+      marinActions(card, { context: "card", item: title, url, formats: { text, html, markdown } });
+      return card;
     }
 
     async function loadUpdates() {
       if (loaded) return;
       if (status) status.textContent = loadingMessage();
-      list.innerHTML = "";
+      list.replaceChildren();
+      section.querySelector("[data-updates-more]")?.remove();
       try {
-        // Fetch more than we display: merge-PR commits are filtered out
-        // below (they're noise, not a real change), so 15 fetched usually
-        // leaves close to 10 real ones to show.
-        const response = await fetch(`https://api.github.com/repos/${owner}/commits?per_page=15`, {
+        // One request: the 100 pull requests changed last. Only the ones merged into the main branch are updates.
+        const response = await fetch(`https://api.github.com/repos/${owner}/pulls?state=closed&sort=updated&direction=desc&per_page=100`, {
           headers: { Accept: "application/vnd.github+json" },
         });
         if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
-        const commits = (await response.json()).filter(
-          (commit) => !/^Merge pull request #\d+/.test(String(commit?.commit?.message ?? ""))
-        );
-        if (!Array.isArray(commits) || !commits.length) {
-          if (status) status.textContent = "No recent commits found.";
+        const data = await response.json();
+        const pulls = (Array.isArray(data) ? data : [])
+          .filter((pull) => pull?.merged_at && (!pull.base?.repo?.default_branch || pull.base.ref === pull.base.repo.default_branch))
+          .sort((a, b) => Date.parse(b.merged_at) - Date.parse(a.merged_at))
+          .slice(0, UPDATES_MAX);
+        if (!pulls.length) {
+          if (status) status.textContent = "No updates yet.";
           return;
         }
         loaded = true;
         if (status) status.textContent = loadedText;
-        const copies = [];
-        list.innerHTML = commits
-          .slice(0, 10)
-          .map((commit) => {
-            const message = String(commit?.commit?.message ?? "").trim();
-            const title = cleanTitle(message.split("\n")[0] || "Untitled commit");
-            const rawBodyLines = message
-              .split("\n")
-              .slice(1)
-              .map((line) => line.trim())
-              .filter(Boolean);
-            const commitDate = commit?.commit?.committer?.date ? new Date(commit.commit.committer.date) : null;
-            const date = commitDate
-              ? commitDate.toLocaleString([], {
-                  year: "numeric",
-                  month: "short",
-                  day: "numeric",
-                  hour: "numeric",
-                  minute: "2-digit",
-                })
-              : "Date unavailable";
-            // Kicker date, same granularity as this project's own news
-            // digest header ("Marin Mentions — Sep 25, 2026") — no time,
-            // since the kicker line is app + date, not this exact commit's
-            // timestamp (that's what the date line under the title is for).
-            const kickerDate = commitDate
-              ? commitDate.toLocaleString([], { year: "numeric", month: "short", day: "numeric" })
-              : "Date unavailable";
-            const url = commit?.html_url || `https://github.com/${owner}/commits`;
-
-            // A commit body is either a real bullet list (lines starting
-            // with -/*) or a hard-wrapped prose paragraph (this project's
-            // own commit convention). Treating every raw line as its own
-            // bullet, regardless of style, chopped wrapped sentences into
-            // fragments that read as unrelated bullet points — a real
-            // bullet's own wrapped continuation line isn't a new item, and
-            // a prose paragraph's hard-wrap points usually fall mid-
-            // sentence, not at a real boundary. Either way the list should
-            // end up one <li> per actual point: for real bullets, that's
-            // the bullet itself (with continuation lines merged back in);
-            // for prose, it's each full sentence, found by reflowing the
-            // wrapped lines back into one block first.
-            const hasBullets = rawBodyLines.some((line) => /^[-*]\s+/.test(line));
-            const bodyItems = [];
-            if (hasBullets) {
-              for (const line of rawBodyLines) {
-                if (/^[-*]\s+/.test(line)) bodyItems.push(line.replace(/^[-*]\s+/, ""));
-                else if (bodyItems.length) bodyItems[bodyItems.length - 1] += ` ${line}`;
-                else bodyItems.push(line);
-              }
-            } else if (rawBodyLines.length) {
-              // Split after ./!/? only when followed by whitespace then a
-              // capital letter, "(", or "`" — keeps abbreviations ("e.g."),
-              // decimals/versions ("1.17.2"), and dotted names ("Node.js")
-              // intact (no space follows their periods), while still
-              // splitting on genuine sentence boundaries.
-              rawBodyLines
-                .join(" ")
-                .split(/(?<=[.!?])\s+(?=[A-Z(`])/)
-                .map((sentence) => sentence.trim())
-                .filter(Boolean)
-                .forEach((sentence) => bodyItems.push(sentence));
-            }
-            const body = bodyItems.length
-              ? `<ul>${bodyItems.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`
-              : "";
-            // A commit copied or shared on its own (e.g. pasted into a
-            // Slack message) loses the page context that says which app
-            // it's about, so the copied text/HTML carries an app-name +
-            // date kicker and a link back to the app's own site —
-            // copy-only, not shown on the page itself, where that context
-            // is already given by the page around the card. The kicker
-            // already carries the date, so the copy drops the separate
-            // date line the rendered card still shows under the title.
-            const kicker = appName ? `${SPARKLE_EMOJI} ${appName} updates — ${kickerDate}` : "";
-            const kickerHtml = appName
-              ? `${SPARKLE_EMOJI} <b>${escapeHtml(appName)} updates — <i>${escapeHtml(kickerDate)}</i></b>`
-              : "";
-            const visitText = appName ? `${POINT_RIGHT_EMOJI} Visit ${appName}` : "";
-            // Title and the full body content, as plain text - no link
-            // markup (the title is never a hyperlink in the copied text,
-            // only in the rendered card). A blank line sets the kicker
-            // apart from the update itself, which stays single-spaced
-            // internally (title/items/visit line).
-            const updateBlock = [title, ...bodyItems, visitText && `${visitText}: ${siteUrl}`]
-              .filter(Boolean)
-              .join("\n");
-            const copyText = [kicker, updateBlock].filter(Boolean).join("\n\n");
-            // Rich version of the same content, formatted the same way this
-            // project's own news-item copy is (bold title, then the
-            // content) — so a paste into email/docs keeps that formatting
-            // instead of landing as flat text.
-            const copyHtml =
-              (kickerHtml ? `${kickerHtml}<br><br>` : "") +
-              `<b>${escapeHtml(title)}</b>` +
-              body +
-              // <ul> is already a block element with its own spacing, so no
-              // <br> is needed before the visit line when a body list is
-              // present (that would double the gap) — only when there's no
-              // body list to provide that break itself.
-              (visitText
-                ? `${bodyItems.length ? "" : "<br>"}${POINT_RIGHT_EMOJI} <b><a href="${escapeHtml(siteUrl)}">Visit ${escapeHtml(appName)}</a></b>`
-                : "");
-            copies.push({ title, url, text: copyText, html: copyHtml });
-            return (
-              `<article class="app-card">` +
-              `<h3><a href="${escapeHtml(url)}">${escapeHtml(title)}</a></h3>` +
-              `<p class="app-help-text">${escapeHtml(date)}</p>` +
-              body +
-              `</article>`
-            );
-          })
-          .join("");
-        // Each card's Copy carries the app's name, the date and a link back to the app, so a pasted update says what it is about.
-        list.querySelectorAll(":scope > article.app-card").forEach((card, index) => {
-          const { title, url, text, html } = copies[index];
-          const markdown = () => contentFormats(new DOMParser().parseFromString(html, "text/html").body).markdown;
-          marinActions(card, { context: "card", item: title, url, formats: { text, html, markdown } });
+        const more = marinShowMore(list, pulls, {
+          draw,
+          first: UPDATES_FIRST,
+          batch: UPDATES_BATCH,
+          named: appName ? `${appName} updates` : "updates",
         });
+        if (more) {
+          more.dataset.updatesMore = "";
+          list.after(more);
+        }
       } catch (error) {
         console.error(error);
         if (status) status.textContent = "Could not load updates right now.";

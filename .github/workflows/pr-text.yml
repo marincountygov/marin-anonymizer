@@ -1,0 +1,24 @@
+name: Pull request text
+
+# Checks the title and the ## Updates list against the release notes standard
+# (marin-digital-standards/content-design/release-notes.md), because they show on the app's Updates page.
+# A failure shows on the pull request; it does not block the merge.
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  pr-text:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      # The title and body pass through environment variables, never written into the command,
+      # so text in a pull request cannot run as code.
+      - run: python3 vendor/marinos/audit-pr-text.py --fail
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
