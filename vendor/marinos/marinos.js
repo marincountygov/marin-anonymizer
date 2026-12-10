@@ -6,7 +6,7 @@
     return;
   }
 
-  const SHELL_VERSION = "3.4.0";
+  const SHELL_VERSION = "3.7.0";
   const MARIN_UI_VERSION = "2.3.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
@@ -1793,7 +1793,9 @@
     // The results message. An element marked data-filter-results beside the column (inside the same .search-layout)
     // holds it; without one the column announces it through the status line. The app calls setResults(count) after
     // it has filtered, and the column says "N results." once, or "No results." Reset is only in the column, beside its title.
-    const resultsEl = column.closest(".search-layout")?.querySelector("[data-filter-results]");
+    // A <marin-results> there draws the line itself: the column gives it the count and the choices that narrow it.
+    const resultsLine = () => column.closest(".search-layout")?.querySelector("marin-results");
+    const resultsEl = resultsLine() ? null : column.closest(".search-layout")?.querySelector("[data-filter-results]");
     if (resultsEl) {
       resultsEl.setAttribute("role", "status");
       resultsEl.setAttribute("aria-live", "polite");
@@ -2041,10 +2043,37 @@
       changed("reset");
     }
 
+    // The choices that narrow the list beyond how the page opens, as [{ label, values }], in the column's order, the
+    // search last. A choice that is on when the page opens, a hidden one (Report dates) and a checkbox group with every
+    // choice or none checked narrow nothing, so they are left out.
+    function narrowingChoices() {
+      const labelOf = (group, value) => group.list.find((option) => option.value === value)?.label ?? value;
+      const day = (value) => new Date(`${value}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+      const found = groups.filter(isActive).map((group) => {
+        const value = state.groups[group.id];
+        let values = [];
+        if (isMany(group)) {
+          const every = group.list.length > 0 && group.list.every((option) => value.includes(option.value));
+          if (!every) values = group.list.filter((option) => value.includes(option.value)).map((option) => option.label);
+        } else if (group.type === "date-range") {
+          values = [value.from && value.to ? `${day(value.from)} to ${day(value.to)}` : value.from ? `From ${day(value.from)}` : `Until ${day(value.to)}`];
+        } else if (value !== "") values = [labelOf(group, value)];
+        return { label: group.label, values };
+      });
+      if (state.search.trim()) found.push({ label: "Search", values: [`\u201c${state.search.trim()}\u201d`] });
+      return found.filter((one) => one.values.length);
+    }
+
     function setResults(count, text) {
       const lead = resetPending ? "Filters reset. " : "";
       resetPending = false;
       window.clearTimeout(resetTimer);
+      const line = resultsLine();
+      if (line?.show) {
+        if (text) console.warn("[Marin App Shell] setResults: <marin-results> writes its own words; the text given is not used.");
+        line.show(count, narrowingChoices(), lead);
+        return;
+      }
       // text may be a string, or a node an app built (a line with some words in another weight).
       const isNode = Boolean(text && typeof text === "object" && text.nodeType);
       const message = lead + (isNode ? text.textContent : text || (count === 0 ? "No results." : `${count} ${count === 1 ? "result" : "results"}.`));
@@ -2503,7 +2532,7 @@
   // of ordinary headings, paragraphs, lists, tables and links, marinContentFormats(root) reads them from the page. The
   // output is clean (no classes, styles or scripts), so it pastes into a CMS or Word without the page's look. A page whose
   // content is data (a note, a report) builds its own three strings and gives them to <marin-actions> as `formats`.
-  const FORMAT_SKIP = "marin-actions, .doc-updated, .heading-anchor, script, style, nav, [data-no-copy]";
+  const FORMAT_SKIP = "marin-actions, .doc-updated, .heading-anchor, script, style, nav, [hidden], [data-no-copy]";
 
   /** { text, html, markdown } of `root`. `extraSkip` is a selector for parts to leave out (the shell already leaves out
    * <marin-actions>, .doc-updated, .heading-anchor, nav, script, style and [data-no-copy]). */
@@ -2700,16 +2729,18 @@
   // "Action buttons" in docs/components.md. A page has one page group (a search home page has none): the shell adds one when the app has none.
   const ACTION_ORDER = Object.freeze(["compare", "copy", "download", "share", "bookmark", "print", "rss", "expand"]);
   const ACTION_CONTEXTS = Object.freeze({
-    page: { actions: ACTION_ORDER, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown"] },
-    results: { actions: ["copy", "download", "share", "bookmark", "rss", "expand"], label: "List actions", copy: ["text", "html", "markdown"], download: ["csv", "json"] },
+    // Copy: Text, HTML and Markdown for words, and JSON last for data. Download: Text, HTML and Markdown for words, and CSV and
+    // JSON for data. A page of words with one table or chart offers its CSV and JSON too.
+    page: { actions: ACTION_ORDER, label: "Page actions", copy: ["text", "html", "markdown"], download: ["text", "html", "markdown", "csv", "json"] },
+    results: { actions: ["copy", "download", "share", "bookmark", "rss", "expand"], label: "List actions", copy: ["text", "html", "markdown", "json"], download: ["csv", "json"] },
     card: { actions: ["copy", "download", "share"], label: "Actions", copy: ["text", "html", "markdown"], download: [] },
-    table: { actions: ["copy", "download", "expand"], label: "Table actions", copy: ["tsv", "html", "markdown"], download: ["csv", "json"] },
-    chart: { actions: ["copy", "download", "expand"], label: "Chart actions", copy: ["image", "text"], download: ["png", "svg", "csv"] },
+    table: { actions: ["copy", "download", "expand"], label: "Table actions", copy: ["tsv", "html", "markdown", "json"], download: ["csv", "json"] },
+    chart: { actions: ["copy", "download", "expand"], label: "Chart actions", copy: ["image", "text", "markdown", "json"], download: ["png", "svg", "csv", "json"] },
     image: { actions: ["copy", "download", "expand"], label: "Image actions", copy: ["image"], download: ["original"] },
     presentation: { actions: ["copy", "download", "print", "expand"], label: "Presentation actions", copy: ["text", "markdown"], download: ["html"] },
-    map: { actions: ["copy", "download", "expand"], label: "Map actions", copy: ["text"], download: ["csv", "geojson"] },
+    map: { actions: ["copy", "download", "expand"], label: "Map actions", copy: ["text", "markdown", "json"], download: ["csv", "geojson"] },
     section: { actions: ["copy", "share"], label: "Section actions", copy: ["text", "html", "markdown"], download: [] },
-    event: { actions: ["copy", "download"], label: "Event actions", copy: ["text"], download: ["ics"] },
+    event: { actions: ["copy", "download"], label: "Event actions", copy: ["text", "markdown"], download: ["ics"] },
   });
   const ACTION_FORMATS = Object.freeze({
     text: { label: "Text", ext: "txt" }, html: { label: "HTML", ext: "html" }, markdown: { label: "Markdown", ext: "md" },
@@ -2861,6 +2892,37 @@
   function tableRows(table) {
     return [...table.rows].map((row) => [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, " ").trim()));
   }
+  // A Chart.js chart's data as rows: a header (the axis, then each series), then one row for each label.
+  function chartOf(root) {
+    const canvas = canvasOf(root);
+    const chart = canvas && window.Chart?.getChart?.(canvas);
+    return chart?.data?.datasets?.length ? chart : null;
+  }
+  function chartRows(chart) {
+    const { labels = [], datasets } = chart.data;
+    const value = (point) => (point && typeof point === "object" ? point.y ?? point.r ?? point.value ?? "" : point ?? "");
+    const axis = chart.options?.scales?.x?.title?.text || chart.options?.scales?.y?.title?.text || "Label";
+    const count = Math.max(labels.length, ...datasets.map((set) => set.data?.length || 0));
+    return [
+      [axis, ...datasets.map((set, i) => set.label || (datasets.length > 1 ? `Series ${i + 1}` : "Value"))],
+      ...Array.from({ length: count }, (_, i) => [String(labels[i] ?? i + 1), ...datasets.map((set) => String(value(set.data?.[i])))]),
+    ];
+  }
+  // The rows Text (tab-separated), CSV and JSON are made from: the table in `root`, else its chart's data.
+  // A chart group offers them as soon as its canvas is there; pressed before the chart is drawn, it says so.
+  function dataRowsOf(root) {
+    const table = tableOf(root);
+    if (table) return tableRows(table);
+    const chart = chartOf(root);
+    if (chart) return chartRows(chart);
+    throw Object.assign(new Error("No table or chart data."), { marinMessage: "The chart is not drawn yet. Try again in a moment." });
+  }
+  const hasData = (root, context) => Boolean(tableOf(root) || chartOf(root) || (context === "chart" && canvasOf(root)));
+  const markdownCell = (value) => String(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
+  function rowsToMarkdown(rows) {
+    const [head, ...body] = rows;
+    return [`| ${head.map(markdownCell).join(" | ")} |`, `| ${head.map(() => "---").join(" | ")} |`, ...body.map((row) => `| ${row.map(markdownCell).join(" | ")} |`)].join("\n");
+  }
   const csvCell = (value) => (/[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
   function canvasOf(root) {
     return root ? (root.matches("canvas") ? root : root.querySelector("canvas")) : null;
@@ -2869,7 +2931,10 @@
     return root ? (root.matches("img") ? root : root.querySelector("img")) : null;
   }
   function svgOf(root) {
-    return root ? (root.matches("svg") ? root : root.querySelector(":scope svg:not(.link-context-icon):not([data-shell-icon])")) : null;
+    // Never an icon: not the action buttons' own, a link's or the shell's.
+    if (!root) return null;
+    if (root.matches("svg")) return root;
+    return [...root.querySelectorAll("svg:not(.link-context-icon):not([data-shell-icon])")].find((svg) => !svg.closest("marin-actions, button, a")) || null;
   }
   function pngOf(root) {
     const canvas = canvasOf(root);
@@ -2889,13 +2954,21 @@
   const BUILT_IN_FORMATS = Object.freeze({
     text: { has: (root) => Boolean(root), make: (root, skip) => contentFormats(root, skip).text },
     html: { has: (root) => Boolean(root), make: (root, skip) => contentFormats(root, skip).html },
-    markdown: { has: (root) => Boolean(root), make: (root, skip) => contentFormats(root, skip).markdown },
-    tsv: { has: (root) => Boolean(tableOf(root)), make: (root) => tableRows(tableOf(root)).map((row) => row.join("\t")).join("\n") },
-    csv: { has: (root) => Boolean(tableOf(root)), make: (root) => tableRows(tableOf(root)).map((row) => row.map(csvCell).join(",")).join("\r\n") },
+    // A chart's Markdown is its words, then its data as a table.
+    markdown: {
+      has: (root) => Boolean(root),
+      make: (root, skip) => {
+        const words = contentFormats(root, skip).markdown;
+        const chart = !tableOf(root) && chartOf(root);
+        return chart ? [words.trim(), rowsToMarkdown(chartRows(chart))].filter(Boolean).join("\n\n") : words;
+      },
+    },
+    tsv: { has: hasData, make: (root) => dataRowsOf(root).map((row) => row.join("\t")).join("\n") },
+    csv: { has: hasData, make: (root) => dataRowsOf(root).map((row) => row.map(csvCell).join(",")).join("\r\n") },
     json: {
-      has: (root) => Boolean(tableOf(root)),
+      has: hasData,
       make: (root) => {
-        const [head = [], ...rows] = tableRows(tableOf(root));
+        const [head = [], ...rows] = dataRowsOf(root);
         return JSON.stringify(rows.map((row) => Object.fromEntries(head.map((name, i) => [name || `Column ${i + 1}`, row[i] ?? ""]))), null, 2);
       },
     },
@@ -3003,7 +3076,10 @@
         extras.forEach((format) => { if (!list.includes(format)) list.push(format); });
       }
       const root = this.target;
-      return list.filter((format) => format in this.formats || BUILT_IN_FORMATS[format]?.has(root));
+      // A page's own CSV and JSON are for a page with one table or chart: with more, they would hold only the first.
+      const several = this.context === "page" && root && root.querySelectorAll("table, canvas").length > 1;
+      return list.filter((format) => format in this.formats
+        || (BUILT_IN_FORMATS[format]?.has(root, this.context) && !(several && ["csv", "json"].includes(format))));
     }
 
     /** An app's own format can be described: { label, as, fileName, make }. `label` is its words in the menu ("CSV, Programs"),
@@ -3305,11 +3381,22 @@
         this.fail(ACTION_MESSAGES.copyFailed, "");
         return;
       }
-      const text = String(content);
+      // A list's Copy starts with its results line, so what is pasted says what it holds: "24 results / District 1".
+      // The app gives `count` (a number or a function) when it copies fewer than the line counts (the picked items).
+      const results = ["page", "results"].includes(this.context) ? resultsLineFor(this) : null;
+      const given = results ? this.option("count") : null;
+      const copiedCount = typeof given === "function" ? given() : given;
+      const header = results ? results.lineText(copiedCount == null || copiedCount === "" ? results.count : Number(copiedCount)) : "";
+      const headed = (body, kind) => {
+        if (!header) return body;
+        if (kind === "html") return `${Object.assign(document.createElement("p"), { textContent: header }).outerHTML}\n${body}`;
+        return `${header}\n\n${body}`;
+      };
+      const text = ["text", "html", "markdown"].includes(format) ? headed(String(content), format) : String(content);
       let copied;
       if (format === "text" && name === "text") {
         const own = this.formats.html;
-        const html = own !== undefined ? String(typeof own === "function" ? await own("html") : own) : this.target ? contentFormats(this.target, this.option("skip")).html : text;
+        const html = headed(own !== undefined ? String(typeof own === "function" ? await own("html") : own) : this.target ? contentFormats(this.target, this.option("skip")).html : String(content), "html");
         copied = await copyRich(text, html);
       } else {
         copied = await copyText(text);
@@ -3560,6 +3647,160 @@
   }
   window.marinSort = marinSort;
 
+  // ---- Results line ----------------------------------------------------------------------------------------------------
+  // <marin-results> draws the line above a list of results: "Last updated" when the app gives a time, then the count and
+  // only the choices that narrow it. The filter column gives the count (setResults) and the choices (its own labels and
+  // defaults), so an app writes no words of its own. See "Results line" in docs/components.md.
+  //
+  //   Last updated: Dec 9, 11:28 AM
+  //   24 results / District 1 / Past week
+  //
+  // A screen reader hears "24 results, filtered by Subjects: District 1, Time ranges: Past week." The slashes are not read.
+  const RESULTS_MOST_VALUES = 3;
+  const resultsCount = (n) => `${Number(n).toLocaleString("en-US")} ${n === 1 ? "result" : "results"}`;
+  // A choice with many values is cut at three: "a, b, c, +2 more".
+  const resultsValues = (values) => (values.length > RESULTS_MOST_VALUES
+    ? `${values.slice(0, RESULTS_MOST_VALUES).join(", ")}, +${values.length - RESULTS_MOST_VALUES} more`
+    : values.join(", "));
+
+  class MarinResults extends HTMLElement {
+    static get observedAttributes() {
+      return ["updated", "shown", "total"];
+    }
+
+    constructor() {
+      super();
+      this.marinCount = null;
+      this.marinFilters = [];
+      this.marinMessage = "";
+      // How long the line waits for changes to stop before it is said: a search box sets a longer pause for typing.
+      this.sayPause = 150;
+    }
+
+    connectedCallback() {
+      this.render();
+    }
+
+    attributeChangedCallback() {
+      if (this.isConnected && this.dataset.rendered) this.render();
+    }
+
+    /** The count and the choices that narrow it ([{ label, values }]). `lead` is said before them ("Filters reset. "). */
+    show(count, filters = [], lead = "") {
+      this.marinCount = count;
+      this.marinFilters = filters.filter((one) => one && one.values && one.values.length);
+      this.marinMessage = "";
+      // The whole list is in: the first-batch words go.
+      this.removeAttribute("shown");
+      this.removeAttribute("total");
+      this.render();
+      const narrowed = this.marinFilters.map((one, index) => `${index ? ", " : ", filtered by "}${one.label}: ${resultsValues(one.values)}`).join("");
+      this.say(`${lead}${resultsCount(count)}${narrowed}.`);
+    }
+
+    /** Words in place of the count, said too: a load that failed, or a search still on its way. */
+    message(text) {
+      this.marinCount = null;
+      this.marinMessage = text;
+      this.render();
+      this.say(text);
+    }
+
+    /** The count the line shows, or null before there is one. */
+    get count() {
+      return this.marinCount;
+    }
+
+    /** The line as it reads on screen: "24 results / District 1". `count` gives another number (the items copied). */
+    lineText(count = this.marinCount) {
+      if (count == null) return "";
+      return [resultsCount(count), ...this.marinFilters.map((one) => resultsValues(one.values))].join(" / ");
+    }
+
+    say(words) {
+      window.clearTimeout(this.sayTimer);
+      this.sayTimer = window.setTimeout(() => {
+        if (!this.marinStatus) return;
+        this.marinStatus.textContent = "";
+        this.marinStatus.textContent = words;
+      }, this.sayPause);
+    }
+
+    updatedLine() {
+      const value = this.getAttribute("updated");
+      const date = value ? new Date(value) : null;
+      if (!date || Number.isNaN(date.getTime())) return null;
+      const options = { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" };
+      if (date.getFullYear() !== new Date().getFullYear()) options.year = "numeric";
+      const time = document.createElement("time");
+      time.dateTime = date.toISOString();
+      time.textContent = date.toLocaleString("en-US", options);
+      const line = document.createElement("p");
+      line.className = "results-updated";
+      line.append("Last updated: ", time);
+      return line;
+    }
+
+    countLine() {
+      const span = (className, text, hidden) => {
+        const node = document.createElement("span");
+        node.className = className;
+        if (hidden) node.setAttribute("aria-hidden", "true");
+        node.textContent = text;
+        return node;
+      };
+      const line = document.createElement("p");
+      line.className = "results-line";
+      // After a filter change on a phone, the page can move focus here.
+      line.tabIndex = -1;
+      const shown = Number(this.getAttribute("shown"));
+      const total = Number(this.getAttribute("total"));
+      if (this.marinMessage) line.append(this.marinMessage);
+      else if (this.marinCount == null && shown && total) {
+        line.append(`Showing ${shown.toLocaleString("en-US")} of ${resultsCount(total)}. Loading the rest\u2026`);
+      } else if (this.marinCount == null) line.append(loadingMessage());
+      else {
+        line.append(span("results-count", resultsCount(this.marinCount)));
+        // On screen: "24 results / District 1". Read in place: "24 results, filtered by Subjects: District 1".
+        this.marinFilters.forEach((filter, index) => {
+          line.append(
+            span("results-slash", " / ", true),
+            span("visually-hidden", `${index ? ", " : ", filtered by "}${filter.label}: `),
+            span("results-filter", resultsValues(filter.values))
+          );
+        });
+      }
+      return line;
+    }
+
+    render() {
+      const updated = this.updatedLine();
+      // What changed is said once, together, by a status line of its own; "Last updated" stays out of it.
+      if (!this.marinStatus) {
+        this.marinStatus = document.createElement("p");
+        this.marinStatus.className = "visually-hidden";
+        this.marinStatus.setAttribute("role", "status");
+        this.marinStatus.setAttribute("aria-live", "polite");
+        this.marinStatus.setAttribute("aria-atomic", "true");
+      }
+      const line = this.countLine();
+      const hadFocus = this.querySelector(":scope > .results-line") === document.activeElement;
+      this.replaceChildren(...(updated ? [updated] : []), line, this.marinStatus);
+      if (hadFocus) line.focus({ preventScroll: true });
+      this.dataset.rendered = "true";
+    }
+  }
+
+  if (!customElements.get("marin-results")) customElements.define("marin-results", MarinResults);
+  componentDefinitions.push(["marin-results", MarinResults]);
+
+  /** The results line beside a group of buttons (in the same results column), if it is showing a count. */
+  function resultsLineFor(element) {
+    const column = element.closest(".search-results");
+    const line = column?.querySelector("marin-results");
+    return line && !line.hidden && !line.closest("[hidden]") && line.count != null ? line : null;
+  }
+
   // Sortable table columns: a <thead> button.sort-button[data-sort-key="foo"] sorts the tbody's rows by their
   // data-sort-foo attribute. The first press sorts A to Z (low to high, oldest first), the next the other way. The
   // header's aria-sort follows, screen readers hear "Sorted by name, A to Z.", the table sends `marin-sort`
@@ -3660,7 +3901,7 @@
     group.setAttribute("context", "page");
     group.dataset.marinInserted = "";
     // A results page: a .search-layout whose results have a count line. Its buttons share the toolbar with Sort.
-    const countLine = main.querySelector(".search-layout .search-results :is(.mm-results-summary, [data-filter-results])");
+    const countLine = main.querySelector(".search-layout .search-results :is(marin-results, .mm-results-summary, [data-filter-results])");
     if (countLine) {
       const results = countLine.closest(".search-results");
       let toolbar = results.querySelector(".action-toolbar");
@@ -4166,7 +4407,7 @@
         document.title = listTitle;
         headerIsHeading(true);
         if (back) target = [...list.querySelectorAll("a[href]")].find((link) => link.getAttribute("href") === back.href);
-        if (!target && focus) target = list.querySelector("[data-filter-results], h2, h3");
+        if (!target && focus) target = list.querySelector("marin-results .results-line, [data-filter-results], h2, h3");
         if (target && !target.matches("a")) target.setAttribute("tabindex", "-1");
       } else if (ids.length) {
         const found = ids.filter((each) => find(each)).slice(0, COMPARE_MOST);
@@ -4542,14 +4783,14 @@
       const id = searchCount === 1 ? "marin-search-input" : `marin-search-input-${searchCount}`;
       this.input = this.node("input", { type: "search", id, name: "q", autocomplete: "off", enterkeyhint: "search" });
       const form = this.node("form", { action: this.resultsUrl, method: "get" }, this.node("div", { class: "search-input-field" }, this.node("label", { for: id, text: "Search" }), this.input));
-      this.line = this.node("p", { class: "app-help-text" });
-      this.summary = this.node("div", { class: "mm-results-summary", hidden: true }, this.line);
-      this.status = this.node("p", { class: "visually-hidden", role: "status", "aria-live": "polite", "aria-atomic": "true" });
+      // The line above the results is the shell's own <marin-results>, waiting for a pause in typing before it is said.
+      this.summary = this.node("marin-results", { hidden: true });
+      this.summary.sayPause = SEARCH_SAY_PAUSE;
       this.results = this.node("div", { class: "app-search__results" });
       const parts = [form, this.summary];
       if (this.mode === "page") parts.push(this.node("div", { class: "action-toolbar" }, this.node("marin-actions", { context: "page", actions: "share bookmark print" })));
       const label = normalizedAttribute(this, "label", "Search");
-      this.replaceChildren(this.node("search", { class: `app-search app-search--${this.mode}`, "aria-label": label }, ...parts, this.status, this.results));
+      this.replaceChildren(this.node("search", { class: `app-search app-search--${this.mode}`, "aria-label": label }, ...parts, this.results));
       this.words = [];
 
       this.input.addEventListener("focus", () => this.load());
@@ -4645,13 +4886,13 @@
       this.words = words;
       if (!words.length) {
         this.results.replaceChildren();
-        this.status.textContent = "";
+        window.clearTimeout(this.summary.sayTimer);
         this.summary.hidden = true;
         this.cover(false);
         return;
       }
       const waiting = window.setTimeout(() => {
-        if (turn === this.turn) this.say("Loading results…");
+        if (turn === this.turn) this.say(loadingMessage());
       }, 300);
       const data = await this.load();
       window.clearTimeout(waiting);
@@ -4679,11 +4920,8 @@
       if (data.failed) parts.unshift(this.retry("Some results could not load."));
       this.results.replaceChildren(...parts);
       this.cover(found.length > 0);
-      const count = `${found.length.toLocaleString("en-US")} ${found.length === 1 ? "result" : "results"}`;
-      this.say(
-        `${count}, matching “${typed}”`,
-        this.node("span", { class: "results-line" }, this.node("span", { class: "results-line__count", text: count }), this.node("span", { class: "results-line__slash", text: " / " }), this.node("span", { class: "results-line__filters", text: `matching “${typed}”` }))
-      );
+      this.summary.hidden = false;
+      this.summary.show(found.length, [{ label: "Search", values: [`\u201c${typed}\u201d`] }]);
     }
 
     cover(hide) {
@@ -4692,14 +4930,10 @@
       });
     }
 
-    /** The line above the results, and the same words for a screen reader after a pause in typing. */
-    say(words, shown = words) {
-      this.line.replaceChildren(shown);
+    /** Words in place of the count on the line above the results (loading, or a load that failed), said after a pause. */
+    say(words) {
       this.summary.hidden = false;
-      window.clearTimeout(this.sayTimer);
-      this.sayTimer = window.setTimeout(() => {
-        this.status.textContent = words;
-      }, SEARCH_SAY_PAUSE);
+      this.summary.message(words);
     }
 
     retry(message) {
@@ -5093,7 +5327,8 @@
         // Each card's Copy carries the app's name, the date and a link back to the app, so a pasted update says what it is about.
         list.querySelectorAll(":scope > article.app-card").forEach((card, index) => {
           const { title, url, text, html } = copies[index];
-          marinActions(card, { context: "card", item: title, url, copy: ["text", "html"], formats: { text, html } });
+          const markdown = () => contentFormats(new DOMParser().parseFromString(html, "text/html").body).markdown;
+          marinActions(card, { context: "card", item: title, url, formats: { text, html, markdown } });
         });
       } catch (error) {
         console.error(error);
