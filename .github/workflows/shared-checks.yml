@@ -1,0 +1,19 @@
+name: Shared checks
+
+# The checks every MarinOS repo runs. They live in marin-app-shell, so a change there reaches every repo.
+# Dependencies: outside code must be on the approved list (marin-digital-standards/security/dependencies.md).
+# Accessibility: axe-core opens this repo's pages in light and dark.
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    uses: marincountygov/marin-app-shell/.github/workflows/dependencies.yml@main
+  accessibility:
+    uses: marincountygov/marin-app-shell/.github/workflows/accessibility.yml@main
