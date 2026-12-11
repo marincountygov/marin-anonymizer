@@ -326,7 +326,7 @@
     };
   }
 
-  // The Excel reader (311 KB) and the sample-data generator (214 KB) are needed only for an Excel file and for the Synthetic
+  // The Excel reader (336 KB) and the sample-data generator (214 KB) are needed only for an Excel file and for the Synthetic
   // actions, so they are fetched then, once, and not with the page (together they held the page back about a second).
   const libraryLoads = new Map();
   function loadLibrary(file, global) {
