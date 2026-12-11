@@ -283,32 +283,13 @@
 
   async function parseCsv(file) {
     const { text } = await marinReadText(file);
-    return new Promise((resolve, reject) => {
-      window.Papa.parse(text, {
-        header: true,
-        skipEmptyLines: "greedy",
-        complete(results) {
-          try {
-            const fatalError = results.errors.find((error) => error.type !== "FieldMismatch");
-            if (fatalError) throw new Error(fatalError.message || "The CSV file could not be parsed.");
-            const normalized = normalizeRows(results.data, "The CSV file");
-            resolve({
-              data: normalized.rows,
-              headers: normalized.headers,
-              meta: {
-                format: "CSV",
-                warningCount: results.errors.length
-              }
-            });
-          } catch (error) {
-            reject(error);
-          }
-        },
-        error(error) {
-          reject(error instanceof Error ? error : new Error(String(error)));
-        }
-      });
-    });
+    const { records, unevenRows } = window.AnonymizerCsv.parse(text);
+    const normalized = normalizeRows(records, "The CSV file");
+    return {
+      data: normalized.rows,
+      headers: normalized.headers,
+      meta: { format: "CSV", warningCount: unevenRows }
+    };
   }
 
   async function parseJson(file) {
@@ -326,25 +307,23 @@
     };
   }
 
-  // The Excel reader (336 KB) and the sample-data generator (214 KB) are needed only for an Excel file and for the Synthetic
-  // actions, so they are fetched then, once, and not with the page (together they held the page back about a second).
-  const libraryLoads = new Map();
-  function loadLibrary(file, global) {
-    if (window[global]) return Promise.resolve();
-    if (!libraryLoads.has(file)) {
-      libraryLoads.set(file, new Promise((resolve, reject) => {
+  // The Excel reader (336 KB) is needed only for an Excel file, so it is fetched then, once, and not with the page.
+  let excelReader = null;
+  function loadExcelReader() {
+    if (!excelReader) {
+      excelReader = new Promise((resolve, reject) => {
         const script = document.createElement("script");
-        script.src = `libs/${file}`;
+        script.src = "libs/xlsx.full.min.js";
         script.onload = resolve;
-        script.onerror = () => { libraryLoads.delete(file); reject(new Error(`A local library did not load (${file}). Reload the page and try again.`)); };
+        script.onerror = () => { excelReader = null; reject(new Error("The Excel reader did not load. Reload the page and try again.")); };
         document.head.append(script);
-      }));
+      });
     }
-    return libraryLoads.get(file);
+    return excelReader;
   }
 
   async function parseXlsx(file) {
-    await loadLibrary("xlsx.full.min.js", "XLSX");
+    if (!window.XLSX) await loadExcelReader();
     const workbook = window.XLSX.read(await file.arrayBuffer(), { type: "array" });
     if (!workbook.SheetNames.length) throw new Error("The workbook does not contain a worksheet.");
 
@@ -488,7 +467,7 @@
       renderMappings();
       updateProgress(1, 1, "File ready");
       const warningText = parsed.meta.warningCount
-        ? ` The CSV parser reported ${pluralize(parsed.meta.warningCount, "row-length warning")}; review the output carefully.`
+        ? ` ${pluralize(parsed.meta.warningCount, "row")} ${parsed.meta.warningCount === 1 ? "has" : "have"} more or fewer cells than the header; review the output carefully.`
         : "";
       setStatus(`${file.name} is ready. Choose how to anonymize each field.${warningText}`, parsed.meta.warningCount ? "warning" : "success");
       steps.setComplete("upload");
@@ -536,71 +515,74 @@
     setBusy(false);
   }
 
-  function syntheticValue(rule) {
-    const fakerInstance = window.faker;
-    switch (rule) {
-      case "fake_name":
-        return fakerInstance.person?.fullName?.() ?? fakerInstance.name?.findName?.() ?? "Sample Person";
-      case "fake_email":
-        return fakerInstance.internet?.email?.() ?? "sample@example.test";
-      case "fake_phone":
-        return fakerInstance.phone?.number?.() ?? fakerInstance.phone?.phoneNumber?.() ?? "555-0100";
-      case "fake_address":
-        return fakerInstance.location?.streetAddress?.() ?? fakerInstance.address?.streetAddress?.() ?? "100 Sample Street";
-      case "fake_date": {
-        const date = fakerInstance.date?.past?.() ?? new Date(Date.now() - 86400000);
-        return date.toISOString().slice(0, 10);
+  // SHA-256 of the value's UTF-8 text, as lowercase hex. The same value gives the same hash in every download and release.
+  async function hashValue(value) {
+    const input = typeof value === "object" ? canonicalValue(value) : String(value);
+    // Half of a character pair has no UTF-8 form; encoding it would give different values the same hash.
+    if (/\p{Surrogate}/u.test(input)) throw new Error("A value has a broken character and cannot be hashed.");
+    // Browsers leave the hash out of pages that are not on https, localhost or the computer itself.
+    if (!window.crypto?.subtle) throw new Error("Hashing needs a secure page. Open this app with an https address.");
+    const digest = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(input));
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  }
+
+  // The same value gets the same replacement. Different values get different ones while unused samples are easy to find.
+  function syntheticValue(value, rule, cache) {
+    const key = canonicalValue(value);
+    if (!cache.values.has(key)) {
+      let sample = window.AnonymizerSamples.make(rule);
+      for (let tries = 0; rule !== "fake_date" && cache.used.has(sample) && tries < 20; tries += 1) {
+        sample = window.AnonymizerSamples.make(rule);
       }
-      default:
-        throw new Error(`Unknown anonymization action: ${rule}`);
+      cache.used.add(sample);
+      cache.values.set(key, sample);
     }
+    return cache.values.get(key);
   }
 
   function transformValue(value, rule, cache) {
     if (isBlank(value)) return value;
-    if (rule === "hash") {
-      const input = typeof value === "object" ? canonicalValue(value) : String(value);
-      return window.CryptoJS.SHA256(input).toString(window.CryptoJS.enc.Hex);
-    }
+    if (rule === "hash") return hashValue(value);
     if (rule === "redact") return "---REDACTED---";
-
-    const key = canonicalValue(value);
-    if (!cache.has(key)) cache.set(key, syntheticValue(rule));
-    return cache.get(key);
+    return syntheticValue(value, rule, cache);
   }
 
   function createReplacementCaches(mappings) {
     const replacementCaches = new Map();
     mappings.forEach((rule, column) => {
-      if (rule.startsWith("fake_")) replacementCaches.set(`${column}\u0000${rule}`, new Map());
+      if (rule.startsWith("fake_")) replacementCaches.set(`${column}\u0000${rule}`, { values: new Map(), used: new Set() });
     });
     return replacementCaches;
   }
 
   async function transformRows(rows, mappings, replacementCaches, progressState, sheetName = "") {
     const output = [];
-    for (let index = 0; index < rows.length; index += 1) {
-      const sourceRow = rows[index];
-      const newRow = { ...sourceRow };
-      mappings.forEach((rule, column) => {
-        if (!Object.prototype.hasOwnProperty.call(newRow, column)) return;
-        const cache = rule.startsWith("fake_")
-          ? replacementCaches.get(`${column}\u0000${rule}`)
-          : null;
-        newRow[column] = transformValue(newRow[column], rule, cache);
+    for (let start = 0; start < rows.length; start += YIELD_INTERVAL) {
+      const hashes = [];
+      rows.slice(start, start + YIELD_INTERVAL).forEach((sourceRow) => {
+        const newRow = { ...sourceRow };
+        mappings.forEach((rule, column) => {
+          if (!Object.prototype.hasOwnProperty.call(newRow, column)) return;
+          const cache = rule.startsWith("fake_")
+            ? replacementCaches.get(`${column}\u0000${rule}`)
+            : null;
+          const result = transformValue(newRow[column], rule, cache);
+          if (result instanceof Promise) hashes.push(result.then((hash) => { newRow[column] = hash; }));
+          else newRow[column] = result;
+        });
+        output.push(newRow);
+        progressState.completed += 1;
       });
-      output.push(newRow);
-      progressState.completed += 1;
+      // The browser hashes in the background; no row is exported until its hashes are in.
+      await Promise.all(hashes);
 
-      if ((index + 1) % YIELD_INTERVAL === 0 || index + 1 === rows.length) {
-        const context = sheetName ? ` in ${sheetName}` : "";
-        updateProgress(
-          progressState.completed,
-          progressState.total,
-          `${pluralize(progressState.completed, "row")} processed${context}`
-        );
-        await yieldToBrowser();
-      }
+      const context = sheetName ? ` in ${sheetName}` : "";
+      updateProgress(
+        progressState.completed,
+        progressState.total,
+        `${pluralize(progressState.completed, "row")} processed${context}`
+      );
+      await yieldToBrowser();
     }
     return output;
   }
@@ -639,7 +621,7 @@
     if (extension === "json") {
       blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json;charset=utf-8" });
     } else if (extension === "csv") {
-      const csv = window.Papa.unparse(data, { newline: "\r\n" });
+      const csv = window.AnonymizerCsv.stringify(data, state.headers);
       blob = new Blob(["\uFEFF", csv], { type: "text/csv;charset=utf-8" });
     } else {
       throw new Error("The output format is not supported.");
@@ -685,7 +667,6 @@
     setStatus("Anonymizing data...", "info");
 
     try {
-      if ([...mappings.values()].some((rule) => String(rule).startsWith("fake_"))) await loadLibrary("faker.min.js", "faker");
       const filename = safeOutputFilename(state.file.name, state.extension);
       let outputSize;
       let detail = "";
@@ -756,19 +737,6 @@
   elements.resetMappingsButton.addEventListener("click", resetMappings);
   elements.processButton.addEventListener("click", processAndDownload);
 
-  // SheetJS and Faker are fetched when they are needed (loadLibrary), so only these two are checked at the start.
-  const missingLibraries = [
-    ["Papa Parse", window.Papa],
-    ["CryptoJS", window.CryptoJS]
-  ].filter(([, value]) => !value).map(([name]) => name);
-
-  if (missingLibraries.length) {
-    setStatus(`Required local libraries did not load: ${missingLibraries.join(", ")}.`, "danger");
-    elements.chooseFileButton.disabled = true;
-    elements.fileInput.disabled = true;
-  } else {
-    clearStatus();
-  }
-
+  clearStatus();
   updateActionState();
 })();

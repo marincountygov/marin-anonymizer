@@ -43,10 +43,11 @@ python3 "$ROOT_DIR/vendor/marinos/audit-a11y.py" "$ROOT_DIR" --fail
 # The steps come from the shell, and a step that needs the file says so (App Shell 2.19.0).
 python3 "$ROOT_DIR/vendor/marinos/audit-steps.py" "$ROOT_DIR" --fail
 if command -v node >/dev/null 2>&1; then
-  node --check "$ROOT_DIR/assets/app.js"
+  for script in app csv samples; do node --check "$ROOT_DIR/assets/$script.js"; done
   printf 'JavaScript syntax: PASS\n'
+  node "$ROOT_DIR/tests/test_data_files.js"
 else
-  printf 'SKIP: Node is unavailable; JavaScript syntax was not checked.\n' >&2
+  printf 'SKIP: Node is unavailable; JavaScript syntax, CSV reading and sample values were not checked.\n' >&2
 fi
 
 if [[ "$BROWSER_MODE" == "http" ]]; then

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check browser-generated CSV, JSON, and XLSX downloads with invented records only.
 
-The same real application JavaScript and vendored parsers are exercised in both modes:
+The same real application JavaScript and Excel reader are exercised in both modes:
 normal localhost HTTP, or a no-network in-memory page for restricted environments.
 """
 from __future__ import annotations
@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import re
 from contextlib import contextmanager, nullcontext
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -25,12 +26,12 @@ ROOT = Path(__file__).resolve().parents[1]
 CSV_FIXTURE = ROOT / "tests/fixtures/synthetic-records.csv"
 PREFIX = "/marin-anonymizer-test/"
 REDACTED = "---REDACTED---"
+IN_MEMORY_URL = "https://anonymizer.test/"
 SCRIPTS = (
     "vendor/marinos/marinos.js",
-    "libs/papaparse.min.js",
     "libs/xlsx.full.min.js",
-    "libs/crypto-js.min.js",
-    "libs/faker.min.js",
+    "assets/csv.js",
+    "assets/samples.js",
     "assets/app.js",
 )
 
@@ -141,7 +142,10 @@ def make_page(context, base_url: str | None):
         # No browser navigation is possible in some locked-down runners. Inject
         # the actual checked-in HTML, styles, libraries, and app JS into a page.
         html = (ROOT / "index.html").read_text(encoding="utf-8")
-        html = remove_from_html(html, "scripts", "stylesheets")
+        html = remove_from_html(html, "scripts", "stylesheets", "csp")
+        # Browsers offer the built-in hash only to secure pages, so start from an https page answered right here.
+        page.route(IN_MEMORY_URL, lambda route: route.fulfill(content_type="text/html", body="<!doctype html>"))
+        page.goto(IN_MEMORY_URL)
         page.set_content(html)
         for css in ("vendor/marinos/marinos.css", "assets/app.css"):
             page.add_style_tag(content=(ROOT / css).read_text(encoding="utf-8"))
@@ -160,10 +164,9 @@ def make_page(context, base_url: str | None):
         for path in SCRIPTS:
             page.add_script_tag(content=(ROOT / path).read_text(encoding="utf-8"))
 
-    page.wait_for_function("() => !!window.Papa && !!window.CryptoJS")
     if base_url is not None:
-        # Over HTTP the Excel reader and the sample-data generator are not part of the page; they are fetched when needed.
-        require(page.evaluate("() => !window.XLSX && !window.faker"), "The Excel reader and the sample-data generator are not loaded with the page")
+        # Over HTTP the Excel reader is not part of the page; it is fetched when needed.
+        require(page.evaluate("() => !window.XLSX"), "The Excel reader is not loaded with the page")
     page.locator("#choose-file-button").wait_for(state="visible")
     require(page.locator("#app-status-message").count() == 1, "Missing app status region")
     return page, errors
@@ -234,6 +237,85 @@ def anonymize(page, filename: str, mime: str, content: bytes) -> bytes:
     return data
 
 
+def transform(context, base_url, filename: str, mime: str, content: bytes, actions: dict[str, str]) -> tuple[bytes, str]:
+    """Load a file, set an action for each named field, and return the download and the message shown after loading."""
+    page, errors = make_page(context, base_url)
+    try:
+        page.locator("#file-input").set_input_files({"name": filename, "mimeType": mime, "buffer": content})
+        page.locator("#mapping-rows select").first.wait_for()
+        message = page.locator("#app-status-message").inner_text()
+        for field, action in actions.items():
+            page.locator(f'#mapping-rows select[data-column="{field}"]').select_option(action)
+        open_step(page, "download")
+        with page.expect_download(timeout=15000) as download_info:
+            page.locator("#process-button").click()
+        data = download_info.value.path().read_bytes()
+        require(not errors, f"{filename} browser errors: {errors}")
+        return data, message
+    finally:
+        page.close()
+
+
+def csv_rows(data: bytes) -> list[dict[str, str]]:
+    return list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
+
+
+def check_hashes(context, base_url) -> None:
+    """Hashes must never change between releases: files hashed last year have to match files hashed today."""
+    def sha(text: str) -> str:
+        return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+    require(sha("alpha@example.test") == "3258638147d90dfb3cc9a232de1d674d3fd5f76cf2dd75d9247bb96990c1bb59", "The fixed hash changed")
+    # More rows than one batch, so a value cannot land in another row.
+    values = ["alpha@example.test", "0001", "José", "日本語", "😀", " spaced ", "two\nlines", 'a "quote"'] + [f"value {n}" for n in range(600)]
+    for encoding in ("utf-8", "utf-8-sig"):
+        source = io.StringIO()
+        writer = csv.writer(source)
+        writer.writerows([["id", "value"], *enumerate(values)])
+        data, _ = transform(context, base_url, "hash.csv", "text/csv", source.getvalue().encode(encoding), {"value": "hash"})
+        require([(row["id"], row["value"]) for row in csv_rows(data)] == [(str(n), sha(value)) for n, value in enumerate(values)],
+                f"CSV hashes ({encoding}) match SHA-256 of the UTF-8 text, row by row")
+    # A file saved by older Excel is Windows-1252; its values hash as the same text.
+    data, _ = transform(context, base_url, "hash.csv", "text/csv", "id,value\n1,José\n".encode("cp1252"), {"value": "hash"})
+    require(csv_rows(data)[0]["value"] == sha("José"), "Windows-1252 text hashes as the same text")
+
+    records = [{"v": 12.5}, {"v": True}, {"v": False}, {"v": 0}, {"v": {"b": 1, "a": ["é"]}}, {"v": [1, 2]}, {"v": None}, {"v": ""}]
+    expected = [sha("12.5"), sha("true"), sha("false"), sha("0"), sha('object:{"b":1,"a":["é"]}'), sha("object:[1,2]"), None, ""]
+    data, _ = transform(context, base_url, "hash.json", "application/json", json.dumps(records).encode(), {"v": "hash"})
+    require([row["v"] for row in json.loads(data)] == expected, "JSON numbers, true/false and nested values hash as before; blanks stay blank")
+    print("Hashes: PASS (text, numbers, nested values, three encodings)")
+
+
+def check_synthetic_values(context, base_url, rows) -> None:
+    shapes = {
+        "person_name": ("fake_name", r"[A-Z][a-z]+ [A-Z][a-z]+"),
+        "email": ("fake_email", r"[a-z.]+\d+@example\.(com|net|org)"),
+        "service": ("fake_phone", r"\d{3}-555-01\d\d"),
+        "notes": ("fake_address", r"\d+ [A-Z][a-z]+ [A-Z][a-z]+"),
+        "record_id": ("fake_date", r"\d{4}-\d\d-\d\d"),
+    }
+    data, _ = transform(context, base_url, "synthetic-records.csv", "text/csv", CSV_FIXTURE.read_bytes(),
+                        {field: action for field, (action, _) in shapes.items()})
+    actual = csv_rows(data)
+    require(len(actual) == len(rows), "Synthetic values: row count changed")
+    for field, (_, shape) in shapes.items():
+        replacements: dict[str, str] = {}
+        for before, after in zip((row[field] for row in rows), (row[field] for row in actual)):
+            require(bool(re.fullmatch(shape, after)) if before else after == "", f"Synthetic {field}: {before!r} became {after!r}")
+            require(replacements.setdefault(before, after) == after, f"Synthetic {field}: a repeated value gets the same replacement")
+        if field != "record_id":
+            require(len(set(replacements.values())) == len(replacements), f"Synthetic {field}: different values get different replacements")
+    print("Synthetic values: PASS (five kinds)")
+
+
+def check_uneven_csv(context, base_url) -> None:
+    # A short first row must not drop the later fields from the download.
+    data, message = transform(context, base_url, "uneven.csv", "text/csv", b"a,b,c\n1\n2,x,y\n", {"b": "redact"})
+    require(csv_rows(data) == [{"a": "1", "b": "", "c": ""}, {"a": "2", "b": REDACTED, "c": "y"}], f"Uneven rows keep every field: {data!r}")
+    require("1 row has more or fewer cells than the header" in message, f"Uneven rows are reported: {message}")
+    print("Uneven CSV rows: PASS")
+
+
 def run(in_memory: bool) -> None:
     try:
         from playwright.sync_api import sync_playwright
@@ -282,9 +364,8 @@ def run(in_memory: bool) -> None:
                 try:
                     data = anonymize(page, filename, mime, content)
                     if base_url is not None:
-                        # Over HTTP each library is fetched only for the file or action that needs it.
+                        # Over HTTP the Excel reader is fetched only for the file that needs it.
                         require(page.evaluate("() => !!window.XLSX") == (format_name == "XLSX"), f"{format_name}: the Excel reader loads for an Excel file and no other")
-                        require(page.evaluate("() => !window.faker"), f"{format_name}: the sample-data generator is not loaded without a Synthetic action")
                     if format_name == "CSV":
                         require(data.startswith(b"\xef\xbb\xbf"), "CSV output lost UTF-8 BOM")
                         actual = list(csv.DictReader(io.StringIO(data.decode("utf-8-sig"), newline="")))
@@ -307,25 +388,11 @@ def run(in_memory: bool) -> None:
                     print(f"{format_name}: PASS (downloaded bytes and unchanged fields verified)")
                 finally:
                     page.close()
+            check_hashes(context, base_url)
+            check_synthetic_values(context, base_url, rows)
+            check_uneven_csv(context, base_url)
             require(not network_writes, f"Unexpected HTTP writes: {network_writes}")
         finally:
-            if base_url is not None:
-                # A Synthetic action fetches the sample-data generator, and the values it writes are not the originals.
-                page, errors = make_page(context, base_url)
-                page.locator("#file-input").set_input_files({"name": "synthetic-records.csv", "mimeType": "text/csv", "buffer": CSV_FIXTURE.read_bytes()})
-                page.locator('#mapping-rows select[data-column="person_name"]').wait_for()
-                page.locator('#mapping-rows select[data-column="person_name"]').select_option("fake_name")
-                require(page.evaluate("() => !window.faker"), "Choosing a Synthetic action does not load the generator until the file is processed")
-                open_step(page, "download")
-                with page.expect_download(timeout=15000) as download_info:
-                    page.locator("#process-button").click()
-                actual = list(csv.DictReader(io.StringIO(download_info.value.path().read_bytes().decode("utf-8-sig"), newline="")))
-                require(page.evaluate("() => !!window.faker"), "The sample-data generator was fetched for the Synthetic action")
-                original = [row["person_name"] for row in rows]
-                pairs = list(zip(original, [row["person_name"] for row in actual]))
-                require(all(after and after not in original and after != REDACTED for before, after in pairs if before), f"Synthetic names replace the originals: {pairs}")
-                require(all(after == "" for before, after in pairs if not before), f"A blank stays blank: {pairs}")
-                require(not errors, f"No page errors: {errors}")
             browser.close()
     print(f"Marin Anonymizer browser tests: PASS ({'in-memory' if in_memory else 'HTTP'} mode)")
 

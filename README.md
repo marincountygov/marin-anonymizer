@@ -36,7 +36,7 @@ The XLSX output is a new data-only workbook. When all worksheets are selected, t
 - **Synthetic street address**
 - **Synthetic past date**
 
-Repeated source values in the same field receive the same synthetic replacement during one download. Synthetic mappings are not stored and will differ after a reload or a later download.
+Repeated source values in the same field receive the same synthetic replacement during one download. Different values get different replacements, except dates, and except in very large files that use up the sample names. Synthetic mappings are not stored and will differ after a reload or a later download.
 
 ## Important security limitation
 
@@ -48,18 +48,21 @@ Marin Anonymizer follows the [MarinOS security standard](https://github.com/mari
 
 ## Local dependencies
 
-Runtime files are bundled under `libs/`:
+The app carries one outside library, the Excel reader, under `libs/`:
 
-- Papa Parse 5.4.1
 - SheetJS 0.20.3
-- CryptoJS 4.1.1
-- Faker 3.1.0 browser build
 
-Do not replace these files with runtime CDN references. The app includes compatibility code for the bundled Faker 3.1.0 API as well as newer Faker browser APIs.
+Do not replace it with a runtime CDN reference. The rest is the browser's own code or ours:
+
+- Hashing uses the browser's built-in SHA-256. Browsers offer it on https pages, on localhost and for a file opened from your computer, not on plain http pages.
+- `assets/csv.js` reads and writes CSV text.
+- `assets/samples.js` makes the synthetic values. Names and streets are made up, emails use the example domains, and phone numbers use 555-01xx, which is set aside for fiction.
+
+Hash values must stay the same from one release to the next, so people can match files hashed at different times. The browser test checks them.
 
 ## Tests
 
-Run the existing static checks (Python 3 and optional Node.js):
+Run the static checks (Python 3) and the CSV and sample-value tests (optional Node.js):
 
 ```sh
 bash scripts/check.sh
@@ -73,9 +76,9 @@ python3 -m playwright install chromium
 bash scripts/check.sh --browser
 ```
 
-The browser test serves the app from a localhost URL subpath, uploads only the invented records in `tests/fixtures/synthetic-records.csv`, then downloads and independently checks the resulting CSV, JSON, and XLSX files. It verifies redaction, unsalted SHA-256 output, blanks, leading-zero IDs, unchanged fields, and the names and hidden state of XLSX worksheets. The JSON and XLSX inputs are generated from the same fixture at test time. No selected data is uploaded to a remote server.
+The browser test serves the app from a localhost URL subpath, uploads only the invented records in `tests/fixtures/synthetic-records.csv`, then downloads and independently checks the resulting CSV, JSON, and XLSX files. It verifies redaction, unsalted SHA-256 output, synthetic values, blanks, leading-zero IDs, unchanged fields, and the names and hidden state of XLSX worksheets. The JSON and XLSX inputs are generated from the same fixture at test time. No selected data is uploaded to a remote server.
 
-If the runner blocks browser navigation to localhost, run `bash scripts/check.sh --browser-in-memory` instead. This uses the same checked-in HTML, app code, and vendored JavaScript libraries inside an in-memory browser page. **This fallback tests the data transformations and downloads but does not test HTTP loading, asset URL routing, or Content Security Policy enforcement.** To use a specific installed browser, set `CHROMIUM_EXECUTABLE=/path/to/chromium`.
+If the runner blocks browser navigation to localhost, run `bash scripts/check.sh --browser-in-memory` instead. This uses the same checked-in HTML, app code, and Excel reader inside an in-memory browser page. **This fallback tests the data transformations and downloads but does not test HTTP loading, asset URL routing, or Content Security Policy enforcement.** To use a specific installed browser, set `CHROMIUM_EXECUTABLE=/path/to/chromium`.
 
 ## MarinOS integration
 
