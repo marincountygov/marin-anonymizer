@@ -51,7 +51,7 @@ Marin Anonymizer follows the [MarinOS security standard](https://github.com/mari
 Runtime files are bundled under `libs/`:
 
 - Papa Parse 5.4.1
-- SheetJS 0.18.5
+- SheetJS 0.20.3
 - CryptoJS 4.1.1
 - Faker 3.1.0 browser build
 
