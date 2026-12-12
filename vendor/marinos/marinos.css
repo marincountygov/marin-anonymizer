@@ -215,6 +215,8 @@
   }
 
   :root:not([data-theme]) {
+    /* Pico's gray here is 4.11:1 on a card: captions and the name of a chosen file. */
+    --pico-muted-color: var(--app-muted);
     --pico-form-element-border-color: var(--app-control-border);
     --pico-primary: var(--app-link);
     --pico-primary-hover: var(--app-link-hover);
@@ -226,6 +228,7 @@
 }
 
 [data-theme=dark] {
+  --pico-muted-color: var(--app-muted);
   --app-primary-bg: #8fcaff;
   --app-primary-bg-hover: #b9dcff;
   --app-on-primary: #101418;
@@ -317,6 +320,14 @@ h6,
 
 a[href^="mailto:"] {
   overflow-wrap: anywhere;
+}
+
+/* A long path or name in code (vendor/marinos/) wraps on a narrow screen with large text.
+   Pico draws code as an inline block, so it needs a width limit; break-word, not anywhere, so a table column
+   holding code keeps its width. */
+code {
+  max-width: 100%;
+  overflow-wrap: break-word;
 }
 
 .link-context-icon {
@@ -2194,7 +2205,7 @@ marin-search {
 
 .demo-token-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
   gap: 0.75rem;
   padding: 0;
   list-style: none;
@@ -2693,6 +2704,76 @@ marin-search {
   }
 }
 
+/* Tabs: a row of buttons, or links, that switch the view (List, Calendar, Map). The chosen one is solid, a shape as well as
+   a color. Its words are the same weight as the others, so no tab moves or changes width when another is chosen. */
+.tab-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.tab-button {
+  width: auto;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  min-height: 2.25rem;
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border: 0;
+  border-radius: var(--pico-border-radius);
+  background: none;
+  box-shadow: none;
+  color: var(--app-muted);
+  font-size: inherit;
+  cursor: pointer;
+}
+
+a.tab-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.tab-button:hover {
+  color: var(--app-accent);
+}
+
+.tab-button:focus-visible {
+  outline: 2px solid var(--app-accent);
+  outline-offset: 1px;
+}
+
+.tab-button:is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]) {
+  background: var(--app-accent);
+  color: #ffffff;
+}
+
+/* Dark mode's accent is a light blue, where white text is 1.7:1; dark text is 10.6:1. */
+@media (prefers-color-scheme: dark) {
+  .tab-button:is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]) {
+    color: #101418;
+  }
+}
+
+/* High contrast drops the solid background, so the chosen tab has an outline. It is a border that every tab keeps room for,
+   so nothing moves, and the focus ring outside it still shows which tab has focus. */
+@media (forced-colors: active) {
+  .tab-button {
+    border: 2px solid Canvas;
+  }
+
+  .tab-button:is([aria-selected="true"], [aria-pressed="true"], [aria-current="page"], [aria-current="step"]) {
+    border-color: Highlight;
+  }
+
+  .tab-button:focus-visible {
+    outline-color: CanvasText;
+  }
+}
+
 /* Reviewed corrections to the pinned Marin UI 1.19.0 input.
    Remove these only after a reviewed upstream update includes equivalent fixes.
    SVG paint/stroke declarations are removed by build.py's strict adapter so
@@ -2746,7 +2827,7 @@ marin-search {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.8.0: component integration only.
+/* Marin App Shell 3.9.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -2967,8 +3048,11 @@ a.action-button[role="button"] {
   cursor: pointer;
 }
 
-/* A button on a line of its own (Show more) wraps its words when the text is large and the screen narrow. */
-p > .action-button {
+/* A button on a line of its own (Show more), or in a row of actions, wraps its words when the text is large and the
+   screen narrow. */
+p > .action-button,
+.app-actions > .action-button,
+.app-empty > .action-button {
   max-width: 100%;
   white-space: normal;
 }
@@ -3090,57 +3174,6 @@ a.action-button[role="button"][hidden] {
 .dialog-actions > button:not(.action-button) {
   width: auto;
   margin: 0;
-}
-
-/* Tabs: a row of buttons that switch the view (List, Calendar, Map). The chosen tab is solid, with text and
-   color together, never color alone. Use role="tablist" on .tab-list and role="tab" with aria-selected on each. */
-.tab-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1rem;
-  padding-bottom: 0.5rem;
-  border-bottom: 1px solid var(--app-border);
-}
-
-.tab-button {
-  width: auto;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  min-height: 2.25rem;
-  margin: 0;
-  padding: 0.375rem 0.75rem;
-  border: 0;
-  border-radius: var(--pico-border-radius);
-  background: none;
-  box-shadow: none;
-  color: var(--app-muted);
-  font-size: inherit;
-  cursor: pointer;
-}
-
-.tab-button:hover {
-  color: var(--app-accent);
-}
-
-.tab-button:focus-visible {
-  outline: 2px solid var(--app-accent);
-  outline-offset: 1px;
-}
-
-.tab-button[aria-selected="true"],
-.tab-button[aria-pressed="true"] {
-  background: var(--app-accent);
-  color: #ffffff;
-  font-weight: 700;
-}
-
-/* Dark mode's accent is a light blue, where white text is 1.7:1; dark text is 10.6:1. */
-@media (prefers-color-scheme: dark) {
-  .tab-button[aria-selected="true"],
-  .tab-button[aria-pressed="true"] {
-    color: #101418;
-  }
 }
 
 /* Filter chips: small toggle buttons that narrow a list (Required, Permitted). aria-pressed says which are on;

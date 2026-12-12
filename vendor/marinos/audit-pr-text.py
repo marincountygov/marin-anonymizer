@@ -164,8 +164,9 @@ def problems(title: str, body: str) -> list[str]:
 
     sentences = [plain(text) for _, text in shown if text]
     level, words = grade(sentences)
+    level = round(level, 1)  # judge the number the message shows, so "grade 8.0" never fails a limit of 8
     if words >= GRADE_MIN_WORDS and level > GRADE_MAX:
-        found.append(f"Reading level: grade {level:.0f}. Use shorter words and sentences to reach grade {GRADE_MAX}.")
+        found.append(f"Reading level: grade {level:.1f}. Use shorter words and sentences to reach grade {GRADE_MAX}.")
     return found
 
 
