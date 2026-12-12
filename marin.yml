@@ -10,7 +10,7 @@ project:
   status: beta
 
 platform:
-  shell: 3.8.0
+  shell: 3.9.0
 
 deployment:
   target: github-pages
