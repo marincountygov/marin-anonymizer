@@ -6,17 +6,24 @@
     return;
   }
 
-  const SHELL_VERSION = "3.9.0";
+  const SHELL_VERSION = "3.10.0";
   const MARIN_UI_VERSION = "2.4.2";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
-  // Google Lighthouse accessibility results for every MarinOS app, written
-  // by marin-os's scripts/lighthouse.js. One shared file, keyed by catalog id.
-  const LIGHTHOUSE_URL = `${MARINOS_URL}data/lighthouse.json`;
-  // Languages, dependencies, bundled components and declared AI use for every
-  // MarinOS app, written by marin-os's scripts/tech.js. SBOM files sit beside it.
-  const TECH_URL = `${MARINOS_URL}data/tech.json`;
+  // The data address: where the weekly MarinOS Tech and Lighthouse files are published (marin-data's data branch,
+  // deployed with its main). To host them elsewhere, change only this. On your machine, marin-data's own server holds
+  // a copy: bash scripts/get-data.sh there, then python3 -m http.server 8050. App code reads it as window.marinDataUrl.
+  const DATA_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+    ? "http://localhost:8050/data/"
+    : "https://marincountygov.github.io/marin-data/data/";
+  window.marinDataUrl = DATA_URL;
+  // Google Lighthouse accessibility results for every MarinOS app, written by marin-data's
+  // scripts/marinos/lighthouse.js. One shared file, keyed by catalog id.
+  const LIGHTHOUSE_URL = `${DATA_URL}lighthouse/lighthouse.json`;
+  // Languages, dependencies, bundled components and declared AI use for every MarinOS app, written by
+  // marin-data's scripts/marinos/tech.js. An SBOM's path in it is relative to the data address.
+  const TECH_URL = `${DATA_URL}tech/tech.json`;
   const WCAG_URL = "https://www.w3.org/TR/WCAG22/";
   const FEEDBACK_URL = "https://form.asana.com/?k=qVUT83d5DBmlDiIyi-WAyQ&d=23133298259496";
   const SECURITY_STANDARD_URL =
@@ -633,7 +640,7 @@
           status.textContent = loadingMessage();
           const content = document.createElement("div");
           content.dataset.accessibilityContent = "";
-          // The score is read live from marin-os's data/lighthouse.json,
+          // The score is read live from lighthouse/lighthouse.json at the data address,
           // looked up by this app's catalog id (app-id attribute, the
           // header's app-id, or <body data-app-id>; else matched by URL).
           section.dataset.accessibilityScores = "";
@@ -696,7 +703,7 @@
           status.textContent = loadingMessage();
           const content = document.createElement("div");
           content.dataset.techContent = "";
-          // Read live from marin-os's data/tech.json by catalog id (app-id
+          // Read live from tech/tech.json at the data address by catalog id (app-id
           // attribute, the header's app-id, or <body data-app-id>; else URL).
           section.dataset.techData = "";
           section.dataset.techAppId = normalizedAttribute(this, "app-id");
@@ -6057,8 +6064,7 @@
     if (!status || !content) return;
 
     const STALE_AFTER_DAYS = 14;
-    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    const scoresUrl = isLocal ? "http://localhost:8935/data/lighthouse.json" : LIGHTHOUSE_URL;
+    const scoresUrl = LIGHTHOUSE_URL;
     let loaded = false;
 
     function formatDate(iso) {
@@ -6155,8 +6161,7 @@
     const content = section.querySelector("[data-tech-content]");
     if (!status || !content) return;
 
-    const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
-    const base = isLocal ? "http://localhost:8935/" : MARINOS_URL;
+    const base = DATA_URL;
     const ECOSYSTEMS = { npm: "npm", githubactions: "GitHub Actions", pypi: "PyPI", github: "GitHub" };
     // MarinOS nests several apps' Tech details on one page, so the block's
     // headings start at data-tech-heading-level (default 3) instead of fixed h3.
@@ -6212,7 +6217,7 @@
       return wrap;
     };
 
-    // Mirrors scripts/tech.js: the root package is the repository itself, and
+    // Mirrors marin-data's scripts/marinos/tech.js: the root package is the repository itself, and
     // direct dependencies are the ones the root depends on.
     function dependencyRows(doc) {
       const relationships = doc.relationships || [];
@@ -6412,7 +6417,7 @@
       if (loaded) return;
       status.textContent = loadingMessage();
       try {
-        const [appId, response] = await Promise.all([resolveAppId(), fetch(isLocal ? `${base}data/tech.json` : TECH_URL, { cache: "no-store" })]);
+        const [appId, response] = await Promise.all([resolveAppId(), fetch(TECH_URL, { cache: "no-store" })]);
         loaded = true;
         if (response.status === 404) {
           status.textContent = "Technology information hasn't been collected yet.";
