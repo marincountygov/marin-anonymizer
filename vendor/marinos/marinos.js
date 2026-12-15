@@ -6,7 +6,7 @@
     return;
   }
 
-  const SHELL_VERSION = "3.10.0";
+  const SHELL_VERSION = "3.11.0";
   const MARIN_UI_VERSION = "2.4.2";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
@@ -5170,11 +5170,13 @@
     window.addEventListener("hashchange", showSubtab);
   });
 
-  // Updates: any [data-updates-repo="repo"] section loads that repo's merged pull requests from the GitHub API the first
-  // time it becomes visible, and draws them into its own [data-updates-list]: newest first, 10 at a time, up to 100.
-  // Each card is the pull request's title, linked to it, the date it merged and its list of updates. Visibility is
-  // watched through the section's `hidden` attribute, so it works with any tab routing and needs no page script. A bare
-  // repo name means marincountygov/<repo>; "owner/repo" overrides it. [data-app-name] on the section sets the status
+  // Updates: any [data-updates-repo="repo"] section loads that repo's merged pull requests the first time it becomes
+  // visible, and draws them into its own [data-updates-list]: newest first, 10 at a time, up to 100. They are read from
+  // updates/<repo>.json at the data address, which marin-data's daily job saves from GitHub, so no visitor's browser
+  // calls GitHub; a new update shows within a day. Each card is the pull request's title, linked to it, the date it
+  // merged and its list of updates. Visibility is watched through the section's `hidden` attribute, so it works with any
+  // tab routing and needs no page script. The job covers marincountygov's public marin- repositories, so the value is a
+  // repo name; "marincountygov/<repo>" also works. [data-app-name] on the section sets the status
   // line ("App Name release notes.") and the kicker on a copied card. The words follow
   // marin-digital-standards/content-design/release-notes.md, which audit-pr-text.py checks on every pull request.
   const UPDATES_FIRST = 10;
@@ -5290,10 +5292,10 @@
 
     function draw(pull) {
       const { title, points } = marinUpdatePoints(pull.title, pull.body);
-      const merged = new Date(pull.merged_at);
+      const merged = new Date(pull.mergedAt);
       const date = merged.toLocaleString([], { year: "numeric", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
       const kickerDate = merged.toLocaleString([], { year: "numeric", month: "short", day: "numeric" });
-      const url = pull.html_url || `https://github.com/${owner}/pulls?q=is%3Amerged`;
+      const url = /^https:\/\/github\.com\//.test(pull.url || "") ? pull.url : `https://github.com/${owner}/pulls?q=is%3Amerged`;
       const body = points.length ? `<ul>${points.map((point) => `<li>${escapeHtml(point)}</li>`).join("")}</ul>` : "";
       // A card copied on its own (pasted into a chat or an email) loses the page that says which app it is about, so the
       // copy carries the app's name and the date, and a link back to the app. The title is a link only on the page.
@@ -5324,15 +5326,13 @@
       list.replaceChildren();
       section.querySelector("[data-updates-more]")?.remove();
       try {
-        // One request: the 100 pull requests changed last. Only the ones merged into the main branch are updates.
-        const response = await fetch(`https://api.github.com/repos/${owner}/pulls?state=closed&sort=updated&direction=desc&per_page=100`, {
-          headers: { Accept: "application/vnd.github+json" },
-        });
-        if (!response.ok) throw new Error(`GitHub API error: ${response.status}`);
+        // One file, already limited to pull requests merged into the main branch, newest first.
+        const response = await fetch(`${DATA_URL}updates/${encodeURIComponent(repoName)}.json`);
+        if (!response.ok) throw new Error(`Updates file error: ${response.status}`);
         const data = await response.json();
-        const pulls = (Array.isArray(data) ? data : [])
-          .filter((pull) => pull?.merged_at && (!pull.base?.repo?.default_branch || pull.base.ref === pull.base.repo.default_branch))
-          .sort((a, b) => Date.parse(b.merged_at) - Date.parse(a.merged_at))
+        const pulls = (Array.isArray(data?.updates) ? data.updates : [])
+          .filter((pull) => pull?.mergedAt && !Number.isNaN(Date.parse(pull.mergedAt)))
+          .sort((a, b) => Date.parse(b.mergedAt) - Date.parse(a.mergedAt))
           .slice(0, UPDATES_MAX);
         if (!pulls.length) {
           if (status) status.textContent = "No updates yet.";
