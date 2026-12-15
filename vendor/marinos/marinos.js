@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "3.12.0";
-  const MARIN_UI_VERSION = "2.5.0";
+  const SHELL_VERSION = "3.13.0";
+  const MARIN_UI_VERSION = "2.5.1";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -2910,34 +2910,16 @@
     const el = root.matches(".marin-chart") ? root : root.querySelector(".marin-chart");
     return el?.marinChart?.data ? el.marinChart : null;
   }
-  // A Chart.js chart's data as rows: a header (the axis, then each series), then one row for each label.
-  function chartOf(root) {
-    const canvas = canvasOf(root);
-    const chart = canvas && window.Chart?.getChart?.(canvas);
-    return chart?.data?.datasets?.length ? chart : null;
-  }
-  function chartRows(chart) {
-    const { labels = [], datasets } = chart.data;
-    const value = (point) => (point && typeof point === "object" ? point.y ?? point.r ?? point.value ?? "" : point ?? "");
-    const axis = chart.options?.scales?.x?.title?.text || chart.options?.scales?.y?.title?.text || "Label";
-    const count = Math.max(labels.length, ...datasets.map((set) => set.data?.length || 0));
-    return [
-      [axis, ...datasets.map((set, i) => set.label || (datasets.length > 1 ? `Series ${i + 1}` : "Value"))],
-      ...Array.from({ length: count }, (_, i) => [String(labels[i] ?? i + 1), ...datasets.map((set) => String(value(set.data?.[i])))]),
-    ];
-  }
   // The rows Text (tab-separated), CSV and JSON are made from: the table in `root`, else its chart's data.
-  // A chart group offers them as soon as its canvas is there; pressed before the chart is drawn, it says so.
+  // A chart group offers them as soon as its chart box is there; pressed before the chart is drawn, it says so.
   function dataRowsOf(root) {
     const native = nativeChartOf(root);
     if (native) return native.rows();
     const table = tableOf(root);
     if (table) return tableRows(table);
-    const chart = chartOf(root);
-    if (chart) return chartRows(chart);
     throw Object.assign(new Error("No table or chart data."), { marinMessage: "The chart is not drawn yet. Try again in a moment." });
   }
-  const hasData = (root, context) => Boolean(nativeChartOf(root) || tableOf(root) || chartOf(root) || (context === "chart" && (canvasOf(root) || root?.querySelector("[data-chart]"))));
+  const hasData = (root, context) => Boolean(nativeChartOf(root) || tableOf(root) || (context === "chart" && root?.querySelector("[data-chart]")));
   const markdownCell = (value) => String(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
   function rowsToMarkdown(rows) {
     const [head, ...body] = rows;
@@ -2982,9 +2964,7 @@
       make: (root, skip) => {
         const words = contentFormats(root, skip).markdown;
         const native = nativeChartOf(root);
-        if (native) return [words.trim(), rowsToMarkdown(native.rows())].filter(Boolean).join("\n\n");
-        const chart = !tableOf(root) && chartOf(root);
-        return chart ? [words.trim(), rowsToMarkdown(chartRows(chart))].filter(Boolean).join("\n\n") : words;
+        return native ? [words.trim(), rowsToMarkdown(native.rows())].filter(Boolean).join("\n\n") : words;
       },
     },
     tsv: { has: hasData, make: (root) => dataRowsOf(root).map((row) => row.join("\t")).join("\n") },
@@ -2999,7 +2979,7 @@
     image: { has: (root, context) => Boolean(canvasOf(root) || imageOf(root) || nativeChartOf(root) || (context === "chart" && root?.querySelector("[data-chart]"))), make: (root) => pngOf(root) },
     png: { has: (root, context) => Boolean(canvasOf(root) || imageOf(root) || nativeChartOf(root) || (context === "chart" && root?.querySelector("[data-chart]"))), make: (root) => pngOf(root) },
     svg: {
-      has: (root, context) => Boolean(nativeChartOf(root) || svgOf(root) || (context === "chart" && root?.querySelector("[data-chart]:not([data-chart-lib])"))),
+      has: (root, context) => Boolean(nativeChartOf(root) || svgOf(root) || (context === "chart" && root?.querySelector("[data-chart]"))),
       make: (root) => nativeChartOf(root)?.svgText() || new XMLSerializer().serializeToString(svgOf(root)),
     },
     original: {
@@ -5706,9 +5686,8 @@
     });
   });
 
-  // Charts: the app's chart cards. Drawn by marincharts.js, which ships beside this file and loads when the first chart is
-  // shown. A chart that still names data-chart-lib is drawn with the page's own copy of Chart.js, until its app moves.
-  //   data-chart-lib    optional, and going away. Address of chart.min.js.
+  // Charts: the app's chart cards, drawn by marincharts.js, which ships beside this file and loads when the first chart is
+  // shown. No chart library is loaded: an app never names one (audit-charts.py fails if one comes back).
   //   data-chart-title  required. The card's heading.
   //   data-kind         "line" (default; counts per day, or per month) or "bar" (ranked, horizontal).
   //   data-date         line. Field holding each record's date; data-bucket is "day" (default) or "month".
@@ -5718,9 +5697,9 @@
   //   data-top          bar. Most bars drawn (default 10).
   //   data-hidden-path  optional. As for key numbers.
   // Amounts the page already holds (a budget): data-inline names a <script type="application/json"> in the
-  // page, { labels: [...], series: [{ name, values: [...] }], format: "currency" | "number", summary: "..." },
-  // instead of data-src. Then data-kind is "columns" (vertical), "bars" (horizontal) or "pie" (the first series as shares of a whole), data-stacked stacks
-  // the series, and nothing is fetched except Chart.js. With marincharts.js, "pie" and data-stacked are not drawn yet.
+  // page, { labels: [...], series: [{ name, values: [...] }], format: "currency" | "number" },
+  // instead of data-src. Then data-kind is "columns" (vertical) or "bars" (horizontal), and nothing is fetched except
+  // marincharts.js. Pie charts ("pie") and stacked series (data-stacked) are not drawn yet.
   //   data-axis         optional. The first column's name in the chart's table, CSV and JSON.
   //   data-unit         optional. What the values are in ("Mentions per day"), shown on the value axis.
   //   data-table        "none" leaves out the chart's "Data table", for a page that shows the same table beside it.
@@ -5749,24 +5728,10 @@
       return window.marinChart(element, spec);
     };
   }
-  const chartLoads = new Map();
-  const loadChartLib = (src) => {
-    if (typeof window.Chart !== "undefined") return Promise.resolve();
-    if (!chartLoads.has(src)) {
-      chartLoads.set(src, new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = src;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error(`${src}: could not load the chart library`));
-        document.head.append(script);
-      }));
-    }
-    return chartLoads.get(src);
-  };
-
   document.querySelectorAll("[data-chart]").forEach((box) => {
     if ((!box.dataset.src && !box.dataset.inline) || !box.dataset.chartTitle) return;
-    const native = !box.dataset.chartLib;
+    // audit-charts: allow (the shell tells an app still naming a library to remove it)
+    if (box.dataset.chartLib) componentWarning(box, "data-chart-lib is no longer used: marincharts.js draws every chart. Remove the attribute and the app's copy of the library.");
     const appName = box.dataset.appName || "chart";
     const inlineKind = ["columns", "bars", "pie"].includes(box.dataset.kind) ? box.dataset.kind : "";
     const kind = box.dataset.kind === "bar" ? "bar" : "line";
@@ -5775,19 +5740,14 @@
     const heading = document.createElement("h3");
     heading.textContent = box.dataset.chartTitle;
     const status = statusLine("chartStatus");
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", box.dataset.chartTitle);
-    canvas.hidden = true;
-    card.append(heading, status, canvas);
+    const plotBox = document.createElement("div");
+    card.append(heading, status, plotBox);
     box.replaceChildren(card);
     // The chart's own buttons (<marin-actions context="chart"> beside the box in its .chart-block) go in the card,
     // under its heading, as on a card the app draws itself.
     const block = box.parentElement;
     const buttons = block?.querySelector(":scope > marin-actions[context=chart]");
     if (buttons && block.querySelectorAll("[data-chart]").length === 1) heading.after(buttons);
-    const plotBox = document.createElement("div");
-    if (native) canvas.replaceWith(plotBox);
     // marincharts.js draws the chart; it says itself when there is nothing to draw.
     async function drawNative(spec) {
       await loadCharts();
@@ -5834,114 +5794,15 @@
       return date.toLocaleDateString("en-US", key.length === 7 ? { month: "short", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", timeZone: "UTC" });
     };
 
-    // Colors that stay apart for people who see color differently (Okabe and Ito); the series are also named
-    // in the legend, so color is never the only signal.
-    const seriesColors = ["#0072B2", "#E69F00", "#009E73", "#D55E00", "#CC79A7", "#56B4E9", "#8c6d1f", "#555555", "#999999"];
-    const amountText = (value, format, short) => {
-      if (format === "currency") {
-        const sign = value < 0 ? "−" : "";
-        const abs = Math.abs(value);
-        if (short && abs >= 1e6) return `${sign}$${(abs / 1e6).toFixed(abs >= 1e8 ? 0 : 1).replace(/\.0$/, "")}M`;
-        if (short && abs >= 1e3) return `${sign}$${Math.round(abs / 1e3)}K`;
-        return `${sign}$${abs.toLocaleString("en-US")}`;
-      }
-      return value.toLocaleString("en-US", { maximumFractionDigits: 2 });
-    };
     async function drawInline() {
       const holder = document.getElementById(box.dataset.inline);
       const spec = holder ? JSON.parse(holder.textContent) : null;
-      if (native) {
-        if (inlineKind === "pie" || box.hasAttribute("data-stacked")) {
-          componentWarning(box, "marincharts.js does not draw pie or stacked charts yet; keep data-chart-lib for this chart.");
-          status.textContent = box.dataset.emptyText || "Nothing to show yet.";
-          return;
-        }
-        await drawNative({ kind: inlineKind, labels: spec?.labels, series: spec?.series, format: spec?.format, unit: spec?.unit || box.dataset.unit });
-        return;
-      }
-      await loadChartLib(box.dataset.chartLib);
-      if (!spec || !Array.isArray(spec.labels) || !spec.labels.length || !Array.isArray(spec.series) || !spec.series.length) {
+      if (inlineKind === "pie" || box.hasAttribute("data-stacked")) {
+        componentWarning(box, "marincharts.js does not draw pie or stacked charts yet.");
         status.textContent = box.dataset.emptyText || "Nothing to show yet.";
         return;
       }
-      const format = spec.format || "number";
-      if (inlineKind === "pie") {
-        // One series as shares of a whole: slices from the largest, each named in the legend with its share, and its
-        // amount and percentage in the tooltip. A zero or negative value has no slice.
-        const slices = spec.labels.map((label, index) => [label, Number(spec.series[0].values[index]) || 0]).filter(([, value]) => value > 0).sort((a, b) => b[1] - a[1]);
-        const whole = slices.reduce((sum, [, value]) => sum + value, 0);
-        if (!slices.length) {
-          status.textContent = box.dataset.emptyText || "Nothing to show yet.";
-          return;
-        }
-        const share = (value) => `${((value / whole) * 100).toFixed(value / whole < 0.1 ? 1 : 0)}%`;
-        canvas.setAttribute("aria-label", `${box.dataset.chartTitle}. ${spec.summary || `${slices[0][0]} is the largest share, ${share(slices[0][1])} of ${amountText(whole, format)}.`}`);
-        window.Chart.defaults.color = getComputedStyle(card).color;
-        window.Chart.defaults.borderColor = getComputedStyle(card).borderTopColor;
-        const wrapPie = document.createElement("div");
-        wrapPie.style.position = "relative";
-        // Many slices: the legend goes underneath, in as many rows as it needs, so no name is cut off.
-        const many = slices.length > 8;
-        wrapPie.style.height = many ? `${300 + slices.length * 14}px` : "320px";
-        canvas.replaceWith(wrapPie);
-        wrapPie.append(canvas);
-        status.hidden = true;
-        canvas.hidden = false;
-        new window.Chart(canvas, {
-          type: "pie",
-          data: { labels: slices.map(([label]) => label), datasets: [{ data: slices.map(([, value]) => value), backgroundColor: slices.map((_, index) => seriesColors[index % seriesColors.length]), borderColor: getComputedStyle(card).backgroundColor, borderWidth: 2 }] },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: true, position: many ? "bottom" : "right", labels: { generateLabels: (chart) => chart.data.labels.map((label, index) => ({ text: `${label}, ${share(chart.data.datasets[0].data[index])}`, fillStyle: chart.data.datasets[0].backgroundColor[index], strokeStyle: chart.data.datasets[0].backgroundColor[index], hidden: false, index })) } },
-              tooltip: { callbacks: { label: (item) => `${item.label}: ${amountText(item.parsed, format)} (${share(item.parsed)})` } },
-            },
-          },
-        });
-        return;
-      }
-      const horizontal = inlineKind === "bars";
-      const stacked = box.hasAttribute("data-stacked");
-      const many = spec.series.length > 1;
-      let summary = spec.summary;
-      if (!summary) {
-        const first = spec.series[0];
-        const top = first.values.indexOf(Math.max(...first.values));
-        summary = many
-          ? `${spec.series.map((one) => `${one.name} totals ${amountText(one.values.reduce((a, b) => a + b, 0), format)}`).join("; ")}.`
-          : `Largest: ${spec.labels[top]} at ${amountText(first.values[top], format)}, of ${spec.labels.length} shown.`;
-      }
-      canvas.setAttribute("aria-label", `${box.dataset.chartTitle}. ${summary}`);
-      window.Chart.defaults.color = getComputedStyle(card).color;
-      window.Chart.defaults.borderColor = getComputedStyle(card).borderTopColor;
-      // Horizontal bars get a row each; the chart's box grows with them.
-      const wrap = document.createElement("div");
-      wrap.style.position = "relative";
-      wrap.style.height = horizontal ? `${Math.max(160, spec.labels.length * (many && !stacked ? 20 * spec.series.length : 28) + 64)}px` : "320px";
-      canvas.replaceWith(wrap);
-      wrap.append(canvas);
-      status.hidden = true;
-      canvas.hidden = false;
-      const valueAxis = { beginAtZero: true, stacked, ticks: { callback: (value) => amountText(value, format, true) } };
-      const labelAxis = { stacked, grid: { display: false } };
-      new window.Chart(canvas, {
-        type: "bar",
-        data: {
-          labels: spec.labels,
-          datasets: spec.series.map((one, index) => ({ label: one.name, data: one.values, backgroundColor: seriesColors[index % seriesColors.length], borderColor: seriesColors[index % seriesColors.length] })),
-        },
-        options: {
-          indexAxis: horizontal ? "y" : "x",
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { display: many, position: "bottom" },
-            tooltip: { callbacks: { label: (item) => `${item.dataset.label}: ${amountText(item.parsed[horizontal ? "x" : "y"], format)}` } },
-          },
-          scales: horizontal ? { x: valueAxis, y: labelAxis } : { x: labelAxis, y: valueAxis },
-        },
-      });
+      await drawNative({ kind: inlineKind, labels: spec?.labels, series: spec?.series, format: spec?.format, unit: spec?.unit || box.dataset.unit });
     }
 
     whenShown(box, async () => {
@@ -5951,7 +5812,7 @@
           await drawInline();
           return;
         }
-        const [body] = await Promise.all([fetchJson(box.dataset.src.split(/\s+/)[0]), native ? loadCharts() : loadChartLib(box.dataset.chartLib)]);
+        const [body] = await Promise.all([fetchJson(box.dataset.src.split(/\s+/)[0]), loadCharts()]);
         if (box.dataset.hiddenPath && pickPath(body, box.dataset.hiddenPath) === true) {
           // The key numbers beside it already say why; a second card saying it again adds nothing.
           box.hidden = true;
@@ -5969,31 +5830,11 @@
         }
         const labels = entries.map(([key]) => labelFor(key));
         const values = entries.map(([, count]) => count);
-        const peak = values.indexOf(Math.max(...values));
-        if (native) {
-          await drawNative({
-            kind: kind === "bar" ? "bars" : "line",
-            axis: box.dataset.axis || (kind === "bar" ? "Name" : "Date"),
-            labels,
-            series: [{ name: box.dataset.seriesName || box.dataset.appName || "Count", values }],
-          });
-          return;
-        }
-        canvas.setAttribute("aria-label", kind === "bar"
-          ? `${box.dataset.chartTitle}. Top: ${labels[0]} with ${values[0]}, of ${labels.length} shown.`
-          : `${box.dataset.chartTitle}. ${values.reduce((a, b) => a + b, 0)} total, peaking at ${values[peak]} on ${labels[peak]}.`);
-        // Chart.js draws its own text and grid, so give it the page's colors.
-        window.Chart.defaults.color = getComputedStyle(card).color;
-        window.Chart.defaults.borderColor = getComputedStyle(card).borderTopColor;
-        status.hidden = true;
-        canvas.hidden = false;
-        canvas.style.maxHeight = "320px";
-        new window.Chart(canvas, {
-          type: kind,
-          data: { labels, datasets: [{ data: values, borderColor: "#0777cf", backgroundColor: "#0777cf", tension: 0 }] },
-          options: kind === "bar"
-            ? { indexAxis: "y", responsive: true, plugins: { legend: { display: false } }, scales: { x: { ticks: { precision: 0 } } } }
-            : { responsive: true, plugins: { legend: { display: false } }, scales: { y: { ticks: { precision: 0 }, beginAtZero: true } } },
+        await drawNative({
+          kind: kind === "bar" ? "bars" : "line",
+          axis: box.dataset.axis || (kind === "bar" ? "Name" : "Date"),
+          labels,
+          series: [{ name: box.dataset.seriesName || box.dataset.appName || "Count", values }],
         });
       } catch (error) {
         console.error(error);

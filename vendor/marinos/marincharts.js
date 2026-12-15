@@ -6,7 +6,7 @@
 // The App Shell loads this file when the first chart comes into view. The rules are "Charts" in docs/components.md.
 //
 //   marinChart(element, { title: "Top sources", kind: "bars", labels: ["Marin IJ", "Point Reyes Light"],
-//     series: [{ name: "Mentions", values: [120, 85] }], format: "number", summary: "Top: Marin IJ with 120, of 2 shown." })
+//     series: [{ name: "Mentions", values: [120, 85] }], format: "number" })
 (function (root, factory) {
   if (typeof module === "object" && module.exports) module.exports = factory();
   else Object.assign(root, factory());
@@ -140,14 +140,21 @@
     return { min: values[0], max: values[values.length - 1], step, values };
   }
 
-  /** Words on as many lines as they need within `width`. A word wider than the line keeps a line to itself: never cut. */
+  /**
+   * Words on as many lines as they need within `width`. A word wider than the line breaks after a hyphen
+   * ("Lagunitas-" "Forest"); one that still does not fit keeps a line to itself: never cut.
+   */
   function wrap(text, width, measure) {
-    const words = String(text).split(/\s+/).filter(Boolean);
     const lines = [];
-    words.forEach((word) => {
+    const add = (piece, glued) => {
       const last = lines[lines.length - 1];
-      if (last !== undefined && measure(`${last} ${word}`) <= width) lines[lines.length - 1] = `${last} ${word}`;
-      else lines.push(word);
+      const joined = `${last}${glued ? "" : " "}${piece}`;
+      if (last !== undefined && measure(joined) <= width) lines[lines.length - 1] = joined;
+      else lines.push(piece);
+    };
+    String(text).split(/\s+/).filter(Boolean).forEach((word) => {
+      const parts = measure(word) > width ? word.split(/(?<=-)/) : [word];
+      parts.forEach((part, i) => add(part, i > 0));
     });
     return lines.length ? lines : [""];
   }
@@ -183,24 +190,31 @@
     const nameW = Math.max(...data.series.map((one) => measure(one.name)));
     const endLabels = data.kind === "line" && many > 1 && nameW + 14 <= width * 0.3;
     // Otherwise the legend names every series, with its line or swatch, in the order the bars stand in each group.
+    // A name too wide for the chart wraps under itself, so it never runs past the chart's edge.
     if (many > 1 && !endLabels) {
+      const keyW = fs * 1.4 + 6;
       let x = 0;
+      let rowLines = 1;
       data.series.forEach((one, s) => {
-        const w = fs * 1.4 + 6 + measure(one.name);
-        if (x > 0 && x + w > width) { x = 0; y += lineH; }
+        const lines = wrap(one.name, width - keyW, measure);
+        const w = keyW + Math.max(...lines.map((piece) => measure(piece)));
+        if (x > 0 && (x + w > width || lines.length > 1)) { x = 0; y += rowLines * lineH; rowLines = 1; }
         if (data.kind === "line") shapes.push({ t: "path", d: [[x, y + lineH / 2], [x + fs * 1.4, y + lineH / 2]], s, dash: DASHES[s % DASHES.length] });
         else shapes.push({ t: "rect", x, y: y + (lineH - fs) / 2, w: fs, h: fs, s });
-        text(x + fs * 1.4 + 6, y + base, one.name);
+        lines.forEach((piece, l) => text(x + keyW, y + l * lineH + base, piece));
+        rowLines = Math.max(rowLines, lines.length);
         x += w + fs;
       });
-      y += lineH + Math.round(fs * 0.5);
+      y += rowLines * lineH + Math.round(fs * 0.5);
     }
 
     if (data.kind === "bars") {
       const longest = Math.max(...data.labels.map((label) => measure(label)));
       const valueW = Math.max(...data.series.flatMap((one) => one.values.map((v, i) => (v === null ? 0 : measure(valueText(one, i, short)))))) + 8;
       const negative = all.some((v) => v < 0);
-      let labelW = Math.min(longest, width * 0.4);
+      // Room for the whole name, up to 40% of the width, and never less than its longest word, which cannot wrap.
+      const widestWord = Math.max(...data.labels.flatMap((label) => String(label).split(/\s+/).map((word) => measure(word))));
+      let labelW = Math.max(Math.min(longest, width * 0.4), widestWord);
       // Narrow, or long names: each name goes on its own line above its bars.
       const stacked = width - labelW - valueW * (negative ? 2 : 1) - 12 < width * 0.4;
       if (stacked) labelW = width;
@@ -232,13 +246,23 @@
         y += rowH + Math.round(fs * 0.5);
       });
       const bottom = y;
+      let edge = -Infinity; // the right end of the last axis number; one that would touch it is left out
       scale.values.forEach((v) => {
         shapes.unshift({ t: "line", x1: xOf(v), y1: top, x2: xOf(v), y2: bottom, c: v === 0 ? "axis" : "grid" });
-        text(xOf(v), bottom + base + 2, formatValue(v, data.format, true), "middle", "muted");
+        const words = formatValue(v, data.format, true);
+        const w = measure(words);
+        const x = Math.min(width - w / 2, Math.max(w / 2, xOf(v))); // kept inside the chart
+        if (x - w / 2 < edge + fs * 0.5) return;
+        edge = x + w / 2;
+        text(x, bottom + base + 2, words, "middle", "muted");
       });
-      // The unit the values are in, under the axis numbers.
-      if (data.unit) text((x0 + x1) / 2, bottom + lineH + base + 2, data.unit, "middle", "muted");
-      return { width, height: bottom + lineH * (data.unit ? 2 : 1) + 4, shapes, slots, horizontal: true };
+      // The unit the values are in, under the axis numbers: wrapped, and kept inside the chart.
+      const unitLines = data.unit ? wrap(data.unit, width, measure) : [];
+      unitLines.forEach((one, l) => {
+        const half = measure(one) / 2;
+        text(Math.min(width - half, Math.max(half, (x0 + x1) / 2)), bottom + lineH * (l + 1) + base + 2, one, "middle", "muted");
+      });
+      return { width, height: bottom + lineH * (unitLines.length + 1) + 4, shapes, slots, horizontal: true };
     }
 
     // Columns and lines share a value axis on the left and the labels along the bottom.
@@ -280,7 +304,10 @@
         names.forEach((lines, s) => lines.forEach((one, l) => text(xOf(0) - groupW / 2 + s * colW + colW / 2, bottom + 4 + l * lineH + base, one, "middle")));
       }
     }
-    const below = bottom + 4 + (named ? named * lineH + 6 : 0);
+    // A name under the first column or point that reaches into the axis numbers starts below the lowest of them, so they never touch.
+    const first = line ? [data.labels[0]] : wrap(data.labels[0], Math.max(room, k * slotW - 4), measure);
+    const intoAxis = xOf(0) - Math.max(...first.map((one) => measure(one))) / 2 < x0 - 2;
+    const below = Math.max(bottom + 4 + (named ? named * lineH + 6 : 0), intoAxis ? bottom + Math.round(fs * 0.4) + 2 : 0);
     let edge = -Infinity; // the right end of the last label drawn; a label that would touch it is left out
     data.labels.forEach((label, i) => {
       if (i % k) return;
@@ -372,6 +399,8 @@
       surface: get("--app-surface", "#ffffff"),
       font: style.fontFamily,
       size: parseFloat(style.fontSize) || 14,
+      letter: parseFloat(style.letterSpacing) || 0,
+      word: parseFloat(style.wordSpacing) || 0,
     };
   }
 
@@ -496,6 +525,7 @@
     tableBox.append(tableTitle, tableWrap);
     const live = make("div", "visually-hidden", { role: "status", "aria-live": "polite", "data-no-copy": "" });
     const em = make("span", "marin-chart__em", { "aria-hidden": "true" });
+    em.textContent = "M M";
     plot.append(svg, readout);
     box.append(sentence, empty, plot, note, tableBox, live, em);
     host.replaceChildren(box);
@@ -535,7 +565,8 @@
       const colors = colorsOf(plot);
       const ctx = document.createElement("canvas").getContext("2d");
       ctx.font = `${colors.size}px ${colors.font}`;
-      const measure = (text) => ctx.measureText(text).width;
+      // The page's letter and word spacing (a reader's own, as WCAG 1.4.12 allows) widen the words the SVG draws.
+      const measure = (text) => ctx.measureText(text).width + colors.letter * String(text).length + colors.word * (String(text).split(" ").length - 1);
       state.colors = colors;
       state.lay = layout(data, { width, fontSize: colors.size, measure });
       paintSvg(svg, state.lay, colors, id);

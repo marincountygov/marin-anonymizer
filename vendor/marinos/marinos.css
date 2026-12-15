@@ -2889,11 +2889,14 @@ a.tab-button {
   }
 }
 
-/* Measures the text size, so the chart is drawn again when the text grows (200% text). */
+/* Measures the text size and spacing, so the chart is drawn again when the text grows (200% text) or a reader widens its
+   letter and word spacing (WCAG 1.4.12). */
 .marin-chart__em {
   position: absolute;
-  width: 1em;
+  width: max-content;
   height: 0;
+  overflow: hidden;
+  white-space: pre;
   visibility: hidden;
 }
 
@@ -2981,7 +2984,7 @@ a.tab-button {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.12.0: component integration only.
+/* Marin App Shell 3.13.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
