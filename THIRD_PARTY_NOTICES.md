@@ -18,7 +18,7 @@ SheetJS no longer publishes new versions to npm, so get updates from https://cdn
 
 The vendored Marin App Shell release under `vendor/marinos/` also includes or incorporates:
 
-- Marin App Shell 1.0.0 — MIT License
+- Marin App Shell, the version in `vendor/marinos/manifest.json` — MIT License
 - Pico CSS 2.1.1 — MIT License
 - Lucide icons — ISC License and MIT License, as applicable
 - Open Sans — SIL Open Font License 1.1
