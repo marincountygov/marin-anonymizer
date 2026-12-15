@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "3.11.0";
-  const MARIN_UI_VERSION = "2.4.2";
+  const SHELL_VERSION = "3.12.0";
+  const MARIN_UI_VERSION = "2.5.0";
   const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
   const CATALOG_URL = `${MARINOS_URL}catalog.json`;
@@ -18,6 +18,11 @@
     ? "http://localhost:8050/data/"
     : "https://marincountygov.github.io/marin-data/data/";
   window.marinDataUrl = DATA_URL;
+  // The folder this file was loaded from. Files that ship beside it in vendor/marinos/ (marincharts.js) are loaded from there.
+  const SHELL_BASE = (() => {
+    const src = document.currentScript?.src || document.querySelector('script[src*="marinos.js"]')?.src;
+    try { return src ? new URL(".", src).href : ""; } catch { return ""; }
+  })();
   // Google Lighthouse accessibility results for every MarinOS app, written by marin-data's
   // scripts/marinos/lighthouse.js. One shared file, keyed by catalog id.
   const LIGHTHOUSE_URL = `${DATA_URL}lighthouse/lighthouse.json`;
@@ -2899,6 +2904,12 @@
   function tableRows(table) {
     return [...table.rows].map((row) => [...row.cells].map((cell) => cell.innerText.replace(/\s+/g, " ").trim()));
   }
+  // A chart drawn by marincharts.js: its rows, picture and SVG file come from the chart itself.
+  function nativeChartOf(root) {
+    if (!root) return null;
+    const el = root.matches(".marin-chart") ? root : root.querySelector(".marin-chart");
+    return el?.marinChart?.data ? el.marinChart : null;
+  }
   // A Chart.js chart's data as rows: a header (the axis, then each series), then one row for each label.
   function chartOf(root) {
     const canvas = canvasOf(root);
@@ -2918,13 +2929,15 @@
   // The rows Text (tab-separated), CSV and JSON are made from: the table in `root`, else its chart's data.
   // A chart group offers them as soon as its canvas is there; pressed before the chart is drawn, it says so.
   function dataRowsOf(root) {
+    const native = nativeChartOf(root);
+    if (native) return native.rows();
     const table = tableOf(root);
     if (table) return tableRows(table);
     const chart = chartOf(root);
     if (chart) return chartRows(chart);
     throw Object.assign(new Error("No table or chart data."), { marinMessage: "The chart is not drawn yet. Try again in a moment." });
   }
-  const hasData = (root, context) => Boolean(tableOf(root) || chartOf(root) || (context === "chart" && canvasOf(root)));
+  const hasData = (root, context) => Boolean(nativeChartOf(root) || tableOf(root) || chartOf(root) || (context === "chart" && (canvasOf(root) || root?.querySelector("[data-chart]"))));
   const markdownCell = (value) => String(value).replace(/\\/g, "\\\\").replace(/\|/g, "\\|");
   function rowsToMarkdown(rows) {
     const [head, ...body] = rows;
@@ -2944,6 +2957,8 @@
     return [...root.querySelectorAll("svg:not(.link-context-icon):not([data-shell-icon])")].find((svg) => !svg.closest("marin-actions, button, a")) || null;
   }
   function pngOf(root) {
+    const native = nativeChartOf(root);
+    if (native) return native.picture();
     const canvas = canvasOf(root);
     if (canvas) return new Promise((resolve) => canvas.toBlob((blob) => resolve(blob)));
     const img = imageOf(root);
@@ -2966,6 +2981,8 @@
       has: (root) => Boolean(root),
       make: (root, skip) => {
         const words = contentFormats(root, skip).markdown;
+        const native = nativeChartOf(root);
+        if (native) return [words.trim(), rowsToMarkdown(native.rows())].filter(Boolean).join("\n\n");
         const chart = !tableOf(root) && chartOf(root);
         return chart ? [words.trim(), rowsToMarkdown(chartRows(chart))].filter(Boolean).join("\n\n") : words;
       },
@@ -2979,9 +2996,12 @@
         return JSON.stringify(rows.map((row) => Object.fromEntries(head.map((name, i) => [name || `Column ${i + 1}`, row[i] ?? ""]))), null, 2);
       },
     },
-    image: { has: (root) => Boolean(canvasOf(root) || imageOf(root)), make: (root) => pngOf(root) },
-    png: { has: (root) => Boolean(canvasOf(root) || imageOf(root)), make: (root) => pngOf(root) },
-    svg: { has: (root) => Boolean(svgOf(root)), make: (root) => new XMLSerializer().serializeToString(svgOf(root)) },
+    image: { has: (root, context) => Boolean(canvasOf(root) || imageOf(root) || nativeChartOf(root) || (context === "chart" && root?.querySelector("[data-chart]"))), make: (root) => pngOf(root) },
+    png: { has: (root, context) => Boolean(canvasOf(root) || imageOf(root) || nativeChartOf(root) || (context === "chart" && root?.querySelector("[data-chart]"))), make: (root) => pngOf(root) },
+    svg: {
+      has: (root, context) => Boolean(nativeChartOf(root) || svgOf(root) || (context === "chart" && root?.querySelector("[data-chart]:not([data-chart-lib])"))),
+      make: (root) => nativeChartOf(root)?.svgText() || new XMLSerializer().serializeToString(svgOf(root)),
+    },
     original: {
       has: (root) => Boolean(imageOf(root)?.currentSrc || imageOf(root)?.src),
       make: async (root) => {
@@ -2993,6 +3013,13 @@
   });
 
   let actionCount = 0;
+
+  // A chart drawn after its buttons: draw the buttons again, so they offer the chart's picture and data.
+  document.addEventListener("marin-chart-drawn", (event) => {
+    document.querySelectorAll("marin-actions").forEach((group) => {
+      if (group.isConnected && group.dataset.rendered && group.target?.contains(event.target)) group.render();
+    });
+  });
 
   class MarinActions extends HTMLElement {
     static get observedAttributes() {
@@ -5679,8 +5706,9 @@
     });
   });
 
-  // Charts: the app's chart cards, drawn with Chart.js from the page's own copy.
-  //   data-chart-lib    required. Address of chart.min.js, loaded when the first chart is shown.
+  // Charts: the app's chart cards. Drawn by marincharts.js, which ships beside this file and loads when the first chart is
+  // shown. A chart that still names data-chart-lib is drawn with the page's own copy of Chart.js, until its app moves.
+  //   data-chart-lib    optional, and going away. Address of chart.min.js.
   //   data-chart-title  required. The card's heading.
   //   data-kind         "line" (default; counts per day, or per month) or "bar" (ranked, horizontal).
   //   data-date         line. Field holding each record's date; data-bucket is "day" (default) or "month".
@@ -5692,7 +5720,35 @@
   // Amounts the page already holds (a budget): data-inline names a <script type="application/json"> in the
   // page, { labels: [...], series: [{ name, values: [...] }], format: "currency" | "number", summary: "..." },
   // instead of data-src. Then data-kind is "columns" (vertical), "bars" (horizontal) or "pie" (the first series as shares of a whole), data-stacked stacks
-  // the series, and nothing is fetched except Chart.js.
+  // the series, and nothing is fetched except Chart.js. With marincharts.js, "pie" and data-stacked are not drawn yet.
+  //   data-axis         optional. The first column's name in the chart's table, CSV and JSON.
+  //   data-unit         optional. What the values are in ("Mentions per day"), shown on the value axis.
+  //   data-table        "none" leaves out the chart's "Data table", for a page that shows the same table beside it.
+  let chartsLoad = null;
+  const loadCharts = () => {
+    if (window.marinCharts) return Promise.resolve();
+    if (!chartsLoad) {
+      chartsLoad = new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = `${SHELL_BASE}marincharts.js?v=${SHELL_VERSION}`;
+        script.onload = resolve;
+        script.onerror = () => {
+          chartsLoad = null;
+          reject(new Error("marincharts.js could not be loaded"));
+        };
+        document.head.append(script);
+      });
+    }
+    return chartsLoad;
+  };
+  // An app's own chart: `await marinChart(element, spec)` draws it, and calling it again redraws it. The first call loads
+  // marincharts.js, which then puts its own marinChart here.
+  if (!window.marinChart) {
+    window.marinChart = async (element, spec) => {
+      await loadCharts();
+      return window.marinChart(element, spec);
+    };
+  }
   const chartLoads = new Map();
   const loadChartLib = (src) => {
     if (typeof window.Chart !== "undefined") return Promise.resolve();
@@ -5709,7 +5765,8 @@
   };
 
   document.querySelectorAll("[data-chart]").forEach((box) => {
-    if ((!box.dataset.src && !box.dataset.inline) || !box.dataset.chartLib || !box.dataset.chartTitle) return;
+    if ((!box.dataset.src && !box.dataset.inline) || !box.dataset.chartTitle) return;
+    const native = !box.dataset.chartLib;
     const appName = box.dataset.appName || "chart";
     const inlineKind = ["columns", "bars", "pie"].includes(box.dataset.kind) ? box.dataset.kind : "";
     const kind = box.dataset.kind === "bar" ? "bar" : "line";
@@ -5724,6 +5781,21 @@
     canvas.hidden = true;
     card.append(heading, status, canvas);
     box.replaceChildren(card);
+    // The chart's own buttons (<marin-actions context="chart"> beside the box in its .chart-block) go in the card,
+    // under its heading, as on a card the app draws itself.
+    const block = box.parentElement;
+    const buttons = block?.querySelector(":scope > marin-actions[context=chart]");
+    if (buttons && block.querySelectorAll("[data-chart]").length === 1) heading.after(buttons);
+    const plotBox = document.createElement("div");
+    if (native) canvas.replaceWith(plotBox);
+    // marincharts.js draws the chart; it says itself when there is nothing to draw.
+    async function drawNative(spec) {
+      await loadCharts();
+      const chart = window.marinChart(plotBox, { title: box.dataset.chartTitle, axis: box.dataset.axis, unit: box.dataset.unit, table: box.dataset.table !== "none", emptyText: box.dataset.emptyText, ...spec });
+      status.hidden = Boolean(chart.data);
+      status.textContent = chart.data ? "" : box.dataset.emptyText || "Nothing to show yet.";
+      plotBox.hidden = !chart.data;
+    }
 
     const monthOf = (day) => day.slice(0, 7);
     function tally(records) {
@@ -5778,6 +5850,15 @@
     async function drawInline() {
       const holder = document.getElementById(box.dataset.inline);
       const spec = holder ? JSON.parse(holder.textContent) : null;
+      if (native) {
+        if (inlineKind === "pie" || box.hasAttribute("data-stacked")) {
+          componentWarning(box, "marincharts.js does not draw pie or stacked charts yet; keep data-chart-lib for this chart.");
+          status.textContent = box.dataset.emptyText || "Nothing to show yet.";
+          return;
+        }
+        await drawNative({ kind: inlineKind, labels: spec?.labels, series: spec?.series, format: spec?.format, unit: spec?.unit || box.dataset.unit });
+        return;
+      }
       await loadChartLib(box.dataset.chartLib);
       if (!spec || !Array.isArray(spec.labels) || !spec.labels.length || !Array.isArray(spec.series) || !spec.series.length) {
         status.textContent = box.dataset.emptyText || "Nothing to show yet.";
@@ -5870,7 +5951,7 @@
           await drawInline();
           return;
         }
-        const [body] = await Promise.all([fetchJson(box.dataset.src.split(/\s+/)[0]), loadChartLib(box.dataset.chartLib)]);
+        const [body] = await Promise.all([fetchJson(box.dataset.src.split(/\s+/)[0]), native ? loadCharts() : loadChartLib(box.dataset.chartLib)]);
         if (box.dataset.hiddenPath && pickPath(body, box.dataset.hiddenPath) === true) {
           // The key numbers beside it already say why; a second card saying it again adds nothing.
           box.hidden = true;
@@ -5889,6 +5970,15 @@
         const labels = entries.map(([key]) => labelFor(key));
         const values = entries.map(([, count]) => count);
         const peak = values.indexOf(Math.max(...values));
+        if (native) {
+          await drawNative({
+            kind: kind === "bar" ? "bars" : "line",
+            axis: box.dataset.axis || (kind === "bar" ? "Name" : "Date"),
+            labels,
+            series: [{ name: box.dataset.seriesName || box.dataset.appName || "Count", values }],
+          });
+          return;
+        }
         canvas.setAttribute("aria-label", kind === "bar"
           ? `${box.dataset.chartTitle}. Top: ${labels[0]} with ${values[0]}, of ${labels.length} shown.`
           : `${box.dataset.chartTitle}. ${values.reduce((a, b) => a + b, 0)} total, peaking at ${values[peak]} on ${labels[peak]}.`);

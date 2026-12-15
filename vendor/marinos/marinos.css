@@ -79,6 +79,18 @@
   --app-score-needs-improvement: #a85a00;
   --app-score-poor: #c62828;
 
+  /* Chart series, in order: County palette colors only (marin-digital-standards/brand/color.md). Each is 3:1 or more on
+     a card and the soft page (blue 4.62, black 21, brown 4.70, green 4.65, red 4.94, dark gray 5.02 on a card). The
+     first three also differ in lightness, so the most common charts (up to three series) read in grayscale too. Light
+     Gray and Gold are under 3:1 on white, so they appear only in dark mode. Series also differ by more than color: dashes
+     on lines, and names at a line's end or under the first group of bars or columns, or a legend. No texture fills. */
+  --app-chart-1: var(--marin-blue);
+  --app-chart-2: var(--marin-black);
+  --app-chart-3: var(--marin-brown);
+  --app-chart-4: var(--marin-green);
+  --app-chart-5: var(--marin-red);
+  --app-chart-6: var(--marin-dark-gray);
+
   --app-font-heading:
     "Jost",
     Arial,
@@ -194,6 +206,15 @@
     --app-score-good: #5cd68a;
     --app-score-needs-improvement: #ffb454;
     --app-score-poor: #ff8a80;
+    /* Chart series on the dark card (#1d252e), palette colors again: the dark-mode accent 8.89, gold 8.11, dark gray
+       3.08, green 3.33, red 3.13, light gray 6.59. Black is 1.36 here. The two brightest come first, so a thin line in
+       the most common charts is easy to see. */
+    --app-chart-1: var(--app-accent);
+    --app-chart-2: var(--marin-gold);
+    --app-chart-3: var(--marin-dark-gray);
+    --app-chart-4: var(--marin-green);
+    --app-chart-5: var(--marin-red);
+    --app-chart-6: var(--marin-light-gray);
     --app-table-row-hover: #263849;
 
     --pico-background-color: var(--app-bg-soft);
@@ -2774,6 +2795,139 @@ a.tab-button {
   }
 }
 
+/* Charts (shared/marincharts.js). The chart is SVG; its colors come from --app-chart-1 to 6 and the text tokens, and the
+   picture for Copy and Download is drawn from the same shapes. */
+.marin-chart {
+  position: relative;
+  font-size: 0.875rem;
+}
+
+.marin-chart__plot {
+  position: relative;
+  min-width: 0;
+}
+
+.marin-chart__plot svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* The chart is one tab stop when it has a readout; its outline is thick and clear (2.4.13). */
+.marin-chart__plot:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+.marin-chart__readout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 0.125rem;
+  max-width: min(18rem, 100%);
+  padding: 0.5rem 0.75rem;
+  background: var(--app-surface);
+  color: var(--app-text);
+  border: 1px solid var(--app-control-border);
+  border-radius: var(--pico-border-radius);
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.15);
+  overflow-wrap: anywhere;
+}
+
+.marin-chart__readout[hidden] {
+  display: none;
+}
+
+.marin-chart__note,
+.marin-chart__empty {
+  margin: 0.5rem 0 0;
+}
+
+/* The result, made from the numbers, under the title. Body text color: 7:1 or more. */
+.marin-chart__summary {
+  margin: 0 0 0.75rem;
+  color: var(--app-text);
+}
+
+.marin-chart__position {
+  color: var(--app-muted);
+}
+
+/* "Data table": a native accordion under the chart. Its button is 44 px tall (2.5.5) with a thick focus outline. */
+.marin-chart__data {
+  margin: 0.75rem 0 0;
+}
+
+.marin-chart__data > summary {
+  display: flex;
+  align-items: center;
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--app-link);
+  font-weight: 600;
+}
+
+.marin-chart__data > summary:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.marin-chart__data table {
+  margin-bottom: 0;
+  font-size: 0.875rem;
+}
+
+@media print {
+  .marin-chart__readout,
+  .marin-chart__data > summary {
+    display: none;
+  }
+}
+
+/* Measures the text size, so the chart is drawn again when the text grows (200% text). */
+.marin-chart__em {
+  position: absolute;
+  width: 1em;
+  height: 0;
+  visibility: hidden;
+}
+
+@media (forced-colors: active) {
+  .marin-chart__bg {
+    fill: Canvas;
+  }
+
+  .marin-chart__mark {
+    fill: CanvasText;
+    stroke: CanvasText;
+  }
+
+  .marin-chart__line,
+  .marin-chart__axis,
+  .marin-chart__text,
+  .marin-chart__guide {
+    stroke: CanvasText;
+  }
+
+  .marin-chart__grid {
+    stroke: GrayText;
+  }
+
+  .marin-chart__text-text,
+  .marin-chart__muted-text {
+    fill: CanvasText;
+  }
+
+  .marin-chart__readout {
+    border-color: CanvasText;
+  }
+}
+
 /* Reviewed corrections to the pinned Marin UI 1.19.0 input.
    Remove these only after a reviewed upstream update includes equivalent fixes.
    SVG paint/stroke declarations are removed by build.py's strict adapter so
@@ -2827,7 +2981,7 @@ a.tab-button {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.11.0: component integration only.
+/* Marin App Shell 3.12.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -3395,6 +3549,30 @@ marin-actions:is([context="table"], [context="chart"], [context="image"], [conte
 /* A chart's or an image's buttons sit at its top right. */
 marin-actions:is([context="chart"], [context="image"]) {
   justify-content: flex-end;
+}
+
+/* Right after a card's heading, they share the heading's row, and go under it when the row has no room (320 px, 200%
+   text). Everything else in the card keeps a row of its own. */
+.app-card:has(> :is(h2, h3) + marin-actions:is([context="chart"], [context="image"])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  column-gap: 1rem;
+}
+
+.app-card:has(> :is(h2, h3) + marin-actions:is([context="chart"], [context="image"])) > * {
+  flex: 1 1 100%;
+  min-width: 0;
+}
+
+.app-card > :is(h2, h3):has(+ marin-actions:is([context="chart"], [context="image"])) {
+  flex: 1 1 12rem;
+}
+
+.app-card > :is(h2, h3) + marin-actions:is([context="chart"], [context="image"]) {
+  flex: 0 1 auto;
+  max-width: 100%;
+  margin-left: auto;
 }
 
 marin-actions .menu-toggle .menu-toggle__caret {
