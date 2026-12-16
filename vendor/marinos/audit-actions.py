@@ -27,6 +27,8 @@ page with a search box not at all, and otherwise below its H1 (App Shell 2.24.0)
 - a message the shell writes for these actions ("Link copied", "Copied.", "Couldn't copy", "Copy did not work", "CSV file
   downloaded") written by the app
 - a `<marin-actions>` with an unknown context or action
+- a chart's group (`context="chart"`) that leaves out Copy, Download or Fullscreen: an `actions` list without all
+  three, or no `expand` (every chart has the full set, as on Marin UI's charts.html)
 - Sort written by hand (App Shell 2.22.0): a Sort group (`aria-label="Sort…"`; use `<marin-sort>`), app code that sets
   `aria-sort` (the shell's `marinSortTable` sorts table headers), and an inline Lucide sort icon
 
@@ -42,6 +44,9 @@ from pathlib import Path
 
 SKIP = {"vendor", "node_modules", "tests", "archive", "learning", "packages", "docs", ".git", "build", "dist",
         "feeds", "data", "examples", "plans"}
+CHART_ACTIONS = ("copy", "download", "expand")
+CHART_NAMES = {"copy": "Copy", "download": "Download", "expand": "Fullscreen"}
+CHART_PROBLEM = "a chart's buttons leave out {0}: every chart has Copy, Download and Fullscreen (no `actions` list; `expand` on its card)"
 CONTEXTS = {"page", "results", "card", "table", "chart", "image", "presentation", "map", "section", "event"}
 ACTIONS = {"compare", "copy", "download", "share", "bookmark", "print", "rss", "expand"}
 ALLOW = "audit-actions: allow"
@@ -278,6 +283,13 @@ def audit(root: Path) -> list[tuple[str, int, str]]:
                 if action not in ACTIONS and "${" not in action:
                     add(match.start(), f'<marin-actions> has an unknown action "{action}"')
             wanted = (attribute(attrs, "actions") or "copy download").split()
+            if context == "chart":
+                given = attribute(attrs, "actions")
+                left_out = [a for a in CHART_ACTIONS if given is not None and "${" not in given and a not in given.split()]
+                if attribute(attrs, "expand") is None and "expand" not in left_out:
+                    left_out.append("expand")
+                if left_out:
+                    add(match.start(), CHART_PROBLEM.format(", ".join(CHART_NAMES[a] for a in left_out)))
             for kind in ("copy", "download"):
                 given = attribute(attrs, kind)
                 missing = missing_formats(context or "page", kind, given.split()) if given is not None and kind in wanted else []
@@ -294,6 +306,13 @@ def audit(root: Path) -> list[tuple[str, int, str]]:
                     continue
                 actions = re.search(r"""\bactions\s*:\s*\[([^\]]*)\]""", body)
                 wanted = re.findall(r"""["'](\w+)["']""", actions.group(1)) if actions else ["copy", "download"]
+                if context.group(1) == "chart":
+                    call = re.split(r"\bmarinActions\(|\n\s*\}\)", text[match.end():match.end() + 800])[0]
+                    left_out = [a for a in CHART_ACTIONS if actions and a not in wanted]
+                    if not re.search(r"\bexpand\s*:", call) and "expand" not in left_out:
+                        left_out.append("expand")
+                    if left_out:
+                        add(match.start(), CHART_PROBLEM.format(", ".join(CHART_NAMES[a] for a in left_out)))
                 for kind in ("copy", "download"):
                     given = re.search(rf"""(?<![\w"':-]){kind}\s*:\s*\[([^\]]*)\]""", body)
                     if not given or kind not in wanted:
