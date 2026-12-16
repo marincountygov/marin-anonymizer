@@ -6,18 +6,45 @@
     return;
   }
 
-  const SHELL_VERSION = "3.13.0";
+  const SHELL_VERSION = "3.15.0";
   const MARIN_UI_VERSION = "2.5.1";
-  const MARINOS_URL = "https://marincountygov.github.io/marin-os/";
+  // The one MarinOS address written here: the catalog. Every other MarinOS address comes from it, by id, so a site can live on
+  // any domain and move by changing its catalog entry. MARINOS_SITES is the catalog's ids, names and addresses as they were
+  // when this shell was built (src/sites.json, from marin-os/catalog.json by scripts/sync-sites.py), so a page has them
+  // the moment it loads; the live catalog replaces them once the MarinOS menu loads it (applyLiveSites).
+  const CATALOG_URL = "https://marincountygov.github.io/marin-os/catalog.json"; // audit-hosts: allow (the one written address; sync-sites.py checks it)
+  const MARINOS_SITES = Object.freeze([{"id":"marin-magic","name":"Marin Magic","url":"https://marincountygov.github.io/marin-magic/"},{"id":"marin-docs","name":"Marin Docs","url":"https://marincountygov.github.io/marin-docs/"},{"id":"marin-mentions","name":"Marin Mentions","url":"https://marincountygov.github.io/marin-mentions/"},{"id":"marin-learn","name":"Marin Learn","url":"https://marincountygov.github.io/marin-learn/"},{"id":"marin-meeting-meter","name":"Meeting Meter","url":"https://marincountygov.github.io/marin-meeting-meter/"},{"id":"marin-anonymizer","name":"Marin Anonymizer","url":"https://marincountygov.github.io/marin-anonymizer/"},{"id":"marin-zipper","name":"Marin Zipper","url":"https://marincountygov.github.io/marin-zipper/"},{"id":"marin-csv","name":"Marin CSV","url":"https://marincountygov.github.io/marin-csv/"},{"id":"marin-chat","name":"Marin Chat","url":"https://marincountygov.github.io/marin-chat/"},{"id":"marin-budget","name":"Marin Budget","url":"https://marincountygov.github.io/marin-budget/"},{"id":"marin-pulse","name":"Marin Pulse","url":"https://marincountygov.github.io/marin-pulse/"},{"id":"marin-software","name":"Marin Software","url":"https://marincountygov.github.io/marin-software/"},{"id":"marin-jobs","name":"Marin Jobs","url":"https://marincountygov.github.io/marin-jobs/"},{"id":"marin-census","name":"Marin Census","url":"https://marincountygov.github.io/marin-census/"},{"id":"marin-os","name":"MarinOS","url":"https://marincountygov.github.io/marin-os/","unlisted":true},{"id":"marin-data","name":"Marin Data","url":"https://marincountygov.github.io/marin-data/","unlisted":true},{"id":"marin-emergency","name":"Marin Emergency","url":"https://marincountygov.github.io/marin-emergency/","unlisted":true},{"id":"marin-qr","name":"Marin QR","url":"https://marincountygov.github.io/marin-qr/","unlisted":true},{"id":"marin-links","name":"Marin Links","url":"https://marincountygov.github.io/marin-links/","unlisted":true},{"id":"marin-brand","name":"Marin Brand Center","url":"https://marincountygov.github.io/marin-brand/","unlisted":true}]);
+  const marinosSites = new Map(MARINOS_SITES.map((site) => [site.id, site.url]));
+  /** A MarinOS site's address by catalog id ("marin-os", "marin-data", an app's repo name), or "" when the catalog has none. */
+  const marinosSite = (id) => marinosSites.get(id) || "";
+  const MARINOS_URL = marinosSite("marin-os");
   const MARINOS_STATUS_URL = `${MARINOS_URL}#status`;
-  const CATALOG_URL = `${MARINOS_URL}catalog.json`;
   // The data address: where the weekly MarinOS Tech and Lighthouse files are published (marin-data's data branch,
-  // deployed with its main). To host them elsewhere, change only this. On your machine, marin-data's own server holds
+  // deployed with its main), under the marin-data catalog entry. On your machine, marin-data's own server holds
   // a copy: bash scripts/get-data.sh there, then python3 -m http.server 8050. App code reads it as window.marinDataUrl.
   const DATA_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
     ? "http://localhost:8050/data/"
-    : "https://marincountygov.github.io/marin-data/data/";
+    : `${marinosSite("marin-data")}data/`;
   window.marinDataUrl = DATA_URL;
+  // App code reads another site's address by catalog id: window.marinSite("marin-brand"). It follows the live catalog
+  // once the MarinOS menu loads it, so read it when it is needed, not once at load. "" when the catalog has no such id.
+  window.marinSite = (id) => marinosSite(String(id || ""));
+  // A link to another MarinOS site in a page: <a href="../marin-anonymizer/" data-marin-site="marin-anonymizer">.
+  // The href is a relative fallback; the shell points it at the site's catalog address, keeping whatever follows the
+  // site's folder ("../../marin-pulse/programs/x.html" becomes the Pulse address plus "programs/x.html").
+  function marinSiteLinks(root = document) {
+    root.querySelectorAll("a[data-marin-site]").forEach((link) => {
+      const id = link.dataset.marinSite;
+      const base = marinosSite(id);
+      if (!base) return;
+      const raw = link.getAttribute("href") || "";
+      const at = raw.indexOf(`${id}/`);
+      link.href = base + (at >= 0 && !/^[a-z]+:/i.test(raw) ? raw.slice(at + id.length + 1) : "");
+    });
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => marinSiteLinks());
+  else marinSiteLinks();
+  window.marinSiteLinks = marinSiteLinks;
   // The folder this file was loaded from. Files that ship beside it in vendor/marinos/ (marincharts.js) are loaded from there.
   const SHELL_BASE = (() => {
     const src = document.currentScript?.src || document.querySelector('script[src*="marinos.js"]')?.src;
@@ -49,14 +76,6 @@
     viewBox: "0 0 24 24", fill: "none", stroke: "currentColor",
     "stroke-width": "2", "stroke-linecap": "round", "stroke-linejoin": "round",
   });
-
-  // Text-only fallback links: app identity glyphs belong to the catalog, not
-  // independent hand-maintained shapes inside the shell.
-  const FALLBACK_APPS = Object.freeze([
-    { name: "Marin Magic", url: "https://marincountygov.github.io/marin-magic/" },
-    { name: "Marin Decision Maker", url: "https://marincountygov.github.io/marin-decision-maker/" },
-    { name: "Marin Docs", url: "https://marincountygov.github.io/marin-docs/" },
-  ]);
 
   function componentWarning(element, message) {
     console.warn(`[Marin App Shell ${SHELL_VERSION}] <${element.localName}>: ${message}`, element);
@@ -361,9 +380,10 @@
       panel.hidden = true;
       panel.dataset.catalogUrl = catalogUrl;
 
-      FALLBACK_APPS.forEach((entry) => {
-        const link = createMenuLink(entry);
-        if (link) panel.append(link);
+      // Until the live catalog loads: the listed apps from the copy built into the shell, as text links (no icons or status).
+      MARINOS_SITES.filter((site) => !site.unlisted).forEach((site) => {
+        const link = createMenuLink(site);
+        if (link && !window.location.href.startsWith(link.href)) panel.append(link);
       });
 
       const allLink = document.createElement("a");
@@ -1101,6 +1121,22 @@
   wireMenus();
   window.marinWireMenus = wireMenus;
 
+  // A site that moved after this shell was built: take its address from the live catalog, and point every link the page
+  // already drew at the old address (the footer's MarinOS link, the status badge, the menu) at the new one.
+  function applyLiveSites(entries) {
+    if (!Array.isArray(entries)) return;
+    entries.forEach((entry) => {
+      const url = safeLinkUrl(entry?.url);
+      if (!url || typeof entry.id !== "string") return;
+      const before = marinosSites.get(entry.id);
+      marinosSites.set(entry.id, url);
+      if (!before || before === url) return;
+      document.querySelectorAll("a[href]").forEach((link) => {
+        if (link.href.startsWith(before)) link.href = url + link.href.slice(before.length);
+      });
+    });
+  }
+
   // MarinOS banner menu: refresh from marinos/catalog.json so a new app
   // shows up in every other app's banner automatically, instead of every
   // app's HTML needing a hand edit. Falls back to the page's static links —
@@ -1178,6 +1214,7 @@
     // this cache, before it revalidated on every load like this.
     const cachedEntries = readCatalogCache();
     if (cachedEntries) {
+      applyLiveSites(cachedEntries);
       renderMarinosMenu(cachedEntries);
       renderOwnStatusBadge(cachedEntries);
     }
@@ -1188,6 +1225,7 @@
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("bad response"))))
       .then((entries) => {
         writeCatalogCache(entries);
+        applyLiveSites(entries);
         if (JSON.stringify(entries) !== JSON.stringify(cachedEntries)) {
           renderMarinosMenu(entries);
           renderOwnStatusBadge(entries);
@@ -4515,10 +4553,34 @@
 
   // ---- Search results that show where the words are -----------------------------------------------------------------
   // A search of document text shows a line of the text under each result with the matched words marked (marinSearchSnippet),
-  // and marks the same words on the page the result opens. The words travel in sessionStorage, never in the address
-  // (marinSearchRemember on a press, and the highlighter below on arrival). The rules are "Search results that show where the
+  // and marks the same words on the page the result opens. To a page on this domain the words travel in sessionStorage; to a
+  // page on another domain, which cannot read this one's storage, they travel after # (SEARCH_HIT_HASH), which is never sent
+  // to a server and is taken out of the address as soon as the shell loads (marinSearchRemember on a press, and the
+  // highlighter below on arrival). The rules are "Search results that show where the
   // words are" in Marin UI's docs/components.md; the two classes (mark.search-hit, .search-snippet) are in Marin UI's CSS.
   const SEARCH_HIT_KEY = "marin-search-hit";
+  const SEARCH_HIT_HASH = "marin-search=";
+  // Words that came after # from another domain: read and taken out of the address at once, before an app reads its own #.
+  const searchHitFromHash = (() => {
+    const hash = window.location.hash;
+    const at = hash.indexOf(SEARCH_HIT_HASH);
+    if (at < 0 || (at !== 1 && hash[at - 1] !== "&")) return null;
+    const terms = decodeURIComponent(hash.slice(at + SEARCH_HIT_HASH.length).split("&")[0]).split(" ").filter(Boolean);
+    const rest = at === 1 ? "" : hash.slice(0, at - 1);
+    try {
+      history.replaceState(history.state, "", window.location.pathname + window.location.search + rest);
+    } catch {
+      /* the words stay in the address; nothing else changes */
+    }
+    // The browser could not go to the section the address names while the words were in it: go there once the page is
+    // drawn, unless the highlighter went to a marked word.
+    if (rest.length > 1) {
+      document.addEventListener("DOMContentLoaded", () => setTimeout(() => {
+        if (!document.querySelector("mark.search-hit")) document.getElementById(decodeURIComponent(rest.slice(1)))?.scrollIntoView();
+      }), { once: true });
+    }
+    return terms.length ? { path: window.location.pathname, terms, at: Date.now() } : null;
+  })();
   const SEARCH_WORD = /[\p{L}\p{N}]+/gu;
   const searchPlain = (text) => String(text || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 
@@ -4559,25 +4621,34 @@
     return span;
   }
 
-  /** Keep the typed words for the page `href` opens (call it when a result is pressed). Quietly does nothing without storage. */
+  /** Keep the typed words for the page `href` opens (call it when a result is pressed), and return the address to open: `href`
+   * itself for a page on this domain, or `href` with the words after # for a page on another domain. */
   function marinSearchRemember(href, words) {
+    const url = new URL(href, location.href);
+    if (url.origin !== location.origin) {
+      const terms = (Array.isArray(words) ? words : []).join(" ");
+      if (!terms) return url.href;
+      url.hash = `${url.hash.slice(1)}${url.hash.length > 1 ? "&" : ""}${SEARCH_HIT_HASH}${encodeURIComponent(terms)}`;
+      return url.href;
+    }
     try {
-      sessionStorage.setItem(SEARCH_HIT_KEY, JSON.stringify({ path: new URL(href, location.href).pathname, terms: words, at: Date.now() }));
+      sessionStorage.setItem(SEARCH_HIT_KEY, JSON.stringify({ path: url.pathname, terms: words, at: Date.now() }));
     } catch {
       /* no storage: no highlight */
     }
+    return url.href;
   }
 
   // On arrival: if the words were kept for this page (and are under two minutes old), mark each word that starts with one inside the
   // page's content ([data-search-highlight], else #start, else #main), scroll to the first mark (or stay at the section the address
   // names), and let Escape clear the marks. Read once; a reload shows none.
   function marinSearchHighlight() {
-    let hit = null;
+    let hit = searchHitFromHash;
     try {
-      hit = JSON.parse(sessionStorage.getItem(SEARCH_HIT_KEY) || "null");
+      hit = hit || JSON.parse(sessionStorage.getItem(SEARCH_HIT_KEY) || "null");
       sessionStorage.removeItem(SEARCH_HIT_KEY);
     } catch {
-      return;
+      if (!hit) return;
     }
     if (!hit || hit.path !== location.pathname || !Array.isArray(hit.terms) || !hit.terms.length || Date.now() - hit.at > 120000) return;
     const root = document.querySelector("[data-search-highlight]") || document.getElementById("start") || document.getElementById("main");
@@ -4875,7 +4946,7 @@
       });
       this.results.addEventListener("click", (event) => {
         const link = event.target.closest("a[data-search-result]");
-        if (link) marinSearchRemember(link.href, this.words);
+        if (link) link.href = marinSearchRemember(link.href, this.words);
       });
 
       if (this.mode === "page") {
@@ -5282,9 +5353,11 @@
     if (!repo || !list) return;
 
     const owner = repo.includes("/") ? repo : `marincountygov/${repo}`;
-    // GitHub Pages project sites always serve at https://marincountygov.github.io/<repo-name>/, never the org root.
+    // The app's address is its catalog entry (its id is the repo name); an app not in the catalog is linked where it is open.
     const repoName = repo.includes("/") ? repo.split("/")[1] : repo;
-    const siteUrl = `https://marincountygov.github.io/${repoName}/`;
+    const siteUrl = marinosSite(repoName) || (() => {
+      try { return new URL(document.body.dataset.appRoot || "./", window.location.href).href; } catch { return window.location.href; }
+    })();
     const SPARKLE_EMOJI = "✨";
     const POINT_RIGHT_EMOJI = "\u{1F449}";
     let loaded = false;
@@ -6456,10 +6529,14 @@
   const LINK_SKIP_INSIDE = "[data-link-context='off'], header, footer, nav, [role='tablist'], [role='menu'], .menu";
   const LINK_SKIP_SELF = "[role='button'], [role='tab'], [role='menuitem'], .action-button, .primary, .secondary, .skip-link, .feedback-link, .app-link";
 
+  // Our own sites: this page's, every MarinOS site's domain in the catalog, County domains and this computer.
   function linkIsOurHost(host) {
     const name = String(host || "").toLowerCase();
-    return !name || name === window.location.hostname.toLowerCase() || name === "marincountygov.github.io" ||
-      name === "localhost" || name === "127.0.0.1" || name === "marincounty.gov" || name.endsWith(".marincounty.gov");
+    if (!name || name === window.location.hostname.toLowerCase() || name === "localhost" || name === "127.0.0.1" ||
+      name === "marincounty.gov" || name.endsWith(".marincounty.gov")) return true;
+    return [...marinosSites.values()].some((url) => {
+      try { return new URL(url).hostname.toLowerCase() === name; } catch { return false; }
+    });
   }
 
   function linkIsMap(url) {
