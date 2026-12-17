@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://marincountygov.github.io/marin-ui/schemas/home.schema.json",
+  "$id": "https://github.com/marincountygov/marin-ui/blob/main/schemas/home.schema.json",
   "title": "MarinOS home cards",
   "description": "The cards on an app's home page, in the order they show. An app lists them in home.json; the shell's build-home.py writes them into index.html between the generated-home markers. The card markup, icon size, heading level and spacing are the shell's and cannot be set here.",
   "type": "object",

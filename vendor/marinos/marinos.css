@@ -2190,6 +2190,88 @@ marin-search {
   }
 }
 
+/* "On this page" closes on a narrow screen, where it sits above the content, so the page starts with its text. The
+   App Shell puts a button in the list's heading (.toc__toggle) beside the heading's own words (.toc__label); only one of
+   the two shows at a time, so a screen reader hears the heading once. The list shows when the box has data-toc="open". */
+.toc__toggle {
+  display: none;
+}
+
+@media (max-width: 850px) {
+  .toc[data-toc] h2 {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .toc[data-toc] .toc__label {
+    display: none;
+  }
+
+  .toc[data-toc] .toc__toggle {
+    display: flex;
+  }
+
+  .toc[data-toc="closed"] ul {
+    display: none;
+  }
+
+  .toc[data-toc="open"] ul {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--app-border);
+  }
+}
+
+@media (max-width: 720px) {
+  .docs-toc[data-toc] h2 {
+    margin: 0;
+  }
+
+  .docs-toc[data-toc] .toc__label {
+    display: none;
+  }
+
+  .docs-toc[data-toc] .toc__toggle {
+    display: flex;
+  }
+
+  .docs-toc[data-toc="closed"] ul {
+    display: none;
+  }
+
+  .docs-toc[data-toc="open"] ul {
+    margin-top: 0.75rem;
+  }
+}
+
+/* The button looks like the heading it sits in and fills the box's width, so the whole row is the target. */
+.toc__toggle {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--app-text);
+  font: inherit;
+  font-weight: inherit;
+  text-align: left;
+}
+
+.toc__toggle:hover {
+  background: none;
+  color: var(--app-accent);
+  text-decoration: underline;
+}
+
+.toc__toggle[aria-expanded="true"] .menu-toggle__caret {
+  transform: rotate(180deg);
+}
+
 .docs-callout {
   margin: 1.5rem 0;
   padding: 1rem;
@@ -2274,13 +2356,43 @@ marin-search {
 }
 
 @media (max-width: 720px) {
+  /* A phone's header is one short row: a small icon, the app name and the Menu button. The description is left out
+     (the page's meta description and the MarinOS catalog say the same), and the menu opens on its own full row below.
+     The Menu button moves under the name only when the name leaves it less than 10rem. */
   .app-header__inner {
-    align-items: stretch;
-    flex-direction: column;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-block: 0.5rem;
+  }
+
+  .app-identity {
+    flex: 1 1 10rem;
+  }
+
+  .app-header__actions {
+    display: contents;
+  }
+
+  .app-title-row {
+    gap: 0.75rem;
+  }
+
+  .app-icon {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .app-title-copy {
+    padding-left: 0.75rem;
+  }
+
+  .app-subtitle {
+    display: none;
   }
 
   .app-nav {
     display: none;
+    flex: 1 0 100%;
     flex-direction: column;
   }
 
@@ -2292,20 +2404,35 @@ marin-search {
     width: 100%;
   }
 
-  .app-header__actions {
-    align-items: stretch;
-    flex-direction: column;
-  }
-
   .app-menu-toggle {
     display: inline-flex;
+    flex: 0 0 auto;
     align-items: center;
     justify-content: center;
-    width: 100%;
+  }
+
+  /* Less space above and below a page's content, and a page title a step smaller (never smaller than the app title). */
+  :root {
+    --app-h1-page: 1.5rem;
+  }
+
+  .app-main {
+    padding-top: 1rem;
+    padding-bottom: 2.5rem;
+  }
+
+  /* The same for a document page (Marin Docs, Marin Brand), whose sides line up with the header's. */
+  .page {
+    padding: 1rem 1rem 2.5rem;
+  }
+
+  .app-search {
+    margin-bottom: 1rem;
   }
 
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
   }
 
   .docs-toc {
@@ -2984,7 +3111,7 @@ a.tab-button {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.16.2: component integration only.
+/* Marin App Shell 3.17.0: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -3007,6 +3134,13 @@ marin-app-footer {
   marin-search:not([data-rendered]) {
     min-height: 4.825rem;
     margin-bottom: 1.5rem;
+  }
+}
+
+/* A phone has less space under the search (Marin UI's .app-search), so the kept place matches. */
+@media (scripting: enabled) and (max-width: 720px) {
+  marin-search:not([data-rendered]) {
+    margin-bottom: 1rem;
   }
 }
 

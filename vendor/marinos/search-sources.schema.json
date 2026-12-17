@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://marincountygov.github.io/marin-ui/schemas/search-sources.schema.json",
+  "$id": "https://github.com/marincountygov/marin-ui/blob/main/schemas/search-sources.schema.json",
   "title": "MarinOS search sources",
   "description": "What an app's search looks through. An app names its lists in search-sources.json; the shell's <marin-search> draws the box and the results. The words, the layout, the order and the matching are the shell's and cannot be set here.",
   "type": "object",

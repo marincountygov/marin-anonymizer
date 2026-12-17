@@ -42,8 +42,8 @@ ICONS = {
 }
 # Data: with offline: shell these need a connection and are never saved.
 DATA_TYPES = ("json", "csv", "tsv", "xml", "geojson", "yml", "yaml", "txt", "pdf")
-# Files a page's code or styles can load. Anything else named in a script is ignored.
-LOADABLE = re.compile(r"(?<![\w./-])([A-Za-z0-9_][\w./,-]*\.(?:js|css|json|csv|tsv|xml|geojson|yml|yaml|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|txt|pdf|html))(?![\w])")
+# Files a page's code or styles can load, also from "./" or "../" (a module's imports). Anything else named in a script is ignored.
+LOADABLE = re.compile(r"(?<![\w./-])((?:\.\.?/)*[A-Za-z0-9_][\w./,-]*\.(?:js|css|json|csv|tsv|xml|geojson|yml|yaml|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|txt|pdf|html))(?![\w])")
 CSS_URL = re.compile(r"url\(\s*['\"]?([^'\")]+)['\"]?\s*\)")
 SKIP_DIRS = {".git", "node_modules", "tests", "scripts", "docs", "plans", ".github"}
 

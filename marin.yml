@@ -10,7 +10,7 @@ project:
   status: beta
 
 platform:
-  shell: 3.16.2
+  shell: 3.17.0
 
 pwa:
   install: true
