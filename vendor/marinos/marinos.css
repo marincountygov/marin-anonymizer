@@ -2984,7 +2984,7 @@ a.tab-button {
   stroke-linejoin: round;
 }
 
-/* Marin App Shell 3.15.0: component integration only.
+/* Marin App Shell 3.16.2: component integration only.
    General visual rules come from the locked, unmodified Marin UI input. */
 marin-os-banner,
 marin-app-header,
@@ -3687,4 +3687,34 @@ html.has-expanded {
 
 .record-page[hidden] {
   display: none;
+}
+
+/* Install, offline and updates: one status line at the top of <main> (marin.yml pwa:). Not fixed in place, so it never
+   covers what has focus. */
+.marinos-pwa__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--app-border);
+  border-left: 0.25rem solid var(--app-accent);
+  border-radius: 0.375rem;
+  background: var(--app-tint-soft);
+  color: var(--app-text);
+}
+
+.marinos-pwa__line[hidden] {
+  display: none;
+}
+
+.marinos-pwa__line p {
+  margin: 0;
+}
+
+.marinos-pwa__line button {
+  width: auto;
+  min-height: 2.75rem;
+  margin: 0;
 }

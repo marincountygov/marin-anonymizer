@@ -6,7 +6,7 @@
     return;
   }
 
-  const SHELL_VERSION = "3.15.0";
+  const SHELL_VERSION = "3.16.2";
   const MARIN_UI_VERSION = "2.5.1";
   // The one MarinOS address written here: the catalog. Every other MarinOS address comes from it, by id, so a site can live on
   // any domain and move by changing its catalog entry. MARINOS_SITES is the catalog's ids, names and addresses as they were
@@ -289,8 +289,9 @@
   // Read only that known scalar instead of introducing a browser YAML parser.
   // If it is missing/unavailable/legacy, catalog matching below remains the
   // compatibility fallback established in 1.2.0.
-  fetch(appManifestUrl(), { cache: "no-store" })
-    .then((response) => (response.ok ? response.text() : Promise.reject(new Error("bad response"))))
+  const appManifestText = fetch(appManifestUrl(), { cache: "no-store" })
+    .then((response) => (response.ok ? response.text() : Promise.reject(new Error("bad response"))));
+  appManifestText
     .then((source) => {
       const status = manifestProjectStatus(source);
       if (!status) return;
@@ -300,6 +301,165 @@
     .catch(() => {
       // Status is supplementary UI; leave catalog/static fallback behavior intact.
     });
+
+  // Install, offline use and updates, for an app whose marin.yml has pwa: (docs/integration.md). install.py writes the
+  // app's sw.js, manifest.webmanifest and pwa/ icons; this adds the manifest to the page, registers the worker and shows
+  // the offline, back-online and update messages in one status line at the top of <main>. The worker's scope is the app's
+  // folder, two levels above this file (vendor/marinos/), so apps that share a domain never share a worker.
+  const PWA_ROOT = (() => {
+    try { return SHELL_BASE ? new URL("../../", SHELL_BASE).href : ""; } catch { return ""; }
+  })();
+  const PWA_OFFLINE = {
+    none: "You're offline. This app needs a connection to work.",
+    shell: "You're offline. Pages you opened before still open, but data needs a connection.",
+    full: "You're offline. You're using the copy saved on this device.",
+  };
+  const pwa = { mode: "", started: false, reloading: false, region: null, connection: null, update: null, updateText: null, online: 0 };
+
+  // The direct scalars under a top-level block of marin.yml ({ offline: "full" }), or null when there is no such block.
+  function manifestBlock(source, name) {
+    if (typeof source !== "string") return null;
+    let indent = null;
+    const found = {};
+    for (const line of source.replace(/\r\n?/g, "\n").split("\n")) {
+      if (!line.trim() || line.trimStart().startsWith("#")) continue;
+      const depth = line.length - line.trimStart().length;
+      if (indent === null) {
+        if (depth === 0 && new RegExp(`^${name}\\s*:\\s*(?:#.*)?$`).test(line.trim())) indent = depth;
+        continue;
+      }
+      if (depth <= indent) break;
+      const match = line.trim().match(/^([A-Za-z_-]+)\s*:\s*(?:"([^"]*)"|'([^']*)'|([^#]*?))\s*(?:#.*)?$/);
+      if (match) found[match[1]] = (match[2] ?? match[3] ?? match[4] ?? "").trim();
+    }
+    return indent === null ? null : found;
+  }
+
+  // An app marks unsaved work with <body data-unsaved-work>; the shell never reloads a page that has it.
+  function pwaUnsavedWork() {
+    const body = document.body;
+    return Boolean(body && body.hasAttribute("data-unsaved-work") && body.dataset.unsavedWork !== "false");
+  }
+
+  function pwaConnection() {
+    if (!pwa.connection) return;
+    window.clearTimeout(pwa.online);
+    pwa.connection.textContent = navigator.onLine ? "" : PWA_OFFLINE[pwa.mode] || PWA_OFFLINE.none;
+    pwa.connection.hidden = navigator.onLine;
+  }
+
+  // The status line exists, empty, before anything is said in it, so screen readers announce what is added later.
+  function pwaStart(mode) {
+    if (mode) pwa.mode = mode in PWA_OFFLINE ? mode : "none";
+    if (pwa.started) return;
+    pwa.started = true;
+    const build = () => {
+      const region = document.createElement("div");
+      region.className = "marinos-pwa";
+      region.setAttribute("role", "status");
+      region.setAttribute("aria-live", "polite");
+      const connection = document.createElement("p");
+      connection.className = "marinos-pwa__line";
+      connection.hidden = true;
+      const update = document.createElement("div");
+      update.className = "marinos-pwa__line";
+      update.hidden = true;
+      const updateText = document.createElement("p");
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Update now";
+      button.addEventListener("click", pwaApplyUpdate);
+      update.append(updateText, button);
+      region.append(connection, update);
+      const main = document.querySelector("main");
+      if (main) main.prepend(region);
+      else document.body.prepend(region);
+      Object.assign(pwa, { region, connection, update, updateText });
+      window.addEventListener("offline", pwaConnection);
+      window.addEventListener("online", () => {
+        pwa.connection.hidden = false;
+        pwa.connection.textContent = "You're back online.";
+        window.clearTimeout(pwa.online);
+        pwa.online = window.setTimeout(() => {
+          if (navigator.onLine) pwaConnection();
+        }, 8000);
+      });
+      if (!navigator.onLine) window.setTimeout(pwaConnection, 150);
+      if (pwa.registration) pwaWatch(pwa.registration);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build, { once: true });
+    else build();
+  }
+
+  function pwaOfferUpdate() {
+    if (!pwa.update || !navigator.serviceWorker.controller) return;
+    pwa.updateText.textContent = "A new version of this app is ready.";
+    pwa.update.hidden = false;
+  }
+
+  function pwaApplyUpdate() {
+    const waiting = pwa.registration && pwa.registration.waiting;
+    if (pwaUnsavedWork()) {
+      pwa.updateText.textContent = "Save your work first, then choose Update now.";
+      return;
+    }
+    if (!waiting) {
+      window.location.reload();
+      return;
+    }
+    pwa.reloading = true;
+    waiting.postMessage({ type: "marin-pwa-update" });
+  }
+
+  function pwaWatch(registration) {
+    pwa.registration = registration;
+    if (!registration || !pwa.update) return;
+    if (registration.waiting) pwaOfferUpdate();
+    if (registration.marinWatched) return;
+    registration.marinWatched = true;
+    registration.addEventListener("updatefound", () => {
+      const next = registration.installing;
+      if (next) next.addEventListener("statechange", () => {
+        if (next.state === "installed") pwaOfferUpdate();
+      });
+    });
+  }
+
+  function marinPwa(source) {
+    const settings = manifestBlock(source, "pwa");
+    if (!settings || !PWA_ROOT || !("serviceWorker" in navigator)) return;
+    if (settings.install !== "false") {
+      const add = (rel, href) => {
+        if (document.head.querySelector(`link[rel="${rel}"]`)) return;
+        const link = document.createElement("link");
+        link.rel = rel;
+        link.href = href;
+        document.head.append(link);
+      };
+      add("manifest", `${PWA_ROOT}manifest.webmanifest`);
+      add("apple-touch-icon", `${PWA_ROOT}pwa/apple-touch-icon.png`);
+    }
+    pwaStart(settings.offline);
+    navigator.serviceWorker.register(`${PWA_ROOT}sw.js`, { scope: PWA_ROOT }).then(pwaWatch).catch(() => {});
+  }
+
+  if ("serviceWorker" in navigator && PWA_ROOT) {
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (pwa.reloading) window.location.reload();
+    });
+    // Offline, marin.yml may not open: a page the app's own worker answers still gets the messages, in the worker's mode.
+    // An app's own worker (one the shell did not write) does not answer, so it gets none.
+    const controller = navigator.serviceWorker.controller;
+    if (controller && controller.scriptURL === `${PWA_ROOT}sw.js`) {
+      const channel = new MessageChannel();
+      channel.port1.onmessage = (event) => {
+        pwaStart(event.data && event.data.mode);
+        navigator.serviceWorker.getRegistration(PWA_ROOT).then(pwaWatch).catch(() => {});
+      };
+      controller.postMessage({ type: "marin-pwa-mode" }, [channel.port2]);
+    }
+    appManifestText.then(marinPwa).catch(() => {});
+  }
 
   function createMenuLink(entry) {
     const href = safeLinkUrl(entry?.url);
