@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "Marin App Shell",
-  "shellVersion": "3.15.0",
+  "shellVersion": "3.16.2",
   "marinUiVersion": "2.5.1",
   "installPath": "vendor/marinos",
   "fontPathContract": [
@@ -377,7 +377,7 @@
   "files": {
     "README.md": {
       "bytes": 1606,
-      "sha256": "69602370e5c63ba62370d011f1a8146119dfce3f50437c09614138b70f59994c"
+      "sha256": "11b495e98629b11b24fa8574807381c403d740e1ec53b63de36dd782bf6ca22a"
     },
     "audit-a11y.py": {
       "bytes": 7416,
@@ -431,6 +431,10 @@
       "bytes": 9083,
       "sha256": "06b6f13b4a05027744e14fdf4c25000cd5cb14bfdeae8767836f7243a068b8cb"
     },
+    "audit-pwa.py": {
+      "bytes": 6320,
+      "sha256": "62b9265703496c52e8f0ca4b9aceb6d74d640b1fc2b263ab1c4e6ebae6ffe8b4"
+    },
     "audit-results.py": {
       "bytes": 3632,
       "sha256": "d1a312eb2c46d9d74426449c4a9a7f796f03286ca9449da8f0c05a74b19753a1"
@@ -450,6 +454,10 @@
     "brand-source.json": {
       "bytes": 16980,
       "sha256": "203ffe30be873145d954b943625c58053455008cbfea2565a9a85b93d924f3a6"
+    },
+    "browser-pwa.py": {
+      "bytes": 14486,
+      "sha256": "c3e0a82cebf22a081ea976a83c5f32665a54a61d105c6315eae7e5fe44c81b1b"
     },
     "build-home.py": {
       "bytes": 5201,
@@ -767,17 +775,33 @@
       "bytes": 4216,
       "sha256": "01cd5ffb3a528c219a86e49a814c6c53bd8a69b9a3c305dd237074ba1c811af7"
     },
+    "marin_errors.py": {
+      "bytes": 385,
+      "sha256": "5948f8e2b83ee8d4ff6341804687549c57653dd06aa9b1d7d43c504e01a028d6"
+    },
+    "marin_manifest.py": {
+      "bytes": 9728,
+      "sha256": "68401fa42568231172dee940b6d899c461d0a10ce105e86ce49b842186949e07"
+    },
+    "marin_pwa.py": {
+      "bytes": 21903,
+      "sha256": "fff30a3b917deedd1e250e0c152e125f797cbcee8f061aab5c46b2ca202116d7"
+    },
     "marincharts.js": {
       "bytes": 39142,
       "sha256": "f8f0fe2b93d58373733ace02c2706054e691201e63946cbe91ada3bb990f575a"
     },
     "marinos.css": {
-      "bytes": 171350,
-      "sha256": "5a34314101ecec6aa3f2ba887f539ef5323074453c8b0b095264f6d525439dd9"
+      "bytes": 171993,
+      "sha256": "44949bded598c15c37b3dee43ad10da2cec0c9b3e580fcd62e4f1801209a3bd1"
     },
     "marinos.js": {
-      "bytes": 352608,
-      "sha256": "4fdc30b987fd7cf1387a0999f8ba2f55c30190d2ba40f784be9f3945a63aee78"
+      "bytes": 359680,
+      "sha256": "7ca460ac446fb94de5d0c9bc8ecada2d9eaff8fbfedd3cbd17e56d6d3f83228b"
+    },
+    "pwa-worker.js": {
+      "bytes": 5452,
+      "sha256": "893ff925718fc4a036451923e0653fd7b02fba8316ca9a027cda865644a63e15"
     },
     "search-sources.schema.json": {
       "bytes": 1748,
