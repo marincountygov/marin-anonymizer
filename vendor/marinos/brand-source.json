@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "marinUiVersion": "2.5.1",
+  "marinUiVersion": "2.6.1",
   "upstream": "https://github.com/marincountygov/marin-ui",
   "provenance": {
     "source": "Explicitly imported local marin-ui checkout",
-    "gitCommit": "8aa24ecc60a5e5118180add354da500211520603"
+    "gitCommit": "80ad17e42984aaa737f66375fc569ee8a84d0940"
   },
   "files": {
     "vendor/icons/lucide/LICENSE": {
@@ -359,8 +359,8 @@
     },
     "vendor/marin-ui/app-brand.css": {
       "source": "shared/app-brand.css",
-      "bytes": 67990,
-      "sha256": "82f7d8cf867fa74226446ca30d0daafdde552eda5c9e70599f666513c0b826cf"
+      "bytes": 70686,
+      "sha256": "6f14b01833360fefa70e6aec054734859b724380a9127af19fbd266b85af5c79"
     },
     "vendor/marin-ui/card.js": {
       "source": "shared/card.js",
@@ -369,18 +369,18 @@
     },
     "vendor/marin-ui/card.schema.json": {
       "source": "schemas/card.schema.json",
-      "bytes": 5532,
-      "sha256": "1ccc7ab62707a4b4bffb19a865a000f95d07b633d0ba316c823cc56c66d8a917"
+      "bytes": 5543,
+      "sha256": "f49bfa6a7efe92d93b02a57bac43208b018fa18369996e8fa73563c0b5d0c718"
     },
     "vendor/marin-ui/filter-panel.schema.json": {
       "source": "schemas/filter-panel.schema.json",
-      "bytes": 16075,
-      "sha256": "e0d536d03ec220ee7bf670aafc0d07204411fd587f8f9511afe7115430cf1b62"
+      "bytes": 16086,
+      "sha256": "8a4d47f283c2f44b8c5b589bdf5583055ac56ef17a8b51c09d8c72a8b3fcc67d"
     },
     "vendor/marin-ui/home.schema.json": {
       "source": "schemas/home.schema.json",
-      "bytes": 2772,
-      "sha256": "bec67a72779c68ce3e8eac80f09beb06691d11f387d5f069fa0ca1e014baae8e"
+      "bytes": 2783,
+      "sha256": "9cf639b4abc5baa7b16f8352cc3d0ebcc7e55a25cd28dc3efb34c3fece547a5e"
     },
     "vendor/marin-ui/marincharts.js": {
       "source": "shared/marincharts.js",
@@ -389,8 +389,8 @@
     },
     "vendor/marin-ui/search-sources.schema.json": {
       "source": "schemas/search-sources.schema.json",
-      "bytes": 1748,
-      "sha256": "a4451c9aab7f8c6c9ea63d7eb56a2f39fe54f58f43f54bb16adb2ac18dd04f56"
+      "bytes": 1759,
+      "sha256": "3489f7b0aa9c6dff1a97c10a08f8b79f874d0ec66e080e11e5498aeff78c03aa"
     },
     "vendor/pico.min.css": {
       "source": "vendor/pico.min.css",

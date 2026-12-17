@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://marincountygov.github.io/marin-ui/schemas/card.schema.json",
+  "$id": "https://github.com/marincountygov/marin-ui/blob/main/schemas/card.schema.json",
   "title": "MarinOS card",
   "description": "What one card may hold. An app passes this to marinCard (shared/card.js), which draws the card and decides which parts show. No field holds HTML except an icon's shapes.",
   "type": "object",

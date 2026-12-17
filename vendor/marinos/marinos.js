@@ -6,8 +6,8 @@
     return;
   }
 
-  const SHELL_VERSION = "3.16.2";
-  const MARIN_UI_VERSION = "2.5.1";
+  const SHELL_VERSION = "3.17.0";
+  const MARIN_UI_VERSION = "2.6.1";
   // The one MarinOS address written here: the catalog. Every other MarinOS address comes from it, by id, so a site can live on
   // any domain and move by changing its catalog entry. MARINOS_SITES is the catalog's ids, names and addresses as they were
   // when this shell was built (src/sites.json, from marin-os/catalog.json by scripts/sync-sites.py), so a page has them
@@ -1450,7 +1450,36 @@
   // counts, even when it is too short to reach that line. Set data-on-this-page-line
   // on the list to move the line. A page that adds its
   // table of contents after load calls window.marinOnThisPage(nav).
+  //
+  // On a narrow screen the list sits above the content, so it starts closed: its heading gets a button that opens it
+  // (data-toc="open" on the box). The heading's own words stay beside the button for wide screens, where the list is
+  // always open and CSS hides the button; only one of the two shows at a time.
+  let tocCount = 0;
+  function marinTocToggle(toc) {
+    const heading = toc.querySelector(":scope > h2");
+    const list = toc.querySelector(":scope > ul, :scope > ol");
+    if (!heading || !list || toc.dataset.toc) return;
+    if (!list.id) list.id = `marin-toc-${++tocCount}`;
+    const label = document.createElement("span");
+    label.className = "toc__label";
+    label.append(...heading.childNodes);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toc__toggle";
+    button.setAttribute("aria-expanded", "false");
+    button.setAttribute("aria-controls", list.id);
+    button.append(document.createTextNode(label.textContent.trim()), createLucideIcon("chevron-down", "menu-toggle__caret"));
+    button.addEventListener("click", () => {
+      const open = button.getAttribute("aria-expanded") !== "true";
+      button.setAttribute("aria-expanded", String(open));
+      toc.dataset.toc = open ? "open" : "closed";
+    });
+    heading.replaceChildren(label, button);
+    toc.dataset.toc = "closed";
+  }
+
   function marinOnThisPage(toc) {
+    if (toc) marinTocToggle(toc);
     if (!toc || toc.dataset.onThisPageReady) return;
     const items = Array.from(toc.querySelectorAll('a[href^="#"]'))
       .filter((link) => link.hash.length > 1)

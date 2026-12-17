@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://marincountygov.github.io/marin-ui/schemas/filter-panel.schema.json",
+  "$id": "https://github.com/marincountygov/marin-ui/blob/main/schemas/filter-panel.schema.json",
   "title": "Marin filter column",
   "description": "Everything an app's filter column says and holds. An app lists its filters in filters.json; the shell draws the column. The words \"Filter\", \"Search\" and \"Reset\", the order, the spacing, the scrolling and the accessibility are the shell's and cannot be set here.",
   "type": "object",
